@@ -1,5 +1,5 @@
 import { SITE, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("İletişim ve hata bildirimi – İstikamet YKS", "İstikamet YKS'de gördüğün bir veri hatasını veya önerini bildir.", "/iletisim/");
+export const metadata = pageMeta("İletişim ve hata bildirimi – Bölüm Yolu", "Bölüm Yolu'nda gördüğün bir veri hatasını veya önerini bildir.", "/iletisim/");
 export default function Sayfa() {
   return <article className="yazi"><p className="ust">Hata bildirimi</p><h1>İletişim</h1>
     <p>Yanlış görünen bir puan veya kontenjan bildirirken 9 haneli ÖSYM program kodunu, gördüğün değeri ve doğru olduğunu düşündüğün resmî kaynağı yaz. Böylece kaydı kaynakla doğrudan karşılaştırabiliriz.</p>

@@ -63,11 +63,20 @@ for r in rows:
                 lim[name][r["baraj"]] += 1
 print("      baraj dağılımı", {k: dict(v) for k, v in lim.items()})
 check(len(lim) == 5 and all(None not in v for v in lim.values()), "barajlı mesleklerin hepsinde başarı sırası şartı var")
+# Hesaplayıcı verisi: ÖSYM Sayısal Bilgiler (scripts/hesap_build.py)
+YARDIMCI = ("ortak.json", "kosullar.json", "hesap.json")
+h = json.loads((ROOT / "public/data/hesap.json").read_text("utf-8"))
+check(len(h["testler"]) == 20 and all(t["sonSinif"]["ss"] > 0 and 0 <= t["sonSinif"]["ort"] <= t["soru"] for t in h["testler"].values()),
+      "hesap.json: 20 testin ortalama/standart sapması geçerli")
+check(all(len(v) >= 15 and [x[1] for x in v] == sorted(x[1] for x in v) for k in ("sinavDagilim", "yerlestirmeDagilim") for v in h[k].values()),
+      "hesap.json: yığınsal dağılımlar monoton")
+check(dict(h["sinavDagilim"]["TYT"])[300] == 417_935 and dict(h["yerlestirmeDagilim"]["SAY"])[450] == 63_669,
+      "hesap.json: ÖSYM tablosundan iki nokta birebir")
 n = 0
 for p in (ROOT / "public/data").glob("*.json"):
     size = p.stat().st_size
-    n += len(json.loads(p.read_text("utf-8"))) if p.name not in ("ortak.json", "kosullar.json") else 0
-    if p.name not in ("ortak.json", "kosullar.json"):
+    n += len(json.loads(p.read_text("utf-8"))) if p.name not in YARDIMCI else 0
+    if p.name not in YARDIMCI:
         check(all(len(x) == 12 and isinstance(x[11], bool) for x in json.loads(p.read_text("utf-8"))), f"{p.name} satırları 12 alanlı (son alan yeni açılan)")
     check(0 < size < 25_000_000, f"{p.name} {size / 1e6:.2f} MB")
 check(n == len(rows), "public toplamı işlenmiş veriyle eşit")

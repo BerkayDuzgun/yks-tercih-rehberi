@@ -1,8 +1,14 @@
 "use client";
-import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Program } from "@/lib/data";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program } from "@/lib/data";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir } from "@/lib/store";
+import { Sparkline } from "./Sparkline";
 
-/** Güvenli / Hedef / Sürpriz / Baraj dışı: renkli küçük kare + yazı; renk tek başına anlam taşımaz */
+/** Durumun sol şerit rengi: kart ve tablo aynı dili konuşur (renk her zaman metin etiketiyle birlikte) */
+export const SERIT: Record<Olasilik | "yok", string> = {
+  guvenli: "border-l-guvenli", hedef: "border-l-hedef", surpriz: "border-l-surpriz", baraj: "border-l-soluk", yok: "border-l-cizgi",
+};
+
+/** Güvenli / Hedef / İddialı / Baraj dışı: renkli küçük kare + yazı; renk tek başına anlam taşımaz */
 export function OlasilikRozeti({ program, sira }: { program: Program; sira: number | null }) {
   const o = olasilik(program, sira);
   if (!o) return null;
@@ -26,22 +32,45 @@ export function Etiketler({ p }: { p: Program }) {
   );
 }
 
-/** Adayın sırası ortadaki çizgi; kare programın son sırası. Sağa gittikçe daha rahat. */
+// Ölçek: program sırası / aday sırası oranı 0,6–1,4. Bölge sınırları data.ts olasilik() ile aynı (0,95 ve 1,15).
+const ALT = 0.6, UST = 1.4;
+const konum = (oran: number) => ((oran - ALT) / (UST - ALT)) * 100;
+const HEDEF_SINIR = konum(0.95), GUVENLI_SINIR = konum(1.15);
+const sinirla = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+
+/**
+ * Sıra konum ölçeği: soldan sağa İddialı / Hedef / Güvenli bölgeleri, ortadaki dik çizgi adayın sırası,
+ * eşkenar dörtgen programın son yerleşen sırası. Sağa gittikçe daha rahat.
+ */
 function Mesafe({ program, sira }: { program: Program; sira: number }) {
   const o = olasilik(program, sira);
   if (o === "baraj") return <p className="text-sm text-soluk">Bu program yalnızca ilk <span className="rakam">{sayi(program.baraj)}</span> sıradaki adaylara açık.</p>;
   if (!o || !program.sira) return null;
-  const yer = Math.min(97, Math.max(3, ((program.sira / sira - 0.6) / 0.8) * 100));
+  const oran = program.sira / sira, yer = sinirla(konum(oran), 2, 98), disarida = oran < ALT || oran > UST;
   const fark = program.sira - sira;
+  const ozet = fark === 0 ? "Son yerleşenle aynı sıradasın"
+    : `Son yerleşenden ${sayi(Math.abs(fark))} sıra ${fark > 0 ? "öndesin" : "geridesin"}`;
+  const etiket = `Sıra konumu: senin sıran ${sayi(sira)}, programın ${SIRA_YILI} son yerleşen sırası ${sayi(program.sira)}. `
+    + `${OLASILIK[o].ad} bölgesinde. ${ozet}.`;
   return (
-    <div className="w-full max-w-xs">
-      <div className="relative h-3" aria-hidden>
-        <i className="absolute inset-x-0 top-1/2 h-px bg-cizgi-alan" />
-        <i className="absolute top-0 left-1/2 h-3 w-px bg-metin" />
-        <i className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 ${OLASILIK[o].dolgu}`} style={{ left: `${yer}%` }} />
+    <div className="w-full max-w-sm">
+      <div role="img" aria-label={etiket} className="relative pt-5 pb-5">
+        {/* Adayın etiketi üstte, programınki altta: üst üste binmez */}
+        <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[11px] leading-4 font-semibold whitespace-nowrap">Sen <span className="rakam">{sayi(sira)}</span></span>
+        <div className="relative flex h-6 overflow-hidden rounded-[2px] text-[10px] leading-6 font-semibold">
+          <span className="bg-surpriz/12 pl-1 text-surpriz" style={{ width: `${HEDEF_SINIR}%` }}>İddialı</span>
+          <span className="bg-hedef/12 text-center text-hedef" style={{ width: `${GUVENLI_SINIR - HEDEF_SINIR}%` }}>Hedef</span>
+          <span className="flex-1 bg-guvenli/12 pr-1 text-right text-guvenli">Güvenli</span>
+          <i className="absolute inset-x-0 bottom-0 h-[3px] bg-metin" />
+        </div>
+        <i className="absolute top-4 left-1/2 h-8 w-[3px] -translate-x-1/2 bg-metin" />
+        <i className={`absolute top-[calc(1.25rem+0.75rem)] size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 ring-2 ring-kart ${OLASILIK[o].dolgu}`} style={{ left: `${yer}%` }} />
+        <span className={`absolute bottom-0 -translate-x-1/2 text-[11px] leading-4 whitespace-nowrap ${OLASILIK[o].sinif}`} style={{ left: `${sinirla(yer, 16, 84)}%` }}>
+          {disarida ? (oran < ALT ? "◂ " : "") : ""}{SIRA_YILI} son <span className="rakam">{sayi(program.sira)}</span>{disarida && oran > UST ? " ▸" : ""}
+        </span>
       </div>
-      <p className="mt-1 text-xs text-soluk">
-        {fark === 0 ? "Son yerleşenle aynı sıradasın"
+      <p aria-hidden className="mt-1 text-xs text-soluk">
+        {fark === 0 ? ozet
           : <>Son yerleşenden <span className="rakam text-metin">{sayi(Math.abs(fark))}</span> sıra {fark > 0 ? "öndesin" : "geridesin"}</>}
       </p>
     </div>
@@ -52,13 +81,14 @@ function Deger({ d, ad }: { d: string; ad: string }) {
   return <span className="md:text-right"><b className="rakam block text-base font-semibold md:text-lg">{d}</b><small className="text-xs text-soluk">{ad}</small></span>;
 }
 
-/** Sonuç listesinde tek satır: çizgiyle ayrılır, kutu ve gölge yok */
+/** Sonuç listesinde tek satır: sol durum şeridi + çizgiyle ayrılır, kutu ve gölge yok */
 export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, ac }: {
   p: Program; sira: number | null; listede: boolean; kiyasta: boolean; listeDolu: boolean; kiyasDolu: boolean; ac: () => void;
 }) {
   const dol = !p.yeni && dolmadi(p.son);
+  const o = olasilik(p, sira);
   return (
-    <li className="border-b border-cizgi py-5">
+    <li className={`border-b border-l-4 border-cizgi py-5 pl-3 md:pl-5 ${SERIT[o ?? "yok"]}`}>
       <button onClick={ac} className="group grid w-full gap-x-8 gap-y-3 text-left md:grid-cols-[minmax(0,1fr)_auto]" aria-label={`${p.ad}, ${p.uni} ayrıntıları`}>
         <span className="min-w-0">
           <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -70,13 +100,16 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
           <Etiketler p={p} />
           {dol && <span className="mt-1 block text-xs text-soluk">{PUAN_YILI}&apos;da <span className="rakam">{sayi(p.son.kont)}</span> kontenjana <span className="rakam">{sayi(p.son.yer)}</span> kişi yerleşti; taban rekabetle oluşmadı.</span>}
         </span>
-        <span className="grid grid-cols-3 gap-4 md:w-[19rem]">
-          <Deger d={sayi(p.sira)} ad={`${SIRA_YILI} sırası`} />
-          <Deger d={puan(p.son.min)} ad={`${PUAN_YILI} taban`} />
-          <Deger d={sayi(p.son.kont)} ad="kontenjan" />
+        <span className="grid content-start gap-3 md:w-[19rem]">
+          <span className="grid grid-cols-3 gap-4">
+            <Deger d={sayi(p.sira)} ad={`${SIRA_YILI} sırası`} />
+            <Deger d={puan(p.son.min)} ad={`${PUAN_YILI} taban`} />
+            <Deger d={sayi(p.son.kont)} ad="kontenjan" />
+          </span>
+          <Sparkline p={p} className="md:justify-self-end" />
         </span>
       </button>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         {sira ? <Mesafe program={p} sira={sira} /> : <span />}
         <div className="flex w-full gap-2 sm:w-auto">
           <button className={`flex-1 sm:flex-none ${listede ? "btn-sade border-metin" : "btn-ana"}`} aria-pressed={listede}

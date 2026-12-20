@@ -11,7 +11,7 @@ const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: "İstikamet YKS – 2026 taban puanları ve tercih rehberi",
+  title: "Bölüm Yolu – 2026 taban puanları ve tercih rehberi",
   description: "Başarı sıralamana göre YKS programlarını filtrele, 24'lük tercih listeni hazırla.",
   manifest: `${SITE.base}/manifest.json`,
   icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/icon-192.svg` },
@@ -32,7 +32,7 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
         <footer className="yazdirma mt-8 border-t border-cizgi px-4 py-6 text-sm text-soluk">
           <div className="mx-auto max-w-6xl">
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">{a}</Link>)}</nav>
-            <p className="mt-2 max-w-2xl">İstikamet YKS bağımsız bir rehberdir; ÖSYM veya YÖK ile bağı yoktur. Tercihler yalnızca ÖSYM&apos;nin resmî sistemi üzerinden yapılır.</p>
+            <p className="mt-2 max-w-2xl">Bölüm Yolu bağımsız bir rehberdir; ÖSYM veya YÖK ile bağı yoktur. Tercihler yalnızca ÖSYM&apos;nin resmî sistemi üzerinden yapılır.</p>
           </div>
         </footer>
         <AltCubuk /><CerezBandi />

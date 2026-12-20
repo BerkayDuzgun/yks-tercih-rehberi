@@ -91,3 +91,18 @@ export function tasi(i: number, yon: -1 | 1) {
   [l[i], l[j]] = [l[j]!, l[i]!];
   yaz("liste", l);
 }
+
+/** Deneme takibi: yalnızca bu cihazda (localStorage "yks:denemeler"), sunucuya gitmez */
+export interface Deneme { id: string; ad: string; tarih: string; pt: PuanTuru; puan: number; sira: number | null }
+export const DENEME_SINIRI = 40;
+const denemelerMi = (x: unknown): x is Deneme[] => Array.isArray(x) && x.every((d) => !!d && typeof d === "object"
+  && typeof (d as Deneme).id === "string" && typeof (d as Deneme).ad === "string" && typeof (d as Deneme).tarih === "string"
+  && ptMi((d as Deneme).pt) && typeof (d as Deneme).puan === "number" && Number.isFinite((d as Deneme).puan)
+  && ((d as Deneme).sira === null || siraMi((d as Deneme).sira)));
+const BOS_DENEME: Deneme[] = [];
+export const useDenemeler = kalici<Deneme[]>("denemeler", BOS_DENEME, denemelerMi);
+export function denemeEkle(d: Omit<Deneme, "id">) {
+  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  yaz("denemeler", [...useDenemeler.al(), { ...d, id }].slice(-DENEME_SINIRI));
+}
+export const denemeSil = (id: string) => yaz("denemeler", useDenemeler.al().filter((d) => d.id !== id));

@@ -1,21 +1,28 @@
 @import "tailwindcss";
 
-/* İstikamet: kâğıt zemin, mürekkep metin, tek vurgu vermilyon. Hiyerarşi tipografi, 1 px çizgi ve boşlukla. */
+/* Bölüm Yolu: kâğıt zemin, kobalt marka bandı (düz yüzey, gradyan yok), sıcak vurgu vermilyon.
+   Durum renkleri: güvenli yeşil, hedef kobalt, iddialı vermilyon; her zaman metinle birlikte. */
 :root {
-  --zemin: #f9f8f6; --kart: #ffffff; --metin: #121212; --soluk: #5f5b54; --cizgi: #e2dfd9; --cizgi-alan: #8c877e;
+  --zemin: #f7f6f3; --kart: #ffffff; --metin: #121212; --soluk: #5f5b54; --cizgi: #e2dfd9; --cizgi-alan: #8c877e;
+  --marka: #1d3faf; --marka-zemin: #e8ecf9;
+  --bant: #1d3faf; --bant-derin: #14256b; --bant-metin: #ffffff; --bant-soluk: #c9d3f5; --bant-cizgi: #4a64c2;
   --vurgu: #d9480f; --vurgu-metin: #b13a0a; --vurgu-zemin: #fbede6; --odak: #d9480f;
-  --guvenli: #2d6a3e; --hedef: #7a5600; --surpriz: #b13a0a;
+  --guvenli: #2d6a3e; --hedef: #1d3faf; --surpriz: #b13a0a;
   color-scheme: light;
 }
 :root[data-tema="koyu"] {
-  --zemin: #121212; --kart: #1a1a19; --metin: #f2f0ec; --soluk: #a8a398; --cizgi: #2e2c29; --cizgi-alan: #6e6a62;
+  --zemin: #0e1220; --kart: #161b2c; --metin: #f2f0ec; --soluk: #a9afc2; --cizgi: #262d44; --cizgi-alan: #5d6685;
+  --marka: #9db1ff; --marka-zemin: #1a2446;
+  --bant: #14256b; --bant-derin: #0c1640; --bant-metin: #ffffff; --bant-soluk: #b6c2ee; --bant-cizgi: #33468f;
   --vurgu: #f26b35; --vurgu-metin: #f58a5c; --vurgu-zemin: #2a1a12; --odak: #f26b35;
-  --guvenli: #7cc191; --hedef: #d9b25c; --surpriz: #f58a5c;
+  --guvenli: #7cc191; --hedef: #9db1ff; --surpriz: #f58a5c;
   color-scheme: dark;
 }
 @theme inline {
   --color-zemin: var(--zemin); --color-kart: var(--kart); --color-metin: var(--metin); --color-soluk: var(--soluk);
   --color-cizgi: var(--cizgi); --color-cizgi-alan: var(--cizgi-alan);
+  --color-marka: var(--marka); --color-marka-zemin: var(--marka-zemin);
+  --color-bant: var(--bant); --color-bant-derin: var(--bant-derin); --color-bant-metin: var(--bant-metin); --color-bant-soluk: var(--bant-soluk); --color-bant-cizgi: var(--bant-cizgi);
   --color-vurgu: var(--vurgu); --color-vurgu-metin: var(--vurgu-metin); --color-vurgu-zemin: var(--vurgu-zemin);
   --color-guvenli: var(--guvenli); --color-hedef: var(--hedef); --color-surpriz: var(--surpriz);
   --font-sans: var(--font-archivo), system-ui, sans-serif;
@@ -74,6 +81,8 @@ dialog::backdrop { background: rgb(18 18 18 / .55); }
 }
 .ikon-koyu, :root[data-tema="koyu"] .ikon-acik { display: none; }
 :root[data-tema="koyu"] .ikon-koyu { display: block; }
+/* Marka bandında vermilyon odak halkası yetersiz kontrastlı: beyaz halka */
+.bant :focus-visible { outline-color: #fff; }
 /* Katman dışında: Tailwind yardımcı sınıflarını da geçersiz kılar */
 dialog :focus-visible { outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .animate-pulse { animation: none; } }

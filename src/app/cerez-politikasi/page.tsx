@@ -1,6 +1,6 @@
 import { OnayiSifirla } from "@/components/Kabuk";
 import { REKLAM, YASAL_GUNCELLEME, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Çerez politikası – İstikamet YKS", "İstikamet YKS'nin kullandığı yerel depolama ve çerez türleri ile bunları yönetme yolları.", "/cerez-politikasi/");
+export const metadata = pageMeta("Çerez politikası – Bölüm Yolu", "Bölüm Yolu'nun kullandığı yerel depolama ve çerez türleri ile bunları yönetme yolları.", "/cerez-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><p className="ust">Yasal</p><h1>Çerez politikası</h1>
     <h2>Gerekli depolama</h2>

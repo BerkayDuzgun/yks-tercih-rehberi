@@ -74,7 +74,7 @@ export type Olasilik = "guvenli" | "hedef" | "surpriz" | "baraj";
 export const OLASILIK: Record<Olasilik, { ad: string; sinif: string; dolgu: string }> = {
   guvenli: { ad: "Güvenli", sinif: "text-guvenli", dolgu: "bg-guvenli" },
   hedef: { ad: "Hedef", sinif: "text-hedef", dolgu: "bg-hedef" },
-  surpriz: { ad: "Sürpriz", sinif: "text-surpriz", dolgu: "bg-surpriz" },
+  surpriz: { ad: "İddialı", sinif: "text-surpriz", dolgu: "bg-surpriz" },
   baraj: { ad: "Baraj dışı", sinif: "text-soluk", dolgu: "bg-soluk" },
 };
 /** Programın son sırası adayınkinden ne kadar gerideyse o kadar güvenli */

@@ -195,6 +195,8 @@ def main():
         print(pt, len(rows))
     dump(PUB / "ortak.json", dict(yil=cur, siraYili=cur - 1, universiteler=unis, fakulteler=facs))
     print("toplam", len(records), "| adı/puan türü değiştiği için bağlanmayan geçmiş:", dict(dropped))
+    import hesap_build  # Hesaplayıcı verisi (ÖSYM Sayısal Bilgiler)
+    hesap_build.main()
 
 
 if __name__ == "__main__":

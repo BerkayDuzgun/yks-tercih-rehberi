@@ -1,9 +1,11 @@
 "use client";
 import { X } from "lucide-react";
 import Link from "next/link";
-import { PUAN_YILI, SIRA_YILI, dolmadi, puan, sayi, type Program } from "@/lib/data";
-import { KIYAS_SINIRI, kiyasDegistir, useKiyas } from "@/lib/store";
+import { PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Program } from "@/lib/data";
+import { ayrintiAc } from "@/lib/ayrintiUrl";
+import { KIYAS_SINIRI, kiyasDegistir, useKiyas, useSiralar } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
+import { DurumAdi, seritSinifi } from "./AyrintiDurum";
 
 /** [ölçüt, değer, sayı mı (mono)] */
 const SATIR: [string, (p: Program) => string, boolean?][] = [
@@ -18,7 +20,7 @@ const SATIR: [string, (p: Program) => string, boolean?][] = [
   ["Süre", (p) => `${p.sure} yıl`], ["Puan türü", (p) => p.pt], ["Program kodu", (p) => p.kod, true]];
 
 export function Karsilastirma() {
-  const kiyas = useKiyas();
+  const kiyas = useKiyas(), siralar = useSiralar();
   const { harita, hata } = useKayitlar(kiyas);
   if (!kiyas.length) return (
     <div className="mt-6 border-t border-cizgi pt-6">
@@ -38,11 +40,19 @@ export function Karsilastirma() {
         <caption className="sr-only">Seçilen programların karşılaştırması</caption>
         <thead className="block sm:table-header-group"><tr className={satir} style={kolon}>
           <td className="hidden sm:table-cell sm:w-44" />
-          {l.map(({ k, p }) => (
-            <th scope="col" key={k.kod} className="py-4 pr-3 align-top font-normal">
-              <button className="btn-sade mb-3 border-cizgi px-0" aria-label={`${p?.ad ?? k.kod} programını çıkar`} onClick={() => kiyasDegistir(k)}><X size={18} aria-hidden /></button>
-              <span className="block text-sm leading-snug font-bold sm:text-base">{p?.ad ?? k.kod}</span>
-              <span className="mt-1 block text-xs text-soluk sm:text-sm">{p?.uni ?? "Güncel veride yok"}</span></th>))}
+          {l.map(({ k, p }) => {
+            const o = p ? olasilik(p, siralar[k.pt] ?? null) : null;
+            return (
+              <th scope="col" key={k.kod} className="py-4 pr-3 align-top font-normal">
+                <button className="btn-sade mb-3 border-cizgi px-0" aria-label={`${p?.ad ?? k.kod} programını çıkar`} onClick={() => kiyasDegistir(k)}><X size={18} aria-hidden /></button>
+                {/* Durum dili: ince sol şerit + etiket metni */}
+                <span className={`block pl-2 ${seritSinifi(o)}`}>
+                  {p ? <button className="-my-2.5 inline-flex min-h-11 items-center text-left text-sm leading-snug font-bold underline-offset-4 hover:underline sm:text-base"
+                      onClick={() => ayrintiAc(k.kod)}>{p.ad}</button>
+                    : <span className="block text-sm leading-snug font-bold sm:text-base">{k.kod}</span>}
+                  <span className="mt-1 block text-xs text-soluk sm:text-sm">{p?.uni ?? "Güncel veride yok"}</span>
+                  {o && <DurumAdi o={o} className="mt-1 block text-xs sm:text-sm" />}</span></th>);
+          })}
         </tr></thead>
         <tbody className="block sm:table-row-group">{SATIR.map(([ad, al, rakam]) => (
           <tr key={ad} className={`${satir} border-t border-cizgi pt-3 pb-3 sm:p-0`} style={kolon}>

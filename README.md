@@ -1,4 +1,4 @@
-# İstikamet YKS – YKS Tercih Rehberi
+# Bölüm Yolu – YKS Tercih Rehberi
 
 Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil öncelikli statik web uygulaması. Sunucu, veritabanı veya ücretli API gerektirmez.
 
@@ -15,7 +15,7 @@ Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil
 
 ## Marka ve görünüm
 
-- **Ad:** İstikamet YKS. Logo `src/components/BrandLogo.tsx` içinde elle yazılmış SVG: yükselen üç basamak, basamaklardan oyulmuş ok gövdesi ve vermilyon ok başı.
+- **Ad:** Bölüm Yolu. Logo `src/components/BrandLogo.tsx` içinde elle yazılmış SVG: yükselen üç basamak, basamaklardan oyulmuş ok gövdesi ve vermilyon ok başı.
 - **Palet** (`src/app/globals.css`): kâğıt zemin `#F9F8F6`, mürekkep metin `#121212`, çizgi `#E2DFD9`, tek vurgu vermilyon `#D9480F`. Güvenli / Hedef / Sürpriz renkleri yalnızca durum etiketlerinde kullanılır. Koyu görünüm aynı tokenlarla çalışır.
 - **Yazı:** Archivo (başlık ve metin), JetBrains Mono (kod, sıra, puan, kontenjan; `.rakam` sınıfı, `tabular-nums`).
 - **Düzen:** Hiyerarşi tipografi, 1 px çizgi ve boşlukla kurulur; köşe yarıçapı 4 px, gölge ve gradyan yok.

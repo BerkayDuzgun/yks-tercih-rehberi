@@ -15,7 +15,7 @@ export function TercihYazdirma({ liste, harita, siralar }: {
   return (
     <div className="yalniz-yazdir text-[9.5pt] text-black">
       <div className="flex items-end justify-between border-b-2 border-black pb-2">
-        <BrandLogo zemin="acik" boyut={22} />
+        <BrandLogo zemin="acik" />
         <p className="font-mono text-[9pt]">{tarih()}</p>
       </div>
       <h2 className="mt-3 text-[14pt] font-extrabold">YKS tercih taslağı</h2>

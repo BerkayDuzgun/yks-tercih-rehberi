@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, ListChecks, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
+import { BookOpen, Calculator, ListChecks, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -31,11 +31,11 @@ export function UstCubuk() {
   const n = useListe().length, yol = usePathname(), koyu = useKoyu();
   const git = (h: string) => ({ href: h, "aria-current": etkin(yol, h) ? ("page" as const) : undefined });
   return (
-    <header className="yazdirma border-b border-cizgi bg-zemin">
+    <header className="bant yazdirma bg-bant text-bant-metin">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="İstikamet YKS ana sayfa"><BrandLogo /></Link>
-        <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-vurgu [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
-          <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim{n > 0 && ` (${n})`}</Link>
+        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Bölüm Yolu ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
+        <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a]:text-bant-soluk [&_a:hover]:text-white [&_a[aria-current=page]]:text-white [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-white [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
+          <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/hesapla/")}>Puan hesapla</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim<span className="rakam rounded-sm bg-white/15 px-1.5 py-0.5 text-xs text-white">{n}/24</span></Link>
           <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" {...git("/sss/")}>Rehber</Link>
         </nav>
         <button className="btn px-0" onClick={temaDegistir} aria-label="Açık veya koyu görünüme geç" aria-pressed={koyu ?? undefined}><Moon size={20} className="ikon-acik" /><Sun size={20} className="ikon-koyu" /></button>
@@ -54,11 +54,12 @@ export function AltCubuk() {
   }, []);
   const sinif = (a: boolean) => `flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${a ? "text-metin [&_svg]:text-vurgu" : "text-soluk"}`;
   return (
-    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi bg-zemin pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-cizgi bg-zemin pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
       {yol === "/"
         ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("yks:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} ne="etkin filtre" /></span>Filtrele</button>
         : <Link href="/?filtre=1" className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
+      <Link href="/hesapla/" className={sinif(yol.startsWith("/hesapla"))} aria-current={yol.startsWith("/hesapla") ? "page" : undefined}><Calculator size={21} />Hesapla</Link>
       <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}><span className="relative"><ListChecks size={21} /><Rozet n={liste} ne="tercih" /></span>Tercihlerim</Link>
       <Link href="/sss/" className={sinif(yol.startsWith("/sss"))} aria-current={yol.startsWith("/sss") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
     </nav>

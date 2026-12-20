@@ -8,6 +8,8 @@
 | `yks2026/2025/2024_puan_tablo4.xlsx` | Lisans yerleştirme sonuçları | Aynı |
 | `yks2026_kilavuz_tablo3.xls`, `tablo4.xls` | 2026 tercih kılavuzu | Süre, koşul numaraları, **2025** başarı sırası |
 | `yks2026_kilavuz.pdf` | 2026 tercih kılavuzu | Koşul metinleri |
+| `sb/` | ÖSYM 2026-YKS Sayısal Bilgiler (21.07.2026): https://cdn.osym.gov.tr/pdfdokuman/2026/YKS/SB/sayisal_ykdd21072026.pdf | Test soru sayıları, ortalama ve standart sapmalar, puan türü başına yığınsal puan dağılımı (puan hesaplama sayfası) |
+| `sb/` | ÖSYM 2026-YKS Yerleştirme Sonuçlarına İlişkin Sayısal Bilgiler: https://cdn.osym.gov.tr/2026-yks-yerlestirme-sonuclarina-liskin-sayisal-bilgiler-bxo4wg-18092428.pdf | Yerleştirme puanı dağılımı (puandan yaklaşık başarı sırası) |
 
 ## Kayıt sayıları
 

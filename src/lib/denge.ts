@@ -2,7 +2,7 @@ import { PUAN_YILI, dolmadi, olasilik, sayi, type Olasilik, type Program, type P
 
 /*
  * 24'lük listenin denge analizi. Saf işlev: ekrana bağlı değil, aynı girdi hep aynı notları verir.
- * Güvenli / Hedef / Sürpriz / Baraj dışı sınıfı data.ts'deki olasilik() ile gelir (oran sınırları orada).
+ * Güvenli / Hedef / İddialı / Baraj dışı sınıfı data.ts'deki olasilik() ile gelir (oran sınırları orada).
  * Bu dosyadaki sınırlar yalnızca hangi durumda not düşüleceğini belirler ve tek yerde durur.
  */
 export const DENGE = {
@@ -89,7 +89,7 @@ export function dengeAnalizi(girdi: DengeGirdisi[]): DengeNotu[] {
   for (const [pt, n] of eksik) notlar.push({
     kod: "sira-yok", derece: "bilgi", puanTuru: pt,
     baslik: `${pt} başarı sıranı girmedin`,
-    metin: `Bu puan türündeki ${n} tercihin için Güvenli / Hedef / Sürpriz ayrımı ve baraj denetimi yapılamadı. Sıranı arama ekranında girersen notlar buna göre güncellenir.`,
+    metin: `Bu puan türündeki ${n} tercihin için Güvenli / Hedef / İddialı ayrımı ve baraj denetimi yapılamadı. Sıranı arama ekranında girersen notlar buna göre güncellenir.`,
   });
 
   return notlar;

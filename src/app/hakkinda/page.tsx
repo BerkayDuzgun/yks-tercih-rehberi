@@ -1,8 +1,8 @@
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Hakkında ve veri kaynakları – İstikamet YKS", "İstikamet YKS'nin amacı, kullandığı ÖSYM verileri ve güncelleme yöntemi.", "/hakkinda/");
+export const metadata = pageMeta("Hakkında ve veri kaynakları – Bölüm Yolu", "Bölüm Yolu'nun amacı, kullandığı ÖSYM verileri ve güncelleme yöntemi.", "/hakkinda/");
 export default function Sayfa() {
   return <article className="yazi"><p className="ust">Künye</p><h1>Hakkında</h1>
-    <p>İstikamet YKS, üniversite adaylarının kalabalık kılavuz tablolarında kaybolmadan kendi sıralamalarına uygun programları bulması için hazırlandı. Üyelik istemez; listen yalnızca senin cihazında durur.</p>
+    <p>Bölüm Yolu, üniversite adaylarının kalabalık kılavuz tablolarında kaybolmadan kendi sıralamalarına uygun programları bulması için hazırlandı. Üyelik istemez; listen yalnızca senin cihazında durur.</p>
     <h2>Veriler nereden geliyor?</h2>
     <ul><li>2024, 2025 ve 2026 puan ve kontenjanları: ÖSYM yerleştirme sonuçları, Tablo 3 ve Tablo 4.</li>
       <li>2025 başarı sıraları, öğretim süresi ve özel koşullar: ÖSYM 2026 Yükseköğretim Programları ve Kontenjanları Kılavuzu.</li></ul>

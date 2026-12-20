@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-export const metadata: Metadata = { title: "Sayfa bulunamadı – İstikamet YKS", description: "Aradığın sayfa bulunamadı.", robots: { index: false } };
+export const metadata: Metadata = { title: "Sayfa bulunamadı – Bölüm Yolu", description: "Aradığın sayfa bulunamadı.", robots: { index: false } };
 export default function Yok() {
   return (
     <div className="yazi">

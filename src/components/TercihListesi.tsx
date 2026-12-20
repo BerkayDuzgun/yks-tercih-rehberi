@@ -7,18 +7,11 @@ import { dengeAnalizi } from "@/lib/denge";
 import { TERCIH_SINIRI, listeDegistir, tasi, useListe, useSiralar, yaz } from "@/lib/store";
 import type { Kayit } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
+import { ayrintiAc } from "@/lib/ayrintiUrl";
+import { DurumAdi, seritSinifi } from "./AyrintiDurum";
 import { TercihYazdirma } from "./YazdirmaBasligi";
 
 const TURLER: Olasilik[] = ["surpriz", "hedef", "guvenli", "baraj"];
-
-/** Güvenli / Hedef / Sürpriz / Baraj dışı: renkli kare + kalın ad; hap değil */
-function DurumEtiketi({ o }: { o: Olasilik }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 font-semibold ${OLASILIK[o].sinif}`}>
-      <i aria-hidden className={`size-2 ${OLASILIK[o].dolgu}`} />{OLASILIK[o].ad}
-    </span>
-  );
-}
 
 function Etiketler({ p, sira }: { p: Program; sira: number | null }) {
   const o = olasilik(p, sira);
@@ -26,7 +19,7 @@ function Etiketler({ p, sira }: { p: Program; sira: number | null }) {
   if (!o && !p.baraj && !ek) return null;
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-      {o && <DurumEtiketi o={o} />}
+      {o && <DurumAdi o={o} />}
       {p.baraj ? <span className="text-soluk">Baraj: ilk <span className="rakam text-metin">{sayi(p.baraj)}</span></span> : null}
       {ek && <span className="font-semibold text-vurgu-metin">{ek}</span>}
     </p>
@@ -121,11 +114,13 @@ export function TercihListesi() {
         <ol className="border-t border-metin">
           {liste.map((k, i) => {
             const p = harita?.get(k.kod);
+            // Durum dili her yerde aynı: ince sol şerit + etiket metni (Etiketler içinde)
             return (
-              <li key={k.kod} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-cizgi py-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-start">
+              <li key={k.kod} className={`grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-cizgi py-4 pl-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-start ${seritSinifi(p && olasilik(p, sira(k)))}`}>
                 <span className="rakam pt-px text-lg leading-snug font-bold">{i + 1}</span>
                 <div className="min-w-0">{p ? <>
-                  <p className="leading-snug font-bold">{p.ad}</p>
+                  <p className="leading-snug font-bold"><button className="-my-2.5 inline-flex min-h-11 items-center text-left underline-offset-4 hover:underline" onClick={() => ayrintiAc(k.kod)}
+                    aria-label={`${p.ad}, ${p.uni}: ayrıntıları aç`}>{p.ad}</button></p>
                   <p className="text-sm">{p.uni} <span className="text-soluk">· {p.sehir}</span></p>
                   <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-soluk">
                     <span className="rakam">{p.kod}</span>

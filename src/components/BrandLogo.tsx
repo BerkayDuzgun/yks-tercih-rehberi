@@ -1,38 +1,46 @@
-import { useId } from "react";
-
-/*
- * İstikamet amblemi (elle yazılmış koordinatlar, viewBox 1 3 30 28):
- * üç yükselen basamak (mürekkep) + basamak burunlarına paralel, onları kesen bir ok gövdesi.
- * Gövde çizilmez, basamaklardan oyulur (negatif alan); yalnızca asimetrik ok başı vermilyondur.
- * Ok başının bir kanadı uzun, diğeri kısa: yön "yukarı ve ileri", simetrik bir ikon gibi değil.
+/**
+ * Bölüm Yolu amblemi: "Yolu" ailesinin (Lise Yolu, Kadro Yolu) ortak geometrisi.
+ * İki eğik yüz alttan birbirine yaklaşır; aradaki boşluk yukarı açılan bir yol çizer.
+ * YKS uyarlaması Lise Yolu'ndan daha diktir: yüzler daha ince ve uzun, sağdaki (vermilyon) yüz
+ * soldakinden belirgin biçimde yüksektir: bir basamak yukarı, üniversiteye.
+ * Koordinatlar elle yazıldı (viewBox 0 0 32 32). public/favicon.svg, icon-192.svg, icon-512.svg
+ * aynı path'leri kullanır: burayı değiştirirsen onları da güncelle.
  */
-export const BASAMAK = "M2 30V23H10V16H18V9H26V30Z";
-export const GOVDE = "4.86,30.47 3.14,28.53 22.59,11.33 24.31,13.28";
-export const OK_BASI = "29.74,6.74 25.06,17.29 23.86,13.67 22.14,11.73 21.3,11.53";
+export const AMBLEM_VIEWBOX = "0 0 32 32";
+export const AMBLEM_PATHS = [
+  { d: "M4.5 10.5L10.5 8.5L14 28H8.5Z", rol: "ana" }, // sol yüz: kobalt (koyu zeminde kâğıt)
+  { d: "M20.5 4.5L27 2.5L23.5 28H17.5Z", rol: "vurgu" }, // sağ yüz: vermilyon
+] as const;
 
-type Zemin = "otomatik" | "acik" | "koyu";
-const MUREKKEP: Record<Zemin, string> = { otomatik: "currentColor", acik: "#121212", koyu: "#F2F0EC" };
-const VERMILYON: Record<Zemin, string> = { otomatik: "var(--vurgu)", acik: "#D9480F", koyu: "#F26B35" };
+type Zemin = "acik" | "koyu";
+const RENK: Record<Zemin, { ana: string; vurgu: string }> = {
+  acik: { ana: "#1D3FAF", vurgu: "#D9480F" },
+  koyu: { ana: "#F7F6F3", vurgu: "#F7875A" },
+};
 
-export function Amblem({ boyut = 28, zemin = "otomatik", className }: { boyut?: number; zemin?: Zemin; className?: string }) {
-  const id = useId().replace(/:/g, "");
+export function Amblem({ zemin = "acik", className }: { zemin?: Zemin; className?: string }) {
   return (
-    <svg viewBox="1 3 30 28" width={boyut} height={(boyut * 28) / 30} aria-hidden className={className}>
-      <defs><mask id={id}><rect x="0" y="0" width="32" height="32" fill="#fff" /><polygon points={GOVDE} fill="#000" /></mask></defs>
-      <path d={BASAMAK} fill={MUREKKEP[zemin]} mask={`url(#${id})`} />
-      <polygon points={OK_BASI} fill={VERMILYON[zemin]} />
+    <svg viewBox={AMBLEM_VIEWBOX} aria-hidden="true" focusable="false" className={className}>
+      {AMBLEM_PATHS.map((p) => <path key={p.d} d={p.d} fill={RENK[zemin][p.rol]} />)}
     </svg>
   );
 }
 
-/** Tam logo: amblem + kalın "İSTİKAMET" + ince mono "YKS" etiketi. varyant="amblem" yalnızca işareti çizer. */
-export function BrandLogo({ varyant = "tam", zemin = "otomatik", boyut = 26 }: { varyant?: "tam" | "amblem"; zemin?: Zemin; boyut?: number }) {
-  if (varyant === "amblem") return <Amblem boyut={boyut} zemin={zemin} />;
+/** Tam logo: amblem + "Bölüm Yolu" + ince çerçeveli mono "YKS" etiketi. zemin="koyu" marka bandı içindir. */
+export function BrandLogo({ surum = "tam", zemin = "acik", className, dekoratif = false }: {
+  surum?: "tam" | "amblem"; zemin?: Zemin; className?: string;
+  /** Yanında zaten "Bölüm Yolu" yazan yerlerde ekran okuyucudan gizler */ dekoratif?: boolean;
+}) {
+  const erisim = dekoratif ? { "aria-hidden": true as const } : { role: "img", "aria-label": "Bölüm Yolu" };
+  if (surum === "amblem") {
+    return <span {...erisim} className={`inline-block shrink-0 ${className ?? "size-8"}`}><Amblem zemin={zemin} className="block size-full" /></span>;
+  }
+  const koyu = zemin === "koyu";
   return (
-    <span className="inline-flex items-center gap-2" style={zemin === "otomatik" ? undefined : { color: MUREKKEP[zemin] }}>
-      <Amblem boyut={boyut} zemin={zemin} />
-      <span className="text-[1.15rem] leading-none font-extrabold tracking-[-.01em]">İSTİKAMET</span>
-      <span className="border-l border-current/30 pl-2 font-mono text-[11px] leading-none font-medium tracking-[.14em] opacity-70">YKS</span>
+    <span {...erisim} className={`inline-flex items-center gap-2 ${className ?? ""}`}>
+      <Amblem zemin={zemin} className="block size-8 shrink-0" />
+      <span className={`text-[19px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap ${koyu ? "text-white" : "text-[#121212]"}`}>Bölüm Yolu</span>
+      <span className={`rounded-sm border px-1 py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] ${koyu ? "border-white/40 text-white/85" : "border-[#121212]/30 text-[#5f5b54]"}`}>YKS</span>
     </span>
   );
 }

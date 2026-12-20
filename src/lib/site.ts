@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const SITE = {
-  name: "İstikamet YKS",
+  name: "Bölüm Yolu",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, ""),
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
@@ -18,10 +18,10 @@ export const YASAL_GUNCELLEME = "20 Aralık 2026";
 if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_SITE_URL && typeof window === "undefined")
   console.warn("UYARI: NEXT_PUBLIC_SITE_URL boş; canonical, sitemap ve og adresleri localhost olacak.");
 
-export const PAGES = ["/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
+export const PAGES = ["/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
-const OG_GORSEL = { url: `${KOK}/og.png`, width: 1200, height: 630, alt: "İstikamet YKS – YKS tercih rehberi" };
+const OG_GORSEL = { url: `${KOK}/og.png`, width: 1200, height: 630, alt: "Bölüm Yolu – YKS tercih rehberi" };
 
 export function pageMeta(title: string, description: string, path: string): Metadata {
   const url = KOK + path;

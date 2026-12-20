@@ -1,65 +1,146 @@
 "use client";
-import { useEffect, useState } from "react";
-import { PUAN_YILI, SIRA_YILI, dolmadi, kosullar, puan, sayi, type Program } from "@/lib/data";
+import { ArrowLeftRight, Check, Link2, Plus, Share2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program } from "@/lib/data";
+import { ayrintiAdresi } from "@/lib/ayrintiUrl";
+import { SITE } from "@/lib/site";
+import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, useSiralar } from "@/lib/store";
+import { seritSinifi } from "./AyrintiDurum";
+import { AyrintiSekmeler } from "./AyrintiSekmeler";
 import { Pencere } from "./Pencere";
-import { Etiketler } from "./ProgramKarti";
 
 export const GENEL_KONTENJAN_NOTU = "Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın kontenjanları dahil değil).";
+export const AYRINTI_BASLIGI = "Program ayrıntısı";
 
+/**
+ * Adres çubuğuna bağlı olmadan açılan ayrıntı (geriye dönük uyumluluk).
+ * Tercih edilen yol: ayrintiAc(p.kod) — pencereyi AyrintiKatmani açar, bağlantı paylaşılabilir olur.
+ */
 export function Ayrinti({ p, kapat }: { p: Program; kapat: () => void }) {
-  const [metin, setMetin] = useState<Record<string, string> | null>(null);
+  const [acik, setAcik] = useState(p);
+  const baslikId = useId();
+  const ilk = useRef(true);
   useEffect(() => {
-    let canli = true;
-    if (p.kosul.length) kosullar().then((k) => canli && setMetin(k), () => canli && setMetin({}));
-    return () => { canli = false; };
-  }, [p]);
-  const bilgi: [string, string, boolean?][] = [["ÖSYM kodu", p.kod, true], ["Fakülte / MYO", p.fak], ["Şehir", p.sehir],
-    ["Üniversite türü", p.tur], ["Puan türü", p.pt], ["Öğretim süresi", `${p.sure} yıl`],
-    ["Ücret durumu", p.ucret ?? "Program adında belirtilmemiş"], ["Öğretim dili", p.dil ?? "Program adında belirtilmemiş"],
-    ["Başarı sırası barajı", p.baraj ? `Baraj: ilk ${sayi(p.baraj)}` : "Yok", !!p.baraj]];
+    if (ilk.current) { ilk.current = false; return; }
+    ayrintiOdakla(baslikId);
+  }, [acik, baslikId]);
   return (
-    <Pencere baslik={p.ad} kapat={kapat}>
-      <p className="text-soluk">{p.uni}</p>
-      <Etiketler p={p} />
-      <dl className="mt-4 grid border-t border-cizgi sm:grid-cols-2 sm:gap-x-6">
-        {bilgi.map(([a, b, r]) => (
-          <div key={a} className="border-b border-cizgi py-2.5">
-            <dt className="ust">{a}</dt><dd className={`mt-0.5 font-medium ${r ? "rakam" : ""}`}>{b}</dd>
-          </div>))}
-      </dl>
-
-      <h3 className="mt-6 mb-1 font-bold">Yıllara göre</h3>
-      <p className="mb-2 text-xs text-soluk">{GENEL_KONTENJAN_NOTU}</p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px]">
-          <thead><tr className="border-b border-metin [&>th]:py-2 [&>th]:pr-3 [&>th]:font-medium [&>th]:text-soluk">
-            <th scope="col">Yıl</th><th scope="col">Taban</th><th scope="col">Tavan</th><th scope="col">Yerleşen / kont.</th><th scope="col">Sıra</th>
-          </tr></thead>
-          {p.yillar.map((y) => (
-            <tbody key={y.yil} className="border-b border-cizgi">
-              <tr className="rakam [&>td]:py-2 [&>td]:pr-3">
-                <th scope="row" className="py-2 pr-3 font-semibold">{y.yil}</th>
-                <td>{puan(y.min)}</td><td>{puan(y.max)}</td><td>{sayi(y.yer)} / {sayi(y.kont)}</td><td>{sayi(y.sira)}</td>
-              </tr>
-              {dolmadi(y) && <tr><td colSpan={5} className="pb-2 text-xs font-semibold text-surpriz">Kontenjan dolmadı: taban {y.yil}&apos;da rekabetle oluşmadı.</td></tr>}
-            </tbody>))}
-        </table>
-      </div>
-      <p className="mt-2 text-xs text-soluk">
-        Başarı sırası yalnızca {SIRA_YILI} için gösterilir; ÖSYM&apos;nin {PUAN_YILI} puan tablosunda sıra bilgisi yer almıyor. Puanlar yıldan yıla doğrudan kıyaslanamaz.
-        {p.yeni && <> Bu program {PUAN_YILI} kılavuzunda yeni açılan olarak işaretli; geçmiş yıl verisi sınırlı.</>}
-      </p>
-
-      {p.kosul.length > 0 && <>
-        <h3 className="mt-6 mb-1 font-bold">Özel koşul ve açıklamalar</h3>
-        {!metin && <div className="h-24 animate-pulse bg-cizgi" />}
-        {metin && <div className="border-t border-cizgi">{p.kosul.map((k) => metin[k]
-          ? <details key={k} className="border-b border-cizgi">
-              <summary className="min-h-11 py-3 text-sm font-semibold">Koşul <span className="rakam">{k}</span>: <span className="font-normal text-soluk">{metin[k].slice(0, 70)}…</span></summary>
-              <p className="pb-3 text-sm leading-relaxed">{metin[k]}</p>
-            </details>
-          : <p key={k} className="border-b border-cizgi py-3 text-sm">Koşul <span className="rakam">{k}</span>: metni için ÖSYM kılavuzuna bak.</p>)}</div>}
-      </>}
+    <Pencere tur="sayfa" baslik={AYRINTI_BASLIGI} kapat={kapat} etiketId={baslikId}>
+      <AyrintiIcerik key={acik.kod} p={acik} baslikId={baslikId} gec={setAcik} />
     </Pencere>
+  );
+}
+
+/** Başka programa geçince içerik başa kayar, odak yeni başlığa gelir */
+export function ayrintiOdakla(baslikId: string) {
+  const h = document.getElementById(baslikId);
+  h?.closest("[data-kaydir]")?.scrollTo({ top: 0 });
+  h?.focus({ preventScroll: true });
+}
+
+const DURUM_METNI: Record<Olasilik, (p: Program, aday: number) => string> = {
+  guvenli: () => `${SIRA_YILI}'te son yerleşenin sırası seninkinden belirgin biçimde geride.`,
+  hedef: () => `${SIRA_YILI}'te son yerleşenin sırası seninkine yakın; tutabilir de tutmayabilir de.`,
+  surpriz: () => `${SIRA_YILI}'te son yerleşen senden önde; denemek için yazılır, güvenceye alınmaz.`,
+  baraj: (p) => `Bu program yalnızca ilk ${sayi(p.baraj)} sıradaki adayları alıyor; mevcut sıranla yerleşemezsin.`,
+};
+
+function Durum({ p }: { p: Program }) {
+  const aday = useSiralar()[p.pt] ?? null;
+  const o = olasilik(p, aday);
+  return (
+    <div className={`mt-5 py-1 pl-3 ${seritSinifi(o ?? null)} ${o ? "" : "border-l-cizgi-alan!"}`}>
+      {o ? <>
+        <p className={`font-bold ${OLASILIK[o].sinif}`}>{OLASILIK[o].ad}</p>
+        <p className="text-sm">{DURUM_METNI[o](p, aday!)} <span className="text-soluk">Senin {p.pt} sıran <span className="rakam text-metin">{sayi(aday)}</span>.</span></p>
+      </> : <p className="text-sm text-soluk">
+        {aday ? <>Bu programın {SIRA_YILI} başarı sırası veride yok; Güvenli / Hedef / İddialı ayrımı yapılamıyor.</>
+          : <>{p.pt} başarı sıranı arama ekranında girersen bu program için Güvenli / Hedef / İddialı durumu burada görünür.</>}
+      </p>}
+    </div>
+  );
+}
+
+function Kutucuk({ ad, deger }: { ad: string; deger: string }) {
+  return (
+    <div className="border-t-2 border-metin pt-2">
+      <dt className="text-xs text-soluk">{ad}</dt>
+      <dd className="rakam mt-1 text-2xl font-bold md:text-3xl">{deger}</dd>
+    </div>
+  );
+}
+
+function Eylemler({ p }: { p: Program }) {
+  const liste = useListe(), kiyas = useKiyas();
+  const listede = liste.some((k) => k.kod === p.kod), kiyasta = kiyas.some((k) => k.kod === p.kod);
+  const [durum, setDurum] = useState("");
+  const [kopyalandi, setKopyalandi] = useState(false);
+  const zaman = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(zaman.current), []);
+  const adres = () => ayrintiAdresi(p.kod, SITE.base);
+  const kopyala = async () => {
+    try {
+      await navigator.clipboard.writeText(adres());
+      setKopyalandi(true); setDurum("Bağlantı kopyalandı.");
+      clearTimeout(zaman.current);
+      zaman.current = setTimeout(() => { setKopyalandi(false); setDurum(""); }, 2000);
+    } catch { setDurum("Tarayıcı kopyalamaya izin vermedi."); }
+  };
+  const paylas = async () => {
+    if (!navigator.share) return kopyala();
+    try { await navigator.share({ title: `${p.ad} – ${p.uni}`, text: `${p.ad} – ${p.uni} (${p.sehir})`, url: adres() }); }
+    catch (e) { if ((e as Error)?.name !== "AbortError") kopyala(); }
+  };
+  const liste1 = () => {
+    if (!listeDegistir(p)) return setDurum(`Listen dolu: en fazla ${TERCIH_SINIRI} tercih ekleyebilirsin.`);
+    setDurum(listede ? "Listeden çıkarıldı." : `Listeye eklendi (${liste.length + 1}/${TERCIH_SINIRI}).`);
+  };
+  const kiyas1 = () => {
+    if (!kiyasDegistir(p)) return setDurum(`Karşılaştırmada en fazla ${KIYAS_SINIRI} program olabilir.`);
+    setDurum(kiyasta ? "Karşılaştırmadan çıkarıldı." : "Karşılaştırmaya eklendi.");
+  };
+  return (
+    <>
+      <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <button className="btn-ana col-span-2 min-h-12 text-base sm:col-span-1" aria-pressed={listede} onClick={liste1}>
+          {listede ? <><Check size={18} aria-hidden />Listede</> : <><Plus size={18} aria-hidden />Listeye ekle</>}</button>
+        <button className="btn-sade col-span-2 sm:col-span-1" aria-pressed={kiyasta} onClick={kiyas1}>
+          <ArrowLeftRight size={18} aria-hidden />{kiyasta ? "Karşılaştırmada" : "Karşılaştırmaya ekle"}</button>
+        <button className="btn-sade" onClick={kopyala}>
+          {kopyalandi ? <><Check size={18} aria-hidden />Kopyalandı</> : <><Link2 size={18} aria-hidden />Bağlantıyı kopyala</>}</button>
+        <button className="btn-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>
+      </div>
+      <p aria-live="polite" className="mt-2 min-h-5 text-sm text-soluk">{durum}</p>
+    </>
+  );
+}
+
+/** Ayrıntının içeriği: başlık + künye, durum, 4 istatistik, eylemler, sekmeler */
+export function AyrintiIcerik({ p, baslikId, gec }: { p: Program; baslikId: string; gec: (q: Program) => void }) {
+  const dol = !p.yeni && dolmadi(p.son);
+  return (
+    <article>
+      <p className="ust">{p.uni}</p>
+      <h2 id={baslikId} tabIndex={-1} className="mt-1 text-2xl leading-tight font-extrabold md:text-3xl">{p.ad}</h2>
+      <p className="mt-2 text-sm text-soluk">
+        {p.fak} · {p.sehir} · {p.tur} · {p.pt} · ÖSYM kodu <span className="rakam text-metin">{p.kod}</span>
+      </p>
+      {(p.baraj || p.yeni || dol) && (
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+          {p.baraj && <span className="text-soluk">Baraj: ilk <span className="rakam text-metin">{sayi(p.baraj)}</span></span>}
+          {p.yeni && <span className="text-vurgu-metin">{PUAN_YILI}&apos;da yeni açılan</span>}
+          {dol && <span className="text-surpriz">Kontenjan dolmadı</span>}
+        </p>)}
+      <Durum p={p} />
+      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
+        <Kutucuk ad={`${p.son.yil} taban puanı`} deger={puan(p.son.min)} />
+        <Kutucuk ad={`${SIRA_YILI} başarı sırası`} deger={sayi(p.sira)} />
+        <Kutucuk ad={`${p.son.yil} kontenjan`} deger={sayi(p.son.kont)} />
+        <Kutucuk ad={`${p.son.yil} yerleşen`} deger={sayi(p.son.yer)} />
+      </dl>
+      <Eylemler p={p} />
+      <p className="mt-1 text-xs text-soluk">{GENEL_KONTENJAN_NOTU}</p>
+      <AyrintiSekmeler p={p} gec={gec} />
+    </article>
   );
 }

@@ -1,0 +1,79 @@
+// Hesap motoru birim testleri: node --test tests/
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { hamPuan, hedefeNet, net, obp, obpKatkisi, puandanSira, siradanPuan, yerlestirmePuani } from "../src/lib/hesap.ts";
+
+const H = JSON.parse(readFileSync(new URL("../public/data/hesap.json", import.meta.url), "utf8"));
+const Y = H.yerlestirmeDagilim, S = H.sinavDagilim;
+
+test("net = doğru − yanlış/4, geçersiz girişte null", () => {
+  assert.equal(net(30, 8, 40), 28);
+  assert.equal(net(0, 0, 40), 0);
+  assert.equal(net(39, 1, 40), 38.75);
+  assert.equal(net(30, 11, 40), null); // soru sayısını aşıyor
+  assert.equal(net(-1, 0, 40), null);
+});
+
+test("OBP ve katkısı (kılavuz s.15)", () => {
+  assert.equal(obp(85), 425);
+  assert.equal(obp(49), null);
+  assert.equal(obp(101), null);
+  assert.equal(obpKatkisi(425), 51);
+  assert.equal(obpKatkisi(425, true), 25.5);
+  assert.equal(yerlestirmePuani(400, 85), 451);
+  assert.equal(yerlestirmePuani(400, 85, true), 425.5);
+  assert.equal(yerlestirmePuani(400, null), 400);
+});
+
+test("kaynak tablodaki noktalar birebir: dilim sınırında sıra = tablodaki sayı", () => {
+  for (const [pt, d] of Object.entries(Y)) for (const [p, n] of d) {
+    const s = puandanSira(d, p);
+    assert.equal(s.tahmin, n, `${pt} ${p}`); assert.equal(s.alt, n); assert.equal(s.ust, n); assert.equal(s.kesin, true);
+  }
+  // Elle seçilmiş üç nokta (hesap.json'dan; ÖSYM 2026-YKS Sayısal Bilgiler s.13)
+  assert.equal(puandanSira(Y.SAY, 450).tahmin, 63669);
+  assert.equal(puandanSira(Y.TYT, 350).tahmin, 412011);
+  assert.equal(puandanSira(Y.EA, 510).tahmin, 394);
+  assert.equal(puandanSira(S.SAY, 400).tahmin, 58728);
+});
+
+test("dilim içi: aralık iki komşu eşiğin arasında, tahmin aralığın içinde, puan arttıkça sıra iyileşir", () => {
+  for (const [pt, d] of Object.entries(Y)) for (let i = 0; i < d.length - 1; i++) {
+    const [p1, n1] = d[i], [p2, n2] = d[i + 1], orta = (p1 + p2) / 2;
+    const s = puandanSira(d, orta);
+    assert.ok(s.alt >= n1 && s.ust <= n2, `${pt} ${orta}`);
+    assert.ok(s.alt <= s.tahmin && s.tahmin <= s.ust);
+    assert.ok(puandanSira(d, orta + 1).tahmin <= s.tahmin);
+  }
+});
+
+test("tablo dışı puanlar", () => {
+  const ust = puandanSira(Y.SAY, 560);
+  assert.equal(ust.disarida, "ustte"); assert.equal(ust.ust, 154); assert.equal(ust.alt, 1);
+  assert.equal(puandanSira(Y.SAY, 100).disarida, "altta");
+  assert.equal(puandanSira(Y.SAY, Number.NaN), null);
+});
+
+test("sıradan puana ters dönüşüm eşiklerde tabloyla aynı ve puandanSira ile tutarlı", () => {
+  assert.equal(siradanPuan(Y.SAY, 63669), 450);
+  const p = siradanPuan(Y.SAY, 85000);
+  assert.ok(p < 430 && p > 410);
+  const s = puandanSira(Y.SAY, p);
+  assert.ok(s.alt <= 85000 * 1.01 && s.ust >= 85000 * 0.99);
+});
+
+test("ağırlık yokken net → puan pasif; örnek ağırlıkla ters hesap hedefi tutturur", () => {
+  assert.equal(hamPuan({ tyt_mat: 20 }, H.testler, H.agirlik?.SAY ?? null), H.agirlik ? hamPuan({ tyt_mat: 20 }, H.testler, H.agirlik.SAY) : null);
+  // Yalnızca motorun matematiğini sınayan YAPAY ağırlık (arayüzde kullanılmaz, resmî değil)
+  const a = { sabit: 100, katsayi: { tyt_mat: 1, ayt_mat: 2, ayt_fiz: 1 } };
+  const netler = { tyt_mat: 20, ayt_mat: 15, ayt_fiz: 5 };
+  const simdi = hamPuan(netler, H.testler, a);
+  const oneriler = hedefeNet(netler, simdi + 25, H.testler, a);
+  assert.ok(oneriler.length >= 2);
+  for (const o of oneriler) {
+    assert.ok(o.yeniPuan >= simdi + 25 - 1e-9);
+    for (const [k, v] of Object.entries(o.artis)) assert.ok(netler[k] + v <= H.testler[k].soru);
+  }
+  assert.deepEqual(hedefeNet(netler, simdi - 1, H.testler, a)[0].artis, {});
+});
