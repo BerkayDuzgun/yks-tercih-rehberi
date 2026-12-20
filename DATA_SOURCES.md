@@ -24,8 +24,7 @@
 - Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (2025: 13, 2024: 52 kayıt).
 - Şehir, üniversitenin merkezidir; yerleşke farklı olabilir.
 - Ücret durumu ve öğretim dili program adındaki ibareden okunur. İbaresi olmayan devlet programları "Ücretsiz" sayılır.
-- Ek yerleştirme ve özel kontenjan puanları dâhil değildir.
-
+- Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.
 - Başarı sırası barajı, programın koşul metnindeki "başarı sırası N bininci" ifadesinden okunur; birden fazlaysa en sıkısı alınır.
 
 ## Denetimler

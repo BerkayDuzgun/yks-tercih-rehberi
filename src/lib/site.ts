@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const SITE = {
-  name: "YKS Pusula",
+  name: "İstikamet YKS",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, ""),
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
@@ -21,7 +21,7 @@ if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_SITE_URL &
 export const PAGES = ["/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
-const OG_GORSEL = { url: `${KOK}/og.png`, width: 1200, height: 630, alt: "YKS Pusula – YKS tercih rehberi" };
+const OG_GORSEL = { url: `${KOK}/og.png`, width: 1200, height: 630, alt: "İstikamet YKS – YKS tercih rehberi" };
 
 export function pageMeta(title: string, description: string, path: string): Metadata {
   const url = KOK + path;

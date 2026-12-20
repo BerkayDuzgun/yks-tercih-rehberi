@@ -3,14 +3,15 @@ import { BookOpen, ListChecks, Moon, Search, SlidersHorizontal, Sun } from "luci
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { REKLAM, SITE } from "@/lib/site";
+import { REKLAM } from "@/lib/site";
+import { BrandLogo } from "./BrandLogo";
 import { useListe, useOnay, yaz } from "@/lib/store";
 
 const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
 function Rozet({ n, ne }: { n: number; ne: string }) {
-  return n > 0 ? <><span className="sr-only">, {n} {ne}</span><b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-full bg-mercan px-1 text-center text-xs leading-5 text-black">{n}</b></> : null;
+  return n > 0 ? <><span className="sr-only">, {n} {ne}</span><b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-kose bg-metin px-1 text-center font-mono text-[11px] leading-5 text-zemin">{n}</b></> : null;
 }
 function temaDegistir() {
   const yeni = document.documentElement.dataset.tema === "koyu" ? "acik" : "koyu";
@@ -30,11 +31,10 @@ export function UstCubuk() {
   const n = useListe().length, yol = usePathname(), koyu = useKoyu();
   const git = (h: string) => ({ href: h, "aria-current": etkin(yol, h) ? ("page" as const) : undefined });
   return (
-    <header className="yazdirma border-b border-cizgi bg-kart">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2 font-baslik text-lg font-extrabold">
-          <img src={`${SITE.base}/icon.svg`} alt="" width={32} height={32} />YKS Pusula</Link>
-        <nav aria-label="Ana menü" className="hidden md:flex">
+    <header className="yazdirma border-b border-cizgi bg-zemin">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4">
+        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="İstikamet YKS ana sayfa"><BrandLogo /></Link>
+        <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-vurgu [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
           <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim{n > 0 && ` (${n})`}</Link>
           <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" {...git("/sss/")}>Rehber</Link>
         </nav>
@@ -52,9 +52,9 @@ export function AltCubuk() {
     window.addEventListener("yks:filtre-sayisi", f);
     return () => window.removeEventListener("yks:filtre-sayisi", f);
   }, []);
-  const sinif = (a: boolean) => `flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${a ? "text-ana-metin" : "text-soluk"}`;
+  const sinif = (a: boolean) => `flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${a ? "text-metin [&_svg]:text-vurgu" : "text-soluk"}`;
   return (
-    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi bg-zemin pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
       {yol === "/"
         ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("yks:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} ne="etkin filtre" /></span>Filtrele</button>
@@ -69,7 +69,7 @@ export function CerezBandi() {
   const onay = useOnay(), hazir = useHazir();
   if (!hazir || onay !== "bekliyor") return null;
   return (
-    <div role="region" aria-label="Çerez bilgilendirmesi" className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-2xl border border-cizgi bg-kart p-3 shadow-lg md:bottom-4">
+    <div role="region" aria-label="Çerez bilgilendirmesi" className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart p-3 md:bottom-4">
       <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {REKLAM ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
         <Link className="inline-flex min-h-11 items-center underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
       <div className="mt-2 flex gap-2">{REKLAM

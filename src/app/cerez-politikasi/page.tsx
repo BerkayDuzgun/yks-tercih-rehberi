@@ -1,8 +1,8 @@
 import { OnayiSifirla } from "@/components/Kabuk";
 import { REKLAM, YASAL_GUNCELLEME, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Çerez politikası – YKS Pusula", "YKS Pusula'nın kullandığı yerel depolama ve çerez türleri ile bunları yönetme yolları.", "/cerez-politikasi/");
+export const metadata = pageMeta("Çerez politikası – İstikamet YKS", "İstikamet YKS'nin kullandığı yerel depolama ve çerez türleri ile bunları yönetme yolları.", "/cerez-politikasi/");
 export default function Sayfa() {
-  return <article className="yazi"><h1>Çerez politikası</h1>
+  return <article className="yazi"><p className="ust">Yasal</p><h1>Çerez politikası</h1>
     <h2>Gerekli depolama</h2>
     <p>Sıralaman, listelerin ve görünüm tercihin çerez yerine tarayıcının yerel depolamasında “yks:” ön ekiyle saklanır. Sitenin çalışması için gereklidir ve takip amacı taşımaz.</p>
     <h2>Reklam çerezleri</h2>

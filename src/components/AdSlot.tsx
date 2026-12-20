@@ -21,7 +21,8 @@ export function AdSlot() {
   }, [acik, onay]);
   if (!acik) return null;
   return (
-    <aside aria-label="Reklam" className="yazdirma my-6 min-h-[280px]">
+    <aside aria-label="Reklam" className="yazdirma my-8 min-h-[280px] border-y border-cizgi py-3">
+      <p aria-hidden className="ust mb-2">Reklam</p>
       <ins className="adsbygoogle" style={{ display: "block", minHeight: 280 }} data-ad-client={SITE.adClient} data-ad-slot={SITE.adSlot}
         data-ad-format="auto" data-full-width-responsive="true" />
     </aside>

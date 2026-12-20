@@ -1,6 +1,12 @@
 import { Karsilastirma } from "@/components/Karsilastirma";
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Bölüm karşılaştırma – YKS Pusula", "En fazla üç üniversite programını sıralama, taban puan, kontenjan, şehir ve burs durumuna göre yan yana karşılaştır.", "/karsilastir/");
+export const metadata = pageMeta("Bölüm karşılaştırma – İstikamet YKS", "En fazla üç üniversite programını sıralama, taban puan, kontenjan, şehir ve burs durumuna göre yan yana karşılaştır.", "/karsilastir/");
 export default function Sayfa() {
-  return <div className="mx-auto max-w-4xl px-4 py-6"><h1 className="text-2xl font-extrabold md:text-3xl">Programları karşılaştır</h1><Karsilastirma /></div>;
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 md:py-10">
+      <p className="ust">En fazla 3 program</p>
+      <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Programları karşılaştır</h1>
+      <Karsilastirma />
+    </div>
+  );
 }

@@ -90,8 +90,11 @@ def guide(year: int) -> dict:
             if CODE.fullmatch(c):
                 cv = v[cond]
                 cs = str(int(cv)) if isinstance(cv, float) else str(cv)
+                # Kılavuz s.143: En Küçük Puan sütununda (- - - -) = bu yıl yeni açılan program;
+                # boş hücre = geçen yıl dolmadı. Yeni açılan program "dolmadı" sayılmaz.
                 out[c] = dict(sure=num(v[2], int), kosul=[int(x) for x in re.findall(r"\d+", cs)],
-                              sira=num(v[rank], int), puan=num(v[rank + 1]))
+                              sira=num(v[rank], int), puan=num(v[rank + 1]),
+                              yeni=str(v[rank + 1]).replace(" ", "") == "----")
     return out
 
 
@@ -167,7 +170,7 @@ def main():
             fak=title(r["fac"]) if r["fac"].isupper() else r["fac"], ad=r["name"], pt=r["pt"], ucret=fee,
             dil=next((t for t in tags if t in LANGS), None), sure=g["sure"], kosul=g["kosul"], yil=years,
             # Kılavuzun bu koda verdiği önceki yıl başarı sırası; kod 2026'da değişmiş olsa da ÖSYM bağlamıştır
-            sira=g["sira"]))
+            sira=g["sira"], yeni=g["yeni"]))
     cond_all = conditions(cur)
     limit = {k: int(m[1]) * 1000 for k, t in cond_all.items()
              if (m := re.search(r"başarı sırası (\d+) bininci sırada", t))}
@@ -186,7 +189,7 @@ def main():
     ui, fi = {u: i for i, u in enumerate(unis)}, {f: i for i, f in enumerate(facs)}
     for pt in ("TYT", "SAY", "EA", "SÖZ", "DİL"):
         rows = [[r["kod"], ui[r["uni"], r["tur"], r["sehir"]], fi[r["fak"]], r["ad"], r["ucret"], r["dil"], r["sure"],
-                 r["kosul"], [[int(y), v["kont"], v["yer"], v["min"], v["max"], v["sira"]] for y, v in r["yil"].items()], r["baraj"], r["sira"]]
+                 r["kosul"], [[int(y), v["kont"], v["yer"], v["min"], v["max"], v["sira"]] for y, v in r["yil"].items()], r["baraj"], r["sira"], r["yeni"]]
                 for r in records if r["pt"] == pt]
         dump(PUB / f"{pt.lower().replace('ö', 'o').replace('i̇', 'i')}.json", rows)
         print(pt, len(rows))

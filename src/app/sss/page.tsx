@@ -1,5 +1,5 @@
 import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("YKS tercih rehberi ve sık sorulan sorular – YKS Pusula", "Kaç tercih yapılır, sıralama mı puan mı önemli, başarı sırası barajları ve ek yerleştirme: YKS tercih döneminin temel soruları.", "/sss/");
+export const metadata = pageMeta("YKS tercih rehberi ve sık sorulan sorular – İstikamet YKS", "Kaç tercih yapılır, sıralama mı puan mı önemli, başarı sırası barajları ve ek yerleştirme: YKS tercih döneminin temel soruları.", "/sss/");
 
 const SORULAR: [string, string][] = [
   ["Puanıma mı, başarı sıralamama mı bakmalıyım?", "Önce başarı sıralamana bak. Sınavın zorluğu her yıl değiştiği için örneğin aynı puan bir yıl 60 bininci, ertesi yıl 90 bininci sıraya denk gelebilir. Sıralama ise seni aynı yıl yarışan adaylara göre konumlandırır ve yıllar arasında daha tutarlı bir ölçü verir."],
@@ -12,6 +12,10 @@ const SORULAR: [string, string][] = [
   ["Ek yerleştirmeye kimler başvurabilir?", "Merkezî yerleştirmede bir programa yerleşen adaylar, kayıt yaptırmasalar bile ek yerleştirmeye başvuramaz. Ek yerleştirmede ayrıca programın ilk yerleştirmedeki en küçük puanının altında puanı olan adaylar yerleştirilmez."],
   ["Burslu, %50 indirimli ve ücretli programlar farklı tercih mi sayılır?", "Evet. Aynı bölümün her ücret seçeneğinin ayrı ÖSYM kodu, kontenjanı ve taban puanı vardır. Listene eklerken program adının sonundaki ifadeyi ve kodu kontrol et. Bursun hangi koşullarda süreceğini üniversiteden öğren."],
   ["“Kontenjan dolmadı” notu ne anlatıyor?", "O yıl programa kontenjandan az aday yerleşmiş demektir. Bu durumda taban puan, yerleşen son adayın puanıdır ama rekabetle oluşmamıştır: şartları sağlayan daha düşük puanlı bir aday tercih etseydi o da yerleşebilirdi. Böyle bir tabanı sınır gibi okuma ve ertesi yıl talep artarsa yükselebileceğini hesaba kat."],
+  ["Özel kontenjanlar da burada var mı?", "Hayır. Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil). Bu kontenjanlardan birine başvurabiliyorsan taban ve sıraları ÖSYM'nin ilgili tablolarından ayrıca kontrol et."],
+  ["Yeni açılan programları nasıl ayırt ederim?", "Kılavuzda 2026'da yeni açılan diye işaretlenen programlarda “2026'da yeni açılan” etiketi görürsün. Bunların 2025 başarı sırası yoktur, ilk yılın tabanı da tek başına güvenilir bir ölçü değildir. Bu yüzden sıralamada kontenjanı dolmayan programlarla birlikte en alta alınırlar ve Güvenli, Hedef ya da Sürpriz etiketi almazlar."],
+  ["Üniversite veya bölüm kısaltmasıyla arayabilir miyim?", "Evet, kesin karşılığı olan kısaltmalar tanınır: ODTÜ, İTÜ, YTÜ, BOUN (Boğaziçi), KTÜ (Karadeniz Teknik), DEÜ (Dokuz Eylül); bölümlerde YBS (Yönetim Bilişim Sistemleri), PDR (Rehberlik ve Psikolojik Danışmanlık), CENG (Bilgisayar Mühendisliği), EEM (Elektrik-Elektronik Mühendisliği) ve Tıp. EÜ gibi birden çok üniversiteye karşılık gelen kısaltmalar tek bir okula bağlanmaz; Ege, Erciyes, Erzurum Teknik gibi eşleşenlerin hepsi listelenir."],
+  ["Tercih listesindeki denge notları ne anlatıyor?", "Listende hiç Güvenli tercih yoksa, tercihlerinin tamamında geçen yıl son yerleşen senden daha iyi sıradaysa ya da sıran bir programın başarı sırası barajını aşıyorsa listenin üstünde kısa bir not görürsün. Baraj notu kesindir: o programa bu sırayla yerleşemezsin. Diğerleri geçmiş veriye dayalı uyarılardır ve açıkta kalma ihtimaline dikkat çeker. Sıranı girmediğin puan türlerinde denge hesaplanamaz; not bunu da söyler."],
   ["Bir programda neden sıra veya puan yerine çizgi görüyorum?", "Çizgi, resmî tabloda o bilginin bulunmadığını gösterir. Program 2026'da yeni açılmış olabilir ya da 2025'te kontenjanı dolmadığı için ÖSYM bir başarı sırası yayımlamamış olabilir. Geçen yılki kod başka bir programa ait olduğunda da geçmiş bilgiyi göstermiyoruz. Eksik bilgiyi tahminle doldurmuyoruz."],
 ];
 
@@ -20,6 +24,7 @@ export default function Sayfa() {
   return (
     <article className="yazi">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <p className="ust">Rehber · 2026 kılavuzu</p>
       <h1>YKS tercih rehberi</h1>
       <p>Tercih döneminde en çok karıştırılan konular. Kurallar ÖSYM&apos;nin 2026 tercih kılavuzuna göre yazıldı; yeni yılın kılavuzu yayımlanınca onu esas al.</p>
       {SORULAR.map(([q, a]) => <section key={q}><h2>{q}</h2><p>{a}</p></section>)}

@@ -46,6 +46,12 @@ diff = [b for b in both if abs(b[1] - b[2]) > 0.001]
 check(len(both) > 15000 and len(diff) <= len(both) * 0.01, f"2025 puanı iki kaynakta: {len(both)} karşılaştırma, {len(diff)} fark {diff[:4]}")
 check(all(r["sira"] == g26[r["kod"]]["sira"] for r in rows), "başarı sırası kılavuzdaki değerle aynı (her kod)")
 check(all(v["sira"] in (None, r["sira"]) for r in rows for y, v in r["yil"].items() if y == "2025"), "yıl kaydındaki 2025 sırası kılavuzla tutarlı")
+# Kılavuz (- - - -) işareti: yeni açılan program. Geçen yıl sırası olamaz, 2025 puan listesinde (neredeyse) bulunmaz.
+yeni = [r for r in rows if r["yeni"]]
+eski = [r["kod"] for r in yeni if r["kod"] in s25]
+print("      yeni açılan", len(yeni), "| 2025 puan listesinde de olan", len(eski), eski[:5])
+check(800 <= len(yeni) <= 3000 and all(r["sira"] is None for r in yeni) and len(eski) <= 5,
+      "yeni açılan işareti: sayı makul, hiçbirinde 2025 sırası yok, 2025 listesiyle çakışma ≤ 5")
 cond = json.loads((ROOT / "public/data/kosullar.json").read_text("utf-8"))
 miss = sorted({k for r in rows for k in r["kosul"]} - {int(k) for k in cond})
 check(len(miss) <= 5 and all(len(v) > 15 for v in cond.values()), f"koşul metni {len(cond)}, metni bulunamayan no: {miss}")
@@ -61,6 +67,8 @@ n = 0
 for p in (ROOT / "public/data").glob("*.json"):
     size = p.stat().st_size
     n += len(json.loads(p.read_text("utf-8"))) if p.name not in ("ortak.json", "kosullar.json") else 0
+    if p.name not in ("ortak.json", "kosullar.json"):
+        check(all(len(x) == 12 and isinstance(x[11], bool) for x in json.loads(p.read_text("utf-8"))), f"{p.name} satırları 12 alanlı (son alan yeni açılan)")
     check(0 < size < 25_000_000, f"{p.name} {size / 1e6:.2f} MB")
 check(n == len(rows), "public toplamı işlenmiş veriyle eşit")
 print("SONUÇ:", "BAŞARILI" if not errors else f"{len(errors)} HATA")

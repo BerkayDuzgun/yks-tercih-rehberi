@@ -1,4 +1,5 @@
 import { SITE } from "./site";
+export { puan, sayi, tarih } from "./bicim";
 
 export const PUAN_TURLERI = ["SAY", "EA", "SÖZ", "DİL", "TYT"] as const;
 export type PuanTuru = (typeof PUAN_TURLERI)[number];
@@ -11,11 +12,12 @@ export interface Program {
   /** En güncel yılın kontenjan ve puanı */ son: Yil;
   /** Yayımlanmış en güncel başarı sırası (bir önceki yıl) */ sira: number | null;
   /** Resmî başarı sırası barajı */ baraj: number | null;
+  /** Kılavuzda yeni açılan program olarak işaretli (veri bu alanı henüz vermiyorsa false) */ yeni: boolean;
   ara: string;
 }
 
 type Satir = [string, number, number, string, string | null, string | null, number, number[],
-  [number, number, number, number | null, number | null, number | null][], number | null, number | null];
+  [number, number, number, number | null, number | null, number | null][], number | null, number | null, boolean?];
 interface Ortak { yil: number; siraYili: number; universiteler: [string, string, string][]; fakulteler: string[] }
 
 /** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
@@ -41,12 +43,12 @@ export function programlar(pt: PuanTuru): Promise<Program[]> {
   let p = programBellek.get(pt);
   if (!p) {
     p = Promise.all([json<Ortak>("ortak"), json<Satir[]>(DOSYA[pt])]).then(([o, rows]) =>
-      rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj, sira]) => {
+      rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj, sira, yeni]) => {
         const [uni, tur, sehir] = o.universiteler[u]!;
         const fak = o.fakulteler[f]!;
         const yillar = y.map(([yil, kont, yer, min, max, sira]) => ({ yil, kont, yer, min, max, sira }));
         return {
-          kod, uni, tur, sehir, fak, ad, pt, ucret, dil, sure, kosul, yillar, son: yillar[0]!, baraj,
+          kod, uni, tur, sehir, fak, ad, pt, ucret, dil, sure, kosul, yillar, son: yillar[0]!, baraj, yeni: yeni === true,
           // Kılavuzun programa verdiği önceki yıl sırası (kod değişse de ÖSYM bağlar)
           sira,
           ara: sade(`${ad} ${uni} ${sehir} ${fak} ${kod}`),
@@ -62,18 +64,18 @@ export const kosullar = () => json<Record<string, string>>("kosullar");
 /** Yerleşen kontenjandan azsa taban o yıl rekabetle oluşmamıştır (ÖSYM tablosundaki gerçek sayılar) */
 export const dolmadi = (y: Pick<Yil, "kont" | "yer">) => y.kont > 0 && y.yer < y.kont;
 
+/** Sıralamada en alta itilecek programlar: kontenjanı dolmayan veya yeni açılan */
+export const geride = (p: Pick<Program, "son" | "yeni">) => p.yeni || dolmadi(p.son);
+
 export const SIRA_YILI = 2025;
 export const PUAN_YILI = 2026;
-export const sayi = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("tr-TR"));
-export const puan = (n: number | null | undefined) =>
-  n == null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export type Olasilik = "guvenli" | "hedef" | "surpriz" | "baraj";
 export const OLASILIK: Record<Olasilik, { ad: string; sinif: string; dolgu: string }> = {
-  guvenli: { ad: "Güvenli", sinif: "bg-guvenli-zemin text-guvenli", dolgu: "bg-guvenli" },
-  hedef: { ad: "Hedef", sinif: "bg-hedef-zemin text-hedef", dolgu: "bg-hedef" },
-  surpriz: { ad: "Sürpriz", sinif: "bg-surpriz-zemin text-surpriz", dolgu: "bg-surpriz" },
-  baraj: { ad: "Baraj dışı", sinif: "bg-cizgi text-metin", dolgu: "bg-soluk" },
+  guvenli: { ad: "Güvenli", sinif: "text-guvenli", dolgu: "bg-guvenli" },
+  hedef: { ad: "Hedef", sinif: "text-hedef", dolgu: "bg-hedef" },
+  surpriz: { ad: "Sürpriz", sinif: "text-surpriz", dolgu: "bg-surpriz" },
+  baraj: { ad: "Baraj dışı", sinif: "text-soluk", dolgu: "bg-soluk" },
 };
 /** Programın son sırası adayınkinden ne kadar gerideyse o kadar güvenli */
 export function olasilik(p: Pick<Program, "sira" | "baraj">, adaySirasi: number | null): Olasilik | null {

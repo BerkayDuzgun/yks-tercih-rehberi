@@ -1,4 +1,4 @@
-# YKS Pusula – YKS Tercih Rehberi
+# İstikamet YKS – YKS Tercih Rehberi
 
 Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil öncelikli statik web uygulaması. Sunucu, veritabanı veya ücretli API gerektirmez.
 
@@ -6,9 +6,20 @@ Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil
 
 - Puan türü ve başarı sıralamasına göre Güvenli / Hedef / Sürpriz etiketleri
 - Türkçe karakter duyarsız arama; şehir, ücret, dil, süre ve üniversite türü filtreleri
-- 24 sıralık tercih listesi: sıralama, yazdırma/PDF, WhatsApp ve kopyalama
+- 24 sıralık tercih listesi: sıralama, WhatsApp ve kopyalama; baraj, yeni açılan ve “kontenjan dolmadı” etiketleri
+- Liste denge notları (`src/lib/denge.ts`): hiç Güvenli yoksa, tamamı adayın sırasının üstündeyse, baraj dışı program varsa, sıra girilmemiş puan türü
+- Yazdırma/PDF: logo, tarih, adayın sırası ve ÖSYM kılavuzu düzeninde numaralı tercih tablosu (yalnızca yazdırmada)
+- Veriler yalnızca genel kontenjandır (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil)
 - En fazla 3 programı karşılaştırma, özel koşul metinleri, 2024–2026 geçmişi
 - Koyu görünüm, PWA bildirimi, site haritası ve yapısal veri
+
+## Marka ve görünüm
+
+- **Ad:** İstikamet YKS. Logo `src/components/BrandLogo.tsx` içinde elle yazılmış SVG: yükselen üç basamak, basamaklardan oyulmuş ok gövdesi ve vermilyon ok başı.
+- **Palet** (`src/app/globals.css`): kâğıt zemin `#F9F8F6`, mürekkep metin `#121212`, çizgi `#E2DFD9`, tek vurgu vermilyon `#D9480F`. Güvenli / Hedef / Sürpriz renkleri yalnızca durum etiketlerinde kullanılır. Koyu görünüm aynı tokenlarla çalışır.
+- **Yazı:** Archivo (başlık ve metin), JetBrains Mono (kod, sıra, puan, kontenjan; `.rakam` sınıfı, `tabular-nums`).
+- **Düzen:** Hiyerarşi tipografi, 1 px çizgi ve boşlukla kurulur; köşe yarıçapı 4 px, gölge ve gradyan yok.
+- **Sayı biçimi:** Tümü `src/lib/bicim.ts` üzerinden `tr-TR` (sıra `14.250`, puan `452,38`).
 
 ## Yerel kurulum
 

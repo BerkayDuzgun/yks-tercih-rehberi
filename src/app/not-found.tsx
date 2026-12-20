@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-export const metadata: Metadata = { title: "Sayfa bulunamadı – YKS Pusula", description: "Aradığın sayfa bulunamadı.", robots: { index: false } };
+export const metadata: Metadata = { title: "Sayfa bulunamadı – İstikamet YKS", description: "Aradığın sayfa bulunamadı.", robots: { index: false } };
 export default function Yok() {
-  return <div className="yazi"><h1>Bu sayfa bulunamadı</h1><p>Adres değişmiş veya yanlış yazılmış olabilir.</p><Link href="/" className="btn-ana">Program aramaya dön</Link></div>;
+  return (
+    <div className="yazi">
+      <p className="ust"><span className="rakam">404</span> · Sayfa yok</p>
+      <h1>Bu sayfa bulunamadı</h1>
+      <p className="text-soluk">Adres değişmiş veya yanlış yazılmış olabilir. Tercih listen bu cihazda duruyor, bir şey kaybolmadı.</p>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Link href="/" className="btn-ana no-underline">Program aramaya dön</Link>
+        <Link href="/tercihlerim/" className="btn-sade no-underline">Tercih listem</Link>
+      </div>
+    </div>
+  );
 }
