@@ -47,6 +47,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     RAW.mkdir(parents=True, exist_ok=True)
     sources = json.loads((ROOT / "scripts" / "sources.json").read_text("utf-8"))
+    sources.sort(key=lambda s: bool(s.get("optional")))  # zorunlu dosyalar önce
     done, failed, blocked = [], [], set()
     for s in sources:
         host = urlparse(s["url"]).netloc
@@ -63,7 +64,7 @@ def main() -> int:
                 failed.append(s)
             print(f"{'İSTEĞE BAĞLI' if s.get('optional') else 'HATA'}  {s['file']}: {e}\n      Elle indirin: {s['url']}\n      Konum: data/raw/{s['file']}")
         if not existed:
-            time.sleep(1.5)
+            time.sleep(5)  # sunucuyu yormamak için
     done.sort(key=lambda s: s["file"])
     (RAW / "manifest.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
     return 1 if failed else 0
