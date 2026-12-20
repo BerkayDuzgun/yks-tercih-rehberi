@@ -16,7 +16,13 @@ export interface HesapVerisi {
   sinavDagilim: Record<HesapPuanTuru, Dagilim>;
   yerlestirmeDagilim: Record<HesapPuanTuru, Dagilim>;
   agirlik: Partial<Record<HesapPuanTuru, Agirlik>> | null;
+  /** Standart puanda kullanılan ortalama/sapma grubu (kılavuzdaki tanıma göre koordinatör yazar) */
+  standartGrup?: StandartGrup;
 }
+export type StandartGrup = "sonSinif" | "tum";
+/** Veride standartGrup yoksa ya da tanınmıyorsa son sınıf adayların istatistiği */
+export const standartGrubu = (v: Pick<HesapVerisi, "standartGrup"> | null | undefined): StandartGrup =>
+  v?.standartGrup === "tum" ? "tum" : "sonSinif";
 
 export const SAPMA_NOTU =
   "ÖSYM aday sayılarını 20 puanlık dilimler hâlinde yayımlar. Dilim içindeki puanların sırası tahmin edilir; " +

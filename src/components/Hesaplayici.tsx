@@ -1,10 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, type PuanTuru } from "@/lib/data";
+import { OLASILIK, PUAN_TURLERI, PUAN_YILI, SIRA_YILI, araligi, olasilik, programlar, type Olasilik, type Program, type PuanTuru } from "@/lib/data";
+import { ayrintiAc } from "@/lib/ayrintiUrl";
+import { BrandLogo } from "./BrandLogo";
+import { SERIT } from "./ProgramKarti";
 import { puan as puanBicim, sayi, tarih } from "@/lib/bicim";
 import {
-  SAPMA_NOTU, hamPuan, hedefeNet, net, obp, obpKatkisi, puandanSira, siradanPuan, yerlestirmePuani,
+  SAPMA_NOTU, hamPuan, hedefeNet, standartGrubu, net, obp, obpKatkisi, puandanSira, siradanPuan, yerlestirmePuani,
   type HesapVerisi, type SiraTahmini,
 } from "@/lib/hesap";
 import { SITE } from "@/lib/site";
@@ -87,6 +90,7 @@ export function Hesaplayici() {
   const { harita } = useKayitlar(liste);
 
   const agirlik = v?.agirlik?.[d.pt] ?? null;
+  const grup = standartGrubu(v);
   const testler = useMemo(() => {
     if (!v) return [];
     const anahtar = agirlik ? Object.keys(agirlik.katsayi) : TESTLER[d.pt].filter((k) => !k.startsWith("ydt_") || k === d.dil);
@@ -110,14 +114,14 @@ export function Hesaplayici() {
       if (d.cins === "yer") yer = p; else { ham = p; yer = diploma != null && !diplomaHatali ? yerlestirmePuani(p, diploma, d.once) : null; }
     } else {
       if (netHatali) return null;
-      ham = hamPuan(Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x ?? 0])), v.testler, agirlik);
+      ham = hamPuan(Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x ?? 0])), v.testler, agirlik, grup);
       if (ham == null) return null;
       yer = diploma != null && !diplomaHatali ? yerlestirmePuani(ham, diploma, d.once) : null;
     }
     // Diploma yoksa ham puanın sınav dağılımındaki sırası (OBP katılmadan)
     const sira = yer != null ? puandanSira(v.yerlestirmeDagilim[d.pt], yer) : ham != null ? puandanSira(v.sinavDagilim[d.pt], ham) : null;
     return { ham, yer, sira, dagilim: yer != null ? "yerleştirme" : "sınav" };
-  }, [v, d, diploma, diplomaHatali, netler, netHatali, agirlik]);
+  }, [v, d, diploma, diplomaHatali, netler, netHatali, agirlik, grup]);
 
   const sira = hesap?.sira ?? null;
   const programlaraGit = () => { if (sira) { yaz("puanTuru", d.pt); siraYaz(d.pt, sira.tahmin); } };
@@ -130,22 +134,35 @@ export function Hesaplayici() {
     if (!v || !agirlik || d.mod !== "net" || hedefPuan == null || hesap?.ham == null) return [];
     // Hedef tabandan OBP katkısını düşerek gereken ham puan
     const katki = diploma != null && !diplomaHatali ? obpKatkisi(obp(diploma)!, d.once) : 0;
-    return hedefeNet(Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x ?? 0])), hedefPuan - katki, v.testler, agirlik);
-  }, [v, agirlik, d.mod, hedefPuan, hesap, netler, diploma, diplomaHatali, d.once]);
+    return hedefeNet(Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x ?? 0])), hedefPuan - katki, v.testler, agirlik, grup);
+  }, [v, agirlik, grup, d.mod, hedefPuan, hesap, netler, diploma, diplomaHatali, d.once]);
+  const uygun = useUygun(d.pt, sira?.tahmin ?? null);
 
-  const kopyala = async () => {
-    try { await navigator.clipboard.writeText(location.href); setKopya(true); setTimeout(() => setKopya(false), 2000); } catch { /* izin yok */ }
+  const paylas = async () => {
+    const url = location.href;
+    if (navigator.share) { try { await navigator.share({ title: "Bölüm Yolu puan hesabı", url }); return; } catch (e) { if ((e as Error).name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); setKopya(true); setTimeout(() => setKopya(false), 2000); } catch { /* izin yok */ }
   };
   const kaydet = () => {
     if (benimPuan == null) return;
-    const n = denemeler.filter((x) => x.pt === d.pt).length + 1;
-    denemeEkle({ ad: `Deneme ${n}`, tarih: new Date().toISOString().slice(0, 10), pt: d.pt, puan: Math.round(benimPuan * 100) / 100, sira: sira?.tahmin ?? null });
+    // Ad numarası silinenlerden sonra da tekrar etmesin; tarih yerel gün (UTC değil)
+    const n = Math.max(0, ...denemeler.filter((x) => x.pt === d.pt).map((x) => Number(/\d+$/.exec(x.ad)?.[0] ?? 0))) + 1;
+    const z = new Date(), gun = `${z.getFullYear()}-${String(z.getMonth() + 1).padStart(2, "0")}-${String(z.getDate()).padStart(2, "0")}`;
+    denemeEkle({ ad: `Deneme ${n}`, tarih: gun, pt: d.pt, puan: Math.round(benimPuan * 100) / 100, sira: sira?.tahmin ?? null });
   };
   const ptDenemeler = denemeler.filter((x) => x.pt === d.pt);
 
   return (
     <>
-      <section className="bant border-t border-bant-cizgi bg-bant text-bant-metin">
+      <div className="yalniz-yazdir mx-auto max-w-6xl px-4 text-black">
+        <div className="flex items-end justify-between border-b-2 border-black pb-2"><BrandLogo zemin="acik" /><p className="font-mono text-[9pt]">{tarih()}</p></div>
+        <p className="mt-3 text-[14pt] font-extrabold">YKS puan ve sıra hesabı (yaklaşık)</p>
+        <p className="mt-1 text-[10pt]">Puan türü <b>{d.pt}</b>
+          {d.mod === "puan" ? <> · {d.cins === "yer" ? "yerleştirme" : "ham"} puanı <b className="rakam">{d.puan || "—"}</b></> : <> · netlerden</>}
+          {d.dip && <> · diploma notu <b className="rakam">{d.dip}</b>{d.once ? " (geçen yıl yerleşti: OBP × 0,06)" : ""}</>}
+          {" "}· kaynak: {v?.kaynak ?? "ÖSYM 2026-YKS Sayısal Bilgiler"}</p>
+      </div>
+      <section className="bant yazdirma border-t border-bant-cizgi bg-bant text-bant-metin">
         <div className="mx-auto max-w-6xl px-4 pt-5 pb-6">
           <p className="font-mono text-[11px] tracking-[.08em] text-bant-soluk uppercase">Yaklaşık hesap · kaynak: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler</p>
           <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">Puanından sıralamana, sıralamandan programlara</h1>
@@ -230,20 +247,26 @@ export function Hesaplayici() {
           <section aria-labelledby="sonuc-baslik" aria-live="polite">
             <h2 id="sonuc-baslik" className="ust mb-2">Sonuç</h2>
             <div className="grid gap-px overflow-hidden rounded-kose border border-cizgi bg-cizgi sm:grid-cols-3">
-              <div className="bg-kart p-4"><p className="text-xs text-soluk">Ham puan</p><p className="rakam mt-1 text-2xl font-bold">{puanBicim(hesap?.ham ?? null)}</p></div>
-              <div className="bg-kart p-4"><p className="text-xs text-soluk">Yerleştirme puanı</p><p className="rakam mt-1 text-2xl font-bold">{puanBicim(hesap?.yer ?? null)}</p></div>
+              <div className="bg-kart p-4"><p className="text-xs text-soluk">Ham puan</p><p className="rakam mt-1 text-2xl font-bold">{puanBicim(hesap?.ham ?? null)}</p>
+                <p className="mt-1 text-[11px] text-soluk">{d.mod === "puan" && d.cins === "ham" ? "senin girdiğin" : "netlerinden, ÖSYM ağırlıklarıyla"}</p></div>
+              <div className="bg-kart p-4"><p className="text-xs text-soluk">Yerleştirme puanı</p><p className="rakam mt-1 text-2xl font-bold">{puanBicim(hesap?.yer ?? null)}</p>
+                <p className="mt-1 text-[11px] text-soluk">{d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : "ham puan + OBP × 0,12 (kılavuz s.15)"}</p></div>
               <div className="border-l-4 border-hedef bg-kart p-4"><p className="text-xs text-soluk">{d.pt} başarı sırası (yaklaşık)</p>
-                <p className="mt-1 text-2xl font-bold" data-sira={sira?.tahmin ?? ""}>{sira ? <SiraYazisi s={sira} /> : "—"}</p></div>
+                <p className="mt-1 text-2xl font-bold" data-sira={sira?.tahmin ?? ""}>{sira ? <SiraYazisi s={sira} /> : "—"}</p>
+                <p className="mt-1 text-[11px] text-soluk">ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler, {hesap?.dagilim ?? "yerleştirme"} puanı dağılımı</p></div>
             </div>
             {hesap?.dagilim === "sınav" && sira && <p className="mt-2 text-sm text-soluk">Diploma notu girmediğin için sıra OBP katılmamış sınav puanı dağılımından hesaplandı; diploma notunu eklersen yerleştirme sırasına geçer.</p>}
             <p className="mt-2 text-sm text-soluk">{SAPMA_NOTU} Program sıraları {SIRA_YILI} yılına aittir; kıyas yön göstericidir.</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link href={programAdresi} onClick={programlaraGit} aria-disabled={!sira} className={`btn-ana ${sira ? "" : "pointer-events-none opacity-45"}`}>
+              <Link href={programAdresi} onClick={programlaraGit} aria-disabled={!sira} className={`btn-ana yazdirma ${sira ? "" : "pointer-events-none opacity-45"}`}>
                 Bu sırayla programları gör</Link>
-              <button className="btn-sade" onClick={kopyala}>{kopya ? "Kopyalandı" : "Bağlantıyı kopyala"}</button>
-              <button className="btn-sade" disabled={benimPuan == null} onClick={kaydet}>Deneme olarak kaydet</button>
+              <button className="btn-sade yazdirma" onClick={paylas}>{kopya ? "Bağlantı kopyalandı" : "Paylaş"}</button>
+              <button className="btn-sade yazdirma" onClick={() => window.print()}>Yazdır</button>
+              <button className="btn-sade yazdirma" disabled={benimPuan == null} onClick={kaydet}>Deneme olarak kaydet</button>
             </div>
           </section>
+
+          {sira && <UygunOnizleme pt={d.pt} sira={sira.tahmin} u={uygun} adres={programAdresi} git={programlaraGit} />}
 
           <section aria-labelledby="hedef-baslik" className="mt-10">
             <h2 id="hedef-baslik" className="ust mb-2">Hedefe ne kadar var?</h2>
@@ -259,6 +282,7 @@ export function Hesaplayici() {
                 <p className="font-semibold">{hedefProgram.ad} · {hedefProgram.uni}</p>
                 <p className="mt-1">{PUAN_YILI} taban puanı <b className="rakam">{puanBicim(hedefPuan)}</b> · {SIRA_YILI} başarı sırası <b className="rakam">{sayi(hedefProgram.sira)}</b>
                   {hedefProgram.pt !== d.pt && <> · <b>dikkat:</b> bu program {hedefProgram.pt} puanıyla alıyor</>}</p>
+                {hesap && hesap.yer == null && hesap.ham != null && <p className="mt-2 text-soluk">Taban, yerleştirme puanıdır (OBP dahil). Diploma notunu girersen kıyas daha doğru olur.</p>}
                 {benimPuan != null && hedefPuan != null && hedefProgram.pt === d.pt && (
                   <p className="mt-2 text-base">{benimPuan >= hedefPuan
                     ? <>Puanın tabanın <b className="rakam">{puanBicim(benimPuan - hedefPuan)}</b> puan üstünde.</>
@@ -286,15 +310,18 @@ export function Hesaplayici() {
         <aside aria-labelledby="deneme-baslik" className="min-w-0 lg:border-l lg:border-cizgi lg:pl-6">
           <h2 id="deneme-baslik" className="ust mb-2">Deneme takibi · {d.pt}</h2>
           <p className="text-sm text-soluk">Sonuçların yalnızca bu cihazda saklanır (en fazla <span className="rakam">{DENEME_SINIRI}</span>).</p>
-          {ptDenemeler.length > 1 && <DenemeGrafigi d={ptDenemeler.map((x) => x.puan)} />}
+          {ptDenemeler.length > 1 && <>
+            <DenemeGrafigi ad="Puan" d={ptDenemeler.map((x) => x.puan)} bicim={puanBicim} />
+            {ptDenemeler.every((x) => x.sira) && <DenemeGrafigi ad="Sıra" ters d={ptDenemeler.map((x) => x.sira!)} bicim={sayi} />}
+          </>}
           {ptDenemeler.length ? (
             <table className="mt-3 w-full border-collapse text-sm">
-              <thead><tr className="border-b border-metin text-left"><th scope="col" className="py-1">Deneme</th><th scope="col" className="text-right">Puan</th><th scope="col" className="text-right">Sıra</th><th scope="col"><span className="sr-only">Sil</span></th></tr></thead>
+              <thead><tr className="border-b border-metin text-left"><th scope="col" className="py-1">Deneme</th><th scope="col" className="text-right">Puan</th><th scope="col" className="text-right">Sıra</th><th scope="col" className="yazdirma"><span className="sr-only">Sil</span></th></tr></thead>
               <tbody>{ptDenemeler.map((x) => (
                 <tr key={x.id} className="border-b border-cizgi">
-                  <td className="py-1">{x.ad}<span className="block text-xs text-soluk">{tarih(new Date(x.tarih))}</span></td>
+                  <td className="py-1">{x.ad}<span className="block text-xs text-soluk">{tarih(new Date(`${x.tarih}T12:00:00`))}</span></td>
                   <td className="rakam text-right">{puanBicim(x.puan)}</td><td className="rakam text-right">{sayi(x.sira)}</td>
-                  <td className="text-right"><button className="btn px-2 text-soluk" aria-label={`${x.ad} kaydını sil`} onClick={() => denemeSil(x.id)}>Sil</button></td>
+                  <td className="yazdirma text-right"><button className="btn px-2 text-soluk" aria-label={`${x.ad} kaydını sil`} onClick={() => denemeSil(x.id)}>Sil</button></td>
                 </tr>))}</tbody>
             </table>
           ) : <p className="mt-3 text-sm">Henüz kayıt yok. Bir sonuç hesapla ve “Deneme olarak kaydet”e bas.</p>}
@@ -305,15 +332,70 @@ export function Hesaplayici() {
 }
 
 /** Puan trendi: el yazımı SVG, yalnızca kaydedilen gerçek denemeler */
-function DenemeGrafigi({ d }: { d: number[] }) {
-  const G = 280, Y = 80, en = Math.min(...d), ek = Math.max(...d), r = ek - en || 1;
-  const x = (i: number) => 8 + (i * (G - 16)) / (d.length - 1), y = (v: number) => Y - 10 - ((v - en) / r) * (Y - 20);
+function DenemeGrafigi({ ad, d, bicim, ters = false }: { ad: string; d: number[]; bicim: (n: number) => string; ters?: boolean }) {
+  const G = 280, Y = 72, en = Math.min(...d), ek = Math.max(...d), r = ek - en || 1;
+  // Sırada küçük sayı daha iyi: ters ölçekte iyileşme yine yukarı doğru çizilir
+  const x = (i: number) => 8 + (i * (G - 16)) / (d.length - 1), y = (v: number) => { const o = (v - en) / r; return Y - 10 - (ters ? 1 - o : o) * (Y - 20); };
   return (
-    <svg viewBox={`0 0 ${G} ${Y}`} className="mt-3 w-full" role="img"
-      aria-label={`Puan trendi: ${d.map((v) => puanBicim(v)).join(", ")}`} data-degerler={d.join(",")}>
+    <figure className="mt-3">
+    <figcaption className="text-xs text-soluk">{ad} trendi{ters ? " (yukarı = daha iyi sıra)" : ""}: <span className="rakam">{bicim(d[0]!)}</span> → <span className="rakam">{bicim(d[d.length - 1]!)}</span></figcaption>
+    <svg viewBox={`0 0 ${G} ${Y}`} className="w-full" role="img"
+      aria-label={`${ad} trendi: ${d.map(bicim).join(", ")}`} data-degerler={d.join(",")}>
       <line x1="0" x2={G} y1={Y - 1} y2={Y - 1} stroke="var(--cizgi)" />
       <polyline points={d.map((v, i) => `${x(i)},${y(v)}`).join(" ")} fill="none" stroke="var(--hedef)" strokeWidth="2" />
       {d.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3" fill={i === d.length - 1 ? "var(--vurgu)" : "var(--hedef)"} />)}
     </svg>
+    </figure>
+  );
+}
+
+type Uygun = { durum: "yukleniyor" } | { durum: "hata" } | { durum: "hazir"; toplam: number; say: Record<"guvenli" | "hedef" | "surpriz", number>; ornek: { p: Program; o: Olasilik }[] };
+/** Ana sayfadaki "Bana uygun" süzgeciyle aynı: 2025 sırası araligi(sira) içinde ve barajı geçilen programlar */
+function useUygun(pt: PuanTuru, sira: number | null): Uygun | null {
+  const [veri, setVeri] = useState<{ pt: PuanTuru; l: Program[] } | "hata" | null>(null);
+  useEffect(() => {
+    if (!sira) return;
+    let canli = true;
+    programlar(pt).then((l) => canli && setVeri({ pt, l }), () => canli && setVeri("hata"));
+    return () => { canli = false; };
+  }, [pt, sira]);
+  return useMemo(() => {
+    if (!sira) return null;
+    if (veri === "hata") return { durum: "hata" };
+    if (!veri || veri.pt !== pt) return { durum: "yukleniyor" };
+    const [a, b] = araligi(sira);
+    const l = veri.l.filter((p) => p.sira !== null && p.sira >= a && p.sira <= b && (!p.baraj || sira <= p.baraj));
+    const say = { guvenli: 0, hedef: 0, surpriz: 0 };
+    const ornek: { p: Program; o: Olasilik }[] = [];
+    for (const p of l) { const o = olasilik(p, sira); if (o && o !== "baraj") { say[o]++; ornek.push({ p, o }); } }
+    // Sıraya en yakın hedef programlar önce
+    ornek.sort((x, y) => Math.abs(x.p.sira! - sira) - Math.abs(y.p.sira! - sira));
+    return { durum: "hazir", toplam: l.length, say, ornek: ornek.slice(0, 6) };
+  }, [veri, pt, sira]);
+}
+
+function UygunOnizleme({ pt, sira, u, adres, git }: { pt: PuanTuru; sira: number; u: Uygun | null; adres: string; git: () => void }) {
+  return (
+    <section aria-labelledby="uygun-baslik" className="mt-10">
+      <h2 id="uygun-baslik" className="ust mb-2">Sana uygun programlar · {pt}</h2>
+      {!u || u.durum === "yukleniyor" ? <p className="text-sm text-soluk">Programlar yükleniyor…</p>
+        : u.durum === "hata" ? <p role="alert" className="text-sm">Program verisi yüklenemedi.</p>
+        : <>
+          <p className="text-sm" data-uygun={u.toplam}>Yaklaşık <b className="rakam">{sayi(sira)}</b> sırayla <b className="rakam">{sayi(u.toplam)}</b> program:{" "}
+            <b className="rakam text-guvenli">{sayi(u.say.guvenli)}</b> güvenli · <b className="rakam text-hedef">{sayi(u.say.hedef)}</b> hedef · <b className="rakam text-surpriz">{sayi(u.say.surpriz)}</b> iddialı
+            <span className="text-soluk"> ({SIRA_YILI} son sırası <span className="rakam">{sayi(araligi(sira)[0])}–{sayi(araligi(sira)[1])}</span>, barajı geçilenler)</span></p>
+          {u.ornek.length > 0 && <ul className="mt-3 divide-y divide-cizgi border-y border-cizgi">
+            {u.ornek.map(({ p, o }) => (
+              <li key={p.kod} className={`border-l-4 ${SERIT[o]}`}>
+                <button type="button" onClick={() => ayrintiAc(p.kod)} className="flex min-h-11 w-full flex-wrap items-baseline gap-x-3 px-3 py-2 text-left hover:bg-marka-zemin" aria-label={`${p.ad}, ${p.uni} ayrıntıları`}>
+                  <span className="min-w-0 flex-1"><span className="font-semibold">{p.ad}</span> <span className="text-sm text-soluk">· {p.uni}</span></span>
+                  <span className={`text-xs font-semibold ${OLASILIK[o].sinif}`}>{OLASILIK[o].ad}</span>
+                  <span className="rakam text-sm">{sayi(p.sira)}</span>
+                </button>
+              </li>))}
+          </ul>}
+          <Link href={adres} onClick={git} className="btn-ana yazdirma mt-3">Tümünü listede gör</Link>
+        </>}
+    </section>
   );
 }

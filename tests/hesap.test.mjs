@@ -1,8 +1,8 @@
-// Hesap motoru birim testleri: node --test tests/
+// Hesap motoru birim testleri: node --test tests/hesap.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { hamPuan, hedefeNet, net, obp, obpKatkisi, puandanSira, siradanPuan, yerlestirmePuani } from "../src/lib/hesap.ts";
+import { hamPuan, hedefeNet, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
 
 const H = JSON.parse(readFileSync(new URL("../public/data/hesap.json", import.meta.url), "utf8"));
 const Y = H.yerlestirmeDagilim, S = H.sinavDagilim;
@@ -76,4 +76,27 @@ test("ağırlık yokken net → puan pasif; örnek ağırlıkla ters hesap hedef
     for (const [k, v] of Object.entries(o.artis)) assert.ok(netler[k] + v <= H.testler[k].soru);
   }
   assert.deepEqual(hedefeNet(netler, simdi - 1, H.testler, a)[0].artis, {});
+});
+
+test("standartGrup: alan yoksa sonSinif, 'tum' yazılırsa tum", () => {
+  assert.equal(standartGrubu(null), "sonSinif");
+  assert.equal(standartGrubu({}), "sonSinif");
+  assert.equal(standartGrubu({ standartGrup: "tum" }), "tum");
+  assert.equal(standartGrubu({ standartGrup: "baska" }), "sonSinif");
+  assert.equal(standartGrubu(H), H.standartGrup === "tum" ? "tum" : "sonSinif");
+});
+
+// Resmî ağırlıklar hesap.json'a eklenince çalışır: gerçek bir programın tabanına ters hesap tutarlı olmalı
+test("ters hesap gerçek kayıtta tutarlı (resmî ağırlık gelince)", { skip: !H.agirlik?.SAY && "agirlik henüz null" }, () => {
+  const satir = JSON.parse(readFileSync(new URL("../public/data/say.json", import.meta.url), "utf8")).find((x) => x[0] === "102410198");
+  const taban = satir[8][0][3]; // 2026 en küçük puan (yerleştirme puanı)
+  const a = H.agirlik.SAY, g = standartGrubu(H);
+  const netler = Object.fromEntries(Object.keys(a.katsayi).map((k) => [k, Math.floor(H.testler[k].soru * 0.4)]));
+  const diploma = 80, katki = obpKatkisi(obp(diploma), false);
+  const oneriler = hedefeNet(netler, taban - katki, H.testler, a, g);
+  assert.ok(oneriler.length > 0, "en az bir öneri");
+  for (const o of oneriler) {
+    const yeni = Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x + (o.artis[k] ?? 0)]));
+    assert.ok(yerlestirmePuani(hamPuan(yeni, H.testler, a, g), diploma, false) >= taban - 1e-9);
+  }
 });

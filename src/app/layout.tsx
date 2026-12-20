@@ -26,7 +26,7 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
     <html lang="tr" className={`${archivo.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: TEMA }} /></head>
       <body className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-sans md:pb-0">
-        <a href="#icerik" className="fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center rounded-kose border border-metin bg-kart px-4 font-semibold focus:top-2">İçeriğe geç</a>
+        <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center rounded-kose border border-metin bg-kart px-4 font-semibold focus:top-2">İçeriğe geç</a>
         <UstCubuk />
         <main id="icerik" tabIndex={-1}>{children}</main>
         <footer className="yazdirma mt-8 border-t border-cizgi px-4 py-6 text-sm text-soluk">

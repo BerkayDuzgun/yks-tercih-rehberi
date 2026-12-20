@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AyrintiKatmani } from "@/components/AyrintiKatmani";
 import { Hesaplayici } from "@/components/Hesaplayici";
 import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta(
@@ -10,6 +11,7 @@ export default function Sayfa() {
   return (
     <Suspense>
       <Hesaplayici />
+      <AyrintiKatmani />
     </Suspense>
   );
 }
