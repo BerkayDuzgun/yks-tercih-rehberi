@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { PUAN_YILI, SIRA_YILI, kosullar, puan, sayi, type Program } from "@/lib/data";
+import { PUAN_YILI, SIRA_YILI, dolmadi, kosullar, puan, sayi, type Program } from "@/lib/data";
 import { Pencere } from "./Pencere";
 
 export function Ayrinti({ p, kapat }: { p: Program; kapat: () => void }) {
@@ -27,6 +27,7 @@ export function Ayrinti({ p, kapat }: { p: Program; kapat: () => void }) {
             <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
               <span>Taban: <b>{puan(y.min)}</b></span><span>Tavan: <b>{puan(y.max)}</b></span>
               <span>Yerleşen: <b>{sayi(y.yer)} / {sayi(y.kont)}</b></span><span>Sıra: <b>{sayi(y.sira)}</b></span>
+              {dolmadi(y) && <span className="col-span-2 text-xs font-semibold text-surpriz">Kontenjan dolmadı: taban bu yıl rekabetle oluşmadı</span>}
             </div>
           </div>
         ))}

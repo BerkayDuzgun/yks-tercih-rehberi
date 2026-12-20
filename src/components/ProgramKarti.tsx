@@ -1,6 +1,6 @@
 "use client";
 import { Check, GitCompareArrows, MapPin, Plus } from "lucide-react";
-import { OLASILIK, PUAN_YILI, SIRA_YILI, olasilik, puan, sayi, type Program } from "@/lib/data";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, olasilik, puan, sayi, type Program, dolmadi } from "@/lib/data";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir } from "@/lib/store";
 
 export function OlasilikRozeti({ program, sira }: { program: Program; sira: number | null }) {
@@ -46,6 +46,7 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
           <span><b className="block text-lg leading-tight">{puan(p.son.min)}</b><small className="text-xs text-soluk">{PUAN_YILI} taban</small></span>
           <span><b className="block text-lg leading-tight">{sayi(p.son.kont)}</b><small className="text-xs text-soluk">kontenjan</small></span>
         </span>
+        {dolmadi(p.son) && <span className="mt-2 block text-xs font-semibold text-surpriz">{PUAN_YILI}'da kontenjan dolmadı ({sayi(p.son.yer)} / {sayi(p.son.kont)}); taban rekabetle oluşmadı</span>}
       </button>
       {sira && <Mesafe program={p} sira={sira} />}
       <div className="mt-3 flex gap-2">

@@ -59,6 +59,9 @@ export function programlar(pt: PuanTuru): Promise<Program[]> {
 }
 export const kosullar = () => json<Record<string, string>>("kosullar");
 
+/** Yerleşen kontenjandan azsa taban o yıl rekabetle oluşmamıştır (ÖSYM tablosundaki gerçek sayılar) */
+export const dolmadi = (y: Pick<Yil, "kont" | "yer">) => y.kont > 0 && y.yer < y.kont;
+
 export const SIRA_YILI = 2025;
 export const PUAN_YILI = 2026;
 export const sayi = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("tr-TR"));
