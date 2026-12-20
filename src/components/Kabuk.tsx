@@ -3,33 +3,42 @@ import { BookOpen, ListChecks, Moon, Search, SlidersHorizontal, Sun } from "luci
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { SITE } from "@/lib/site";
+import { REKLAM, SITE } from "@/lib/site";
 import { useListe, useOnay, yaz } from "@/lib/store";
 
 const abonesiz = () => () => {};
 const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
 
-function Rozet({ n }: { n: number }) {
-  return n > 0 ? <b className="absolute -top-2 left-3 min-w-5 rounded-full bg-mercan px-1 text-center text-xs leading-5 text-black">{n}</b> : null;
+function Rozet({ n, ne }: { n: number; ne: string }) {
+  return n > 0 ? <><span className="sr-only">, {n} {ne}</span><b aria-hidden className="absolute -top-2 left-3 min-w-5 rounded-full bg-mercan px-1 text-center text-xs leading-5 text-black">{n}</b></> : null;
 }
 function temaDegistir() {
   const yeni = document.documentElement.dataset.tema === "koyu" ? "acik" : "koyu";
   document.documentElement.dataset.tema = yeni;
   yaz("tema", yeni);
 }
+/** <html data-tema> değişikliğini izler: tema düğmesinin aria-pressed durumu için */
+function temaAbone(f: () => void) {
+  const g = new MutationObserver(f);
+  g.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+  return () => g.disconnect();
+}
+const useKoyu = () => useSyncExternalStore(temaAbone, () => document.documentElement.dataset.tema === "koyu", () => null);
+const etkin = (yol: string, h: string) => (h === "/" ? yol === "/" : yol.startsWith(h.slice(0, -1)));
 
 export function UstCubuk() {
-  const n = useListe().length;
+  const n = useListe().length, yol = usePathname(), koyu = useKoyu();
+  const git = (h: string) => ({ href: h, "aria-current": etkin(yol, h) ? ("page" as const) : undefined });
   return (
     <header className="yazdirma border-b border-cizgi bg-kart">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
         <Link href="/" className="mr-auto flex min-h-11 items-center gap-2 font-baslik text-lg font-extrabold">
           <img src={`${SITE.base}/icon.svg`} alt="" width={32} height={32} />YKS Pusula</Link>
         <nav aria-label="Ana menü" className="hidden md:flex">
-          <Link className="btn" href="/">Program ara</Link><Link className="btn" href="/tercihlerim/">Tercihlerim{n > 0 && ` (${n})`}</Link>
-          <Link className="btn" href="/karsilastir/">Karşılaştır</Link><Link className="btn" href="/sss/">Rehber</Link>
+          <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim{n > 0 && ` (${n})`}</Link>
+          <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" {...git("/sss/")}>Rehber</Link>
         </nav>
-        <button className="btn px-0" onClick={temaDegistir} aria-label="Açık veya koyu görünüme geç"><Moon size={20} className="ikon-acik" /><Sun size={20} className="ikon-koyu" /></button>
+        <button className="btn px-0" onClick={temaDegistir} aria-label="Açık veya koyu görünüme geç" aria-pressed={koyu ?? undefined}><Moon size={20} className="ikon-acik" /><Sun size={20} className="ikon-koyu" /></button>
       </div>
     </header>
   );
@@ -48,10 +57,10 @@ export function AltCubuk() {
     <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
       {yol === "/"
-        ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("yks:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} /></span>Filtrele</button>
+        ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("yks:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} ne="etkin filtre" /></span>Filtrele</button>
         : <Link href="/?filtre=1" className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
-      <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))}><span className="relative"><ListChecks size={21} /><Rozet n={liste} /></span>Tercihlerim</Link>
-      <Link href="/sss/" className={sinif(yol.startsWith("/sss"))}><BookOpen size={21} />Rehber</Link>
+      <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}><span className="relative"><ListChecks size={21} /><Rozet n={liste} ne="tercih" /></span>Tercihlerim</Link>
+      <Link href="/sss/" className={sinif(yol.startsWith("/sss"))} aria-current={yol.startsWith("/sss") ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
     </nav>
   );
 }
@@ -61,9 +70,9 @@ export function CerezBandi() {
   if (!hazir || onay !== "bekliyor") return null;
   return (
     <div role="region" aria-label="Çerez bilgilendirmesi" className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-2xl border border-cizgi bg-kart p-3 shadow-lg md:bottom-4">
-      <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {SITE.adClient ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
-        <Link className="underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
-      <div className="mt-2 flex gap-2">{SITE.adClient
+      <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {REKLAM ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
+        <Link className="inline-flex min-h-11 items-center underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
+      <div className="mt-2 flex gap-2">{REKLAM
         ? <><button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Yalnızca gerekli</button><button className="btn-sade flex-1" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
         : <button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Anladım</button>}</div>
     </div>

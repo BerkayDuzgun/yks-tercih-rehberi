@@ -1,25 +1,50 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import type { PuanTuru } from "./data";
+import { PUAN_TURLERI, type PuanTuru } from "./data";
 
 export interface Kayit { kod: string; pt: PuanTuru }
+type Siralar = Partial<Record<PuanTuru, number>>;
 const PREFIX = "yks:";
 const dinleyen = new Set<() => void>();
 const bellek = new Map<string, { ham: string | null; deger: unknown }>();
+/** localStorage'a yazılamayan anahtarlar: bu oturumda bellekteki değer geçerli */
+const yazilamadi = new Set<string>();
 
-function oku<T>(ad: string, bos: T): T {
+const ptMi = (x: unknown): x is PuanTuru => (PUAN_TURLERI as readonly unknown[]).includes(x);
+const siraMi = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x > 0;
+const kayitlarMi = (x: unknown): x is Kayit[] =>
+  Array.isArray(x) && x.every((k) => !!k && typeof k === "object" && typeof (k as Kayit).kod === "string" && ptMi((k as Kayit).pt));
+const siralarMi = (x: unknown): x is Siralar =>
+  !!x && typeof x === "object" && !Array.isArray(x) && Object.entries(x).every(([k, v]) => ptMi(k) && siraMi(v));
+
+function hamOku(ad: string): string | null {
+  const ham = localStorage.getItem(PREFIX + ad);
+  if (ham !== null || ad !== "siralar") return ham;
+  // Eski sürüm tek bir "sira" saklıyordu: o an seçili puan türüne taşı
+  try {
+    const eski: unknown = JSON.parse(localStorage.getItem(PREFIX + "sira") ?? "null");
+    const pt: unknown = JSON.parse(localStorage.getItem(PREFIX + "puanTuru") ?? '"SAY"');
+    const yeni = siraMi(eski) ? JSON.stringify({ [ptMi(pt) ? pt : "SAY"]: eski }) : null;
+    // Taşıma bir kez yapılır: yeni anahtarı yaz, eskisini sil
+    if (yeni !== null) localStorage.setItem(PREFIX + "siralar", yeni);
+    localStorage.removeItem(PREFIX + "sira");
+    return yeni;
+  } catch { return null; }
+}
+function oku<T>(ad: string, bos: T, gecerli: (x: unknown) => x is T): T {
+  if (yazilamadi.has(ad) && bellek.has(ad)) return bellek.get(ad)!.deger as T;
   let ham: string | null = null;
-  try { ham = localStorage.getItem(PREFIX + ad); } catch { return (bellek.get(ad)?.deger as T) ?? bos; }
+  try { ham = hamOku(ad); } catch { return (bellek.get(ad)?.deger as T) ?? bos; }
   const b = bellek.get(ad);
   if (b && b.ham === ham) return b.deger as T;
   let deger = bos;
-  try { if (ham !== null) deger = JSON.parse(ham) as T; } catch { /* bozuk kayıt: varsayılan */ }
+  try { if (ham !== null) { const v: unknown = JSON.parse(ham); if (gecerli(v)) deger = v; } } catch { /* bozuk kayıt: varsayılan */ }
   bellek.set(ad, { ham, deger });
   return deger;
 }
 export function yaz<T>(ad: string, deger: T) {
   const ham = JSON.stringify(deger);
-  try { localStorage.setItem(PREFIX + ad, ham); } catch { /* gizli mod: yalnızca bellekte */ }
+  try { localStorage.setItem(PREFIX + ad, ham); yazilamadi.delete(ad); } catch { yazilamadi.add(ad); /* gizli mod / kota: yalnızca bellekte */ }
   bellek.set(ad, { ham, deger });
   dinleyen.forEach((f) => f());
 }
@@ -28,21 +53,31 @@ function abone(f: () => void) {
   window.addEventListener("storage", f);
   return () => { dinleyen.delete(f); window.removeEventListener("storage", f); };
 }
-function kalici<T>(ad: string, bos: T) {
-  return () => useSyncExternalStore(abone, () => oku(ad, bos), () => bos);
+function kalici<T>(ad: string, bos: T, gecerli: (x: unknown) => x is T) {
+  const al = () => oku(ad, bos, gecerli);
+  return Object.assign(() => useSyncExternalStore(abone, al, () => bos), { al });
 }
 
 const BOS: Kayit[] = [];
+const BOS_SIRA: Siralar = {};
 export const TERCIH_SINIRI = 24;
 export const KIYAS_SINIRI = 3;
-export const useListe = kalici<Kayit[]>("liste", BOS);
-export const useKiyas = kalici<Kayit[]>("kiyas", BOS);
-export const useSira = kalici<number | null>("sira", null);
-export const usePuanTuru = kalici<PuanTuru>("puanTuru", "SAY");
-export const useOnay = kalici<"kabul" | "gerekli" | null | "bekliyor">("cerez", "bekliyor");
+const ONAYLAR = ["kabul", "gerekli", null, "bekliyor"] as const;
+export const useListe = kalici<Kayit[]>("liste", BOS, kayitlarMi);
+export const useKiyas = kalici<Kayit[]>("kiyas", BOS, kayitlarMi);
+/** Başarı sırası her puan türü için ayrı saklanır */
+export const useSiralar = kalici<Siralar>("siralar", BOS_SIRA, siralarMi);
+export const usePuanTuru = kalici<PuanTuru>("puanTuru", "SAY", ptMi);
+export const useOnay = kalici<(typeof ONAYLAR)[number]>("cerez", "bekliyor",
+  (x): x is (typeof ONAYLAR)[number] => (ONAYLAR as readonly unknown[]).includes(x));
+export function siraYaz(pt: PuanTuru, sira: number | null) {
+  const s = { ...useSiralar.al() };
+  if (siraMi(sira)) s[pt] = sira; else delete s[pt];
+  yaz("siralar", s);
+}
 
 function degistir(ad: "liste" | "kiyas", k: Kayit, sinir: number): boolean {
-  const l = oku<Kayit[]>(ad, BOS);
+  const l = (ad === "liste" ? useListe : useKiyas).al();
   if (l.some((x) => x.kod === k.kod)) { yaz(ad, l.filter((x) => x.kod !== k.kod)); return true; }
   if (l.length >= sinir) return false;
   yaz(ad, [...l, { kod: k.kod, pt: k.pt }]);
@@ -51,7 +86,7 @@ function degistir(ad: "liste" | "kiyas", k: Kayit, sinir: number): boolean {
 export const listeDegistir = (k: Kayit) => degistir("liste", k, TERCIH_SINIRI);
 export const kiyasDegistir = (k: Kayit) => degistir("kiyas", k, KIYAS_SINIRI);
 export function tasi(i: number, yon: -1 | 1) {
-  const l = [...oku<Kayit[]>("liste", BOS)], j = i + yon;
+  const l = [...useListe.al()], j = i + yon;
   if (j < 0 || j >= l.length) return;
   [l[i], l[j]] = [l[j]!, l[i]!];
   yaz("liste", l);

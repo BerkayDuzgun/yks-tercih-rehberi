@@ -44,6 +44,8 @@ s25, g26 = scores(2025), guide(2026)
 both = [(c, s25[c]["min"], g["puan"]) for c, g in g26.items() if c in s25 and s25[c]["min"] and g["puan"]]
 diff = [b for b in both if abs(b[1] - b[2]) > 0.001]
 check(len(both) > 15000 and len(diff) <= len(both) * 0.01, f"2025 puanı iki kaynakta: {len(both)} karşılaştırma, {len(diff)} fark {diff[:4]}")
+check(all(r["sira"] == g26[r["kod"]]["sira"] for r in rows), "başarı sırası kılavuzdaki değerle aynı (her kod)")
+check(all(v["sira"] in (None, r["sira"]) for r in rows for y, v in r["yil"].items() if y == "2025"), "yıl kaydındaki 2025 sırası kılavuzla tutarlı")
 cond = json.loads((ROOT / "public/data/kosullar.json").read_text("utf-8"))
 miss = sorted({k for r in rows for k in r["kosul"]} - {int(k) for k in cond})
 check(len(miss) <= 5 and all(len(v) > 15 for v in cond.values()), f"koşul metni {len(cond)}, metni bulunamayan no: {miss}")

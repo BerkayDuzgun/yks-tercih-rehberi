@@ -3,7 +3,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { PUAN_TURLERI, SIRA_YILI, araligi, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
-import { KIYAS_SINIRI, TERCIH_SINIRI, useKiyas, useListe, usePuanTuru, useSira, yaz } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, siraYaz, useKiyas, useListe, usePuanTuru, useSiralar, yaz } from "@/lib/store";
 import { AdSlot } from "./AdSlot";
 import { Ayrinti } from "./Ayrinti";
 import { Pencere } from "./Pencere";
@@ -16,6 +16,7 @@ interface Filtre {
 const BOS: Filtre = { q: "", tur: [], ucret: [], dil: [], sure: [], sehir: [], aralik: "akilli", enAz: "", enCok: "" };
 const SAYFA = 24;
 type Sirala = "sira" | "puan" | "uni";
+const TR = new Intl.Collator("tr");
 const rakam = (s: string) => { const n = Number(s.replace(/\D/g, "").slice(0, 7)); return n > 0 ? n : null; };
 const cevir = <T,>(l: T[], x: T) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
 
@@ -62,7 +63,7 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
     };
     return {
       tur: say((p) => p.tur), ucret: say((p) => p.ucret), dil: say((p) => p.dil),
-      sure: [...new Set(veri.map((p) => p.sure))].sort(), sehir: say((p) => p.sehir).sort((a, b) => a.localeCompare(b, "tr")),
+      sure: [...new Set(veri.map((p) => p.sure))].sort(), sehir: say((p) => p.sehir).sort(TR.compare),
     };
   }, [veri]);
   return (
@@ -84,7 +85,7 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
         </select>
       </label>
       <div className="mb-6 flex flex-wrap gap-2">{f.sehir.map((x) => (
-        <button key={x} type="button" className="hap gap-1" aria-pressed="true" onClick={() => guncelle({ sehir: cevir(f.sehir, x) })}>{x}<X size={15} aria-label="kaldır" /></button>))}</div>
+        <button key={x} type="button" className="hap gap-1 border-ana" aria-label={`${x} şehrini kaldır`} onClick={() => guncelle({ sehir: cevir(f.sehir, x) })}>{x}<X size={15} aria-hidden /></button>))}</div>
       <Secenekler baslik="Üniversite türü" hepsi={s.tur} secili={f.tur} sec={(x) => guncelle({ tur: cevir(f.tur, x) })} />
       <Secenekler baslik="Ücret durumu" hepsi={s.ucret} secili={f.ucret} sec={(x) => guncelle({ ucret: cevir(f.ucret, x) })} />
       <Secenekler baslik="Öğretim süresi" hepsi={s.sure} secili={f.sure} sec={(x) => guncelle({ sure: cevir(f.sure, x) })} yazi={(x) => `${x} yıl`} />
@@ -94,7 +95,7 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
 }
 
 export function Kesif() {
-  const pt = usePuanTuru(), sira = useSira(), liste = useListe(), kiyas = useKiyas();
+  const pt = usePuanTuru(), sira = useSiralar()[pt] ?? null, liste = useListe(), kiyas = useKiyas();
   const [gelen, setGelen] = useState<{ pt: PuanTuru; veri: Program[] } | null>(null);
   const [hata, setHata] = useState(false);
   const [deneme, setDeneme] = useState(0);
@@ -126,7 +127,7 @@ export function Kesif() {
     const son = Number.MAX_SAFE_INTEGER;
     if (sirala === "sira") l.sort((a, b) => (a.sira ?? son) - (b.sira ?? son));
     else if (sirala === "puan") l.sort((a, b) => (b.son.min ?? -1) - (a.son.min ?? -1));
-    else l.sort((a, b) => a.uni.localeCompare(b.uni, "tr") || a.ad.localeCompare(b.ad, "tr"));
+    else l.sort((a, b) => TR.compare(a.uni, b.uni) || TR.compare(a.ad, b.ad));
     return l;
   }, [veri, aktif, sirala]);
   const sayac = aktif.filter((k) => k.id !== "q").length;
@@ -158,7 +159,7 @@ export function Kesif() {
           <div className="mt-3 grid max-w-3xl gap-3 md:grid-cols-[15rem_1fr]">
             <label className="block text-sm font-semibold">Başarı sıralaman ({pt})
               <input className="alan mt-1 min-h-14 border-2 border-ana text-2xl font-bold" inputMode="numeric" autoComplete="off" placeholder="Örn. 85.000"
-                value={sira ? sayi(sira) : ""} onChange={(e) => { yaz("sira", rakam(e.target.value)); guncelle({ aralik: "akilli" }); }} />
+                value={sira ? sayi(sira) : ""} onChange={(e) => { siraYaz(pt, rakam(e.target.value)); guncelle({ aralik: "akilli" }); }} />
             </label>
             <label className="block text-sm font-semibold">Bölüm, üniversite veya şehir
               <span className="relative mt-1 block"><Search size={20} className="absolute top-1/2 left-3 -translate-y-1/2 text-soluk" />
@@ -179,7 +180,7 @@ export function Kesif() {
           </div>
           <div className="mb-3 flex items-center justify-between gap-3">
             <p aria-live="polite" className="text-sm">{veri ? <><b className="text-base">{sayi(sonuc.length)}</b> program</> : hata ? "" : "Yükleniyor…"}</p>
-            <select aria-label="Sıralama ölçütü" className="min-h-11 max-w-[60%] rounded-xl border border-cizgi bg-kart px-2 text-sm" value={sirala} onChange={(e) => setSirala(e.target.value as Sirala)}>
+            <select aria-label="Sıralama ölçütü" className="min-h-11 max-w-[60%] rounded-xl border border-cizgi-alan bg-kart px-2 text-sm" value={sirala} onChange={(e) => setSirala(e.target.value as Sirala)}>
               <option value="sira">Başarı sırasına göre</option><option value="puan">Taban puana göre</option><option value="uni">Üniversite adına göre</option>
             </select>
           </div>

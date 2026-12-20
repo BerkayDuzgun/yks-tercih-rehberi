@@ -15,7 +15,7 @@ export interface Program {
 }
 
 type Satir = [string, number, number, string, string | null, string | null, number, number[],
-  [number, number, number, number | null, number | null, number | null][], number | null];
+  [number, number, number, number | null, number | null, number | null][], number | null, number | null];
 interface Ortak { yil: number; siraYili: number; universiteler: [string, string, string][]; fakulteler: string[] }
 
 /** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
@@ -41,13 +41,14 @@ export function programlar(pt: PuanTuru): Promise<Program[]> {
   let p = programBellek.get(pt);
   if (!p) {
     p = Promise.all([json<Ortak>("ortak"), json<Satir[]>(DOSYA[pt])]).then(([o, rows]) =>
-      rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj]) => {
+      rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj, sira]) => {
         const [uni, tur, sehir] = o.universiteler[u]!;
         const fak = o.fakulteler[f]!;
         const yillar = y.map(([yil, kont, yer, min, max, sira]) => ({ yil, kont, yer, min, max, sira }));
         return {
           kod, uni, tur, sehir, fak, ad, pt, ucret, dil, sure, kosul, yillar, son: yillar[0]!, baraj,
-          sira: yillar.find((v) => v.yil === o.siraYili)?.sira ?? null,
+          // Kılavuzun programa verdiği önceki yıl sırası (kod değişse de ÖSYM bağlar)
+          sira,
           ara: sade(`${ad} ${uni} ${sehir} ${fak} ${kod}`),
         };
       }));

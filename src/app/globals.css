@@ -2,20 +2,20 @@
 
 :root {
   --zemin: #f8fafc; --kart: #fff; --metin: #0f172a; --soluk: #526077; --cizgi: #dfe5ee;
-  --ana: #4f46e5; --ana-zemin: #eef0ff; --ana-metin: #4338ca; --mercan: #f97316;
-  --guvenli: #15803d; --guvenli-zemin: #e3f6e9; --hedef: #1d4ed8; --hedef-zemin: #e3edff;
+  --ana: #4f46e5; --ana-zemin: #eef0ff; --ana-metin: #4338ca; --mercan: #f97316; --odak: #c2410c; --cizgi-alan: #8a94a6;
+  --guvenli: #166534; --guvenli-zemin: #e3f6e9; --hedef: #1d4ed8; --hedef-zemin: #e3edff;
   --surpriz: #b8430a; --surpriz-zemin: #ffeddc; color-scheme: light;
 }
 :root[data-tema="koyu"] {
   --zemin: #0b1120; --kart: #141d31; --metin: #eef2fa; --soluk: #a3b0c6; --cizgi: #27334c;
-  --ana: #5b54ea; --ana-zemin: #232a56; --ana-metin: #b9bcff; --mercan: #fb923c;
+  --ana: #5b54ea; --ana-zemin: #232a56; --ana-metin: #b9bcff; --mercan: #fb923c; --odak: #fb923c; --cizgi-alan: #5a6785;
   --guvenli: #6ee7a0; --guvenli-zemin: #12392a; --hedef: #93bbff; --hedef-zemin: #182f5c;
   --surpriz: #fdba74; --surpriz-zemin: #46270f; color-scheme: dark;
 }
 @theme inline {
   --color-zemin: var(--zemin); --color-kart: var(--kart); --color-metin: var(--metin); --color-soluk: var(--soluk);
   --color-cizgi: var(--cizgi); --color-ana: var(--ana); --color-ana-zemin: var(--ana-zemin);
-  --color-ana-metin: var(--ana-metin); --color-mercan: var(--mercan);
+  --color-ana-metin: var(--ana-metin); --color-mercan: var(--mercan); --color-cizgi-alan: var(--cizgi-alan);
   --color-guvenli: var(--guvenli); --color-guvenli-zemin: var(--guvenli-zemin);
   --color-hedef: var(--hedef); --color-hedef-zemin: var(--hedef-zemin);
   --color-surpriz: var(--surpriz); --color-surpriz-zemin: var(--surpriz-zemin);
@@ -28,13 +28,17 @@
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: .45; }
   input, select { font-size: 16px; }
-  :focus-visible { outline: 3px solid var(--mercan); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--odak); outline-offset: 2px; }
+  ::placeholder { color: var(--soluk); opacity: 1; }
+  /* Mobilde sabit alt menü odaklanan öğeyi örtmesin */
+  html { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) { html { scroll-padding-bottom: 0; } }
 }
 @layer components {
   .btn, .btn-ana, .btn-sade { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold; }
   .btn-ana { @apply bg-ana text-white; }
   .btn-sade { @apply border border-cizgi bg-kart text-metin hover:border-ana; }
-  .alan { @apply min-h-12 w-full rounded-xl border border-cizgi bg-kart px-3 text-metin; }
+  .alan { @apply min-h-12 w-full rounded-xl border border-cizgi-alan bg-kart px-3 text-metin; }
   .hap { @apply inline-flex min-h-11 shrink-0 items-center rounded-full border border-cizgi bg-kart px-4 text-sm font-medium; }
   .hap[aria-pressed="true"] { @apply border-ana bg-ana text-white; }
   .yazi { @apply mx-auto max-w-2xl px-4 py-8 leading-relaxed; }
@@ -59,3 +63,6 @@ dialog::backdrop { background: rgb(8 12 28 / .55); }
 }
 .ikon-koyu, :root[data-tema="koyu"] .ikon-acik { display: none; }
 :root[data-tema="koyu"] .ikon-koyu { display: block; }
+/* Katman dışında: Tailwind yardımcı sınıflarını da geçersiz kılar */
+dialog :focus-visible { outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .animate-pulse { animation: none; } }

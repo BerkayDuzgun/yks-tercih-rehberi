@@ -20,15 +20,26 @@ export function Karsilastirma() {
   if (hata) return <p role="alert" className="mt-6">Program bilgileri yüklenemedi; sayfayı yenile.</p>;
   if (!harita) return <div className="mt-6 h-96 animate-pulse rounded-2xl bg-cizgi" />;
   const l = kiyas.map((k) => ({ k, p: harita.get(k.kod) }));
+  // Mobilde her satır: ölçüt başlığı tam genişlikte, altında programlar yan yana (ızgara)
   const kolon = { gridTemplateColumns: `repeat(${l.length}, minmax(0, 1fr))` };
+  const satir = "grid gap-x-3 sm:table-row";
   return (
     <div className="mt-6 rounded-2xl border border-cizgi bg-kart p-3 sm:p-5">
-      <div className="grid gap-3" style={kolon}>{l.map(({ k, p }) => (
-        <div key={k.kod}><button className="btn-sade mb-2 px-0" aria-label={`${p?.ad ?? k.kod} programını çıkar`} onClick={() => kiyasDegistir(k)}><X size={18} /></button>
-          <h2 className="text-sm leading-snug font-bold sm:text-base">{p?.ad ?? k.kod}</h2><p className="text-xs text-soluk sm:text-sm">{p?.uni ?? "Güncel veride yok"}</p></div>))}</div>
-      <dl>{SATIR.map(([ad, al]) => (
-        <div key={ad} className="mt-3 border-t border-cizgi pt-3"><dt className="mb-1 text-xs text-soluk">{ad}</dt>
-          <dd className="grid gap-3" style={kolon}>{l.map(({ k, p }) => <span key={k.kod} className="text-sm font-semibold sm:text-base">{p ? al(p) : "—"}</span>)}</dd></div>))}</dl>
+      <table className="block w-full border-collapse text-left sm:table sm:table-fixed">
+        <caption className="sr-only">Seçilen programların karşılaştırması</caption>
+        <thead className="block sm:table-header-group"><tr className={satir} style={kolon}>
+          <td className="hidden sm:table-cell sm:w-40" />
+          {l.map(({ k, p }) => (
+            <th scope="col" key={k.kod} className="pr-3 pb-2 align-top font-normal">
+              <button className="btn-sade mb-2 px-0" aria-label={`${p?.ad ?? k.kod} programını çıkar`} onClick={() => kiyasDegistir(k)}><X size={18} /></button>
+              <span className="block text-sm leading-snug font-bold sm:text-base">{p?.ad ?? k.kod}</span>
+              <span className="block text-xs text-soluk sm:text-sm">{p?.uni ?? "Güncel veride yok"}</span></th>))}
+        </tr></thead>
+        <tbody className="block sm:table-row-group">{SATIR.map(([ad, al]) => (
+          <tr key={ad} className={`${satir} border-t border-cizgi pt-3 sm:pt-0`} style={kolon}>
+            <th scope="row" className="col-span-full pb-1 text-left text-xs font-normal text-soluk sm:py-3 sm:pr-3">{ad}</th>
+            {l.map(({ k, p }) => <td key={k.kod} className="pr-3 text-sm font-semibold sm:py-3 sm:text-base">{p ? al(p) : "—"}</td>)}</tr>))}</tbody>
+      </table>
     </div>
   );
 }

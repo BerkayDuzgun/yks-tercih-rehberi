@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 import sys
+import unicodedata
 
 import openpyxl
 import pymupdf
@@ -21,11 +22,15 @@ LANGS = {"İngilizce", "Almanca", "Arapça", "Fransızca", "Rusça", "İspanyolc
 # Adında il geçmeyen iki üniversitenin merkezi
 CITY_FIX = {"GEBZE TEKNİK ÜNİVERSİTESİ": "Kocaeli", "TÜRK-JAPON BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ": "İstanbul"}
 SMALL = {"VE", "İLE"}
+# Üniversite adlarında kısaltma olarak kalması gereken sözcükler
+ACRONYMS = {"KTO", "MEF", "TED", "TOBB", "OSTİM"}
 
 
 def title(s: str) -> str:
     def word(m):
         w = m[0]
+        if w in ACRONYMS:
+            return w
         if w in SMALL:
             return w.replace("İ", "i").lower()
         return w[0] + w[1:].replace("I", "ı").replace("İ", "i").lower()
@@ -40,8 +45,17 @@ def num(v, cast=float):
 
 
 def key(s: str) -> str:
+    """Ad karşılaştırma anahtarı: büyük/küçük harf, şapka ve noktalama yok sayılır."""
     s = s.replace("İ", "i").replace("I", "ı").lower()
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
     return re.sub(r"[\W_]+", "", s)
+
+
+def same_name(a: str, b: str) -> bool:
+    """Aynı ad mı: düz anahtar ya da parantez içi etiketlerin sırası yok sayılarak."""
+    def tagged(s):
+        return key(re.sub(r"\([^()]*\)", "", s)), sorted(key(t) for t in re.findall(r"\(([^()]*)\)", s))
+    return key(a) == key(b) or tagged(a) == tagged(b)
 
 
 def scores(year: int) -> dict:
@@ -84,7 +98,7 @@ def guide(year: int) -> dict:
 def city(uni: str, provinces: set) -> str:
     par = re.findall(r"\(([^)]*)\)", uni)
     if par:
-        return " – ".join(p.strip() if p.strip() == "KKTC" else title(p.strip()) for p in par[-1].split("-"))
+        return " – ".join(p.strip() if p.strip() == "KKTC" else title(re.sub(r"\s*-\s*", "-", p.strip())) for p in par[-1].split("-", 1))
     if uni in CITY_FIX:
         return CITY_FIX[uni]
     first = title(uni.split()[0])
@@ -139,17 +153,21 @@ def main():
             o = sc[y].get(code)
             if not o:
                 continue
-            # Kod başka bir programa verilmişse geçmiş veriyi bağlama
-            if o["pt"] != r["pt"] or key(o["name"]) != key(r["name"]):
+            src = gd.get(y + 1, {}).get(code)
+            # Kod başka bir programa verilmişse geçmiş veriyi bağlama. Ad yazımı değişmiş olsa da
+            # bir sonraki yılın kılavuzu bu koda aynı taban puanı veriyorsa aynı programdır.
+            same_score = src is not None and src["puan"] is not None and src["puan"] == o["min"]
+            if o["pt"] != r["pt"] or (not same_name(o["name"], r["name"]) and not same_score):
                 dropped[y] += 1
                 continue
-            src = gd.get(y + 1, {}).get(code)
             years[str(y)] = dict(kont=o["kont"], yer=o["yer"], min=o["min"], max=o["max"],
                                  sira=src["sira"] if src else None)
         records.append(dict(
             kod=code, uni=title(r["uni"].split(" (")[0]), tur=TYPES[r["kind"]], sehir=city(r["uni"], PROVINCES),
             fak=title(r["fac"]) if r["fac"].isupper() else r["fac"], ad=r["name"], pt=r["pt"], ucret=fee,
-            dil=next((t for t in tags if t in LANGS), None), sure=g["sure"], kosul=g["kosul"], yil=years))
+            dil=next((t for t in tags if t in LANGS), None), sure=g["sure"], kosul=g["kosul"], yil=years,
+            # Kılavuzun bu koda verdiği önceki yıl başarı sırası; kod 2026'da değişmiş olsa da ÖSYM bağlamıştır
+            sira=g["sira"]))
     cond_all = conditions(cur)
     limit = {k: int(m[1]) * 1000 for k, t in cond_all.items()
              if (m := re.search(r"başarı sırası (\d+) bininci sırada", t))}
@@ -168,7 +186,7 @@ def main():
     ui, fi = {u: i for i, u in enumerate(unis)}, {f: i for i, f in enumerate(facs)}
     for pt in ("TYT", "SAY", "EA", "SÖZ", "DİL"):
         rows = [[r["kod"], ui[r["uni"], r["tur"], r["sehir"]], fi[r["fak"]], r["ad"], r["ucret"], r["dil"], r["sure"],
-                 r["kosul"], [[int(y), v["kont"], v["yer"], v["min"], v["max"], v["sira"]] for y, v in r["yil"].items()], r["baraj"]]
+                 r["kosul"], [[int(y), v["kont"], v["yer"], v["min"], v["max"], v["sira"]] for y, v in r["yil"].items()], r["baraj"], r["sira"]]
                 for r in records if r["pt"] == pt]
         dump(PUB / f"{pt.lower().replace('ö', 'o').replace('i̇', 'i')}.json", rows)
         print(pt, len(rows))

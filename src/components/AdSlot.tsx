@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { SITE } from "@/lib/site";
+import { REKLAM, SITE } from "@/lib/site";
 import { useOnay } from "@/lib/store";
 
 /** Kimlik tanımlı değilse hiçbir şey çizmez; reklam betiği yalnızca çerez onayıyla yüklenir. */
 export function AdSlot() {
   const onay = useOnay(), istendi = useRef(false);
-  const acik = !!SITE.adClient && !!SITE.adSlot;
+  const acik = REKLAM;
   useEffect(() => {
     if (!acik || onay !== "kabul" || istendi.current) return;
     istendi.current = true;
