@@ -1,0 +1,180 @@
+"""data/raw içindeki ÖSYM dosyalarını data/processed ve public/data JSON'larına çevirir."""
+import collections
+import json
+import pathlib
+import re
+import sys
+
+import openpyxl
+import pymupdf
+import xlrd
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RAW, OUT, PUB = ROOT / "data/raw", ROOT / "data/processed", ROOT / "public/data"
+YEARS = (2026, 2025, 2024)
+CODE = re.compile(r"\d{9}")
+TYPES = {"DEVLET": "Devlet", "VAKIF": "Vakıf", "KKTC": "KKTC",
+         "YURTDISI KAMU": "Yurt Dışı", "YURTDISI VAKIF": "Yurt Dışı"}
+FEES = {"Burslu": "Burslu", "%50 İndirimli": "%50 İndirimli", "%25 İndirimli": "%25 İndirimli", "Ücretli": "Ücretli"}
+LANGS = {"İngilizce", "Almanca", "Arapça", "Fransızca", "Rusça", "İspanyolca", "Bulgarca", "Ermenice",
+         "İtalyanca", "Lehçe", "Boşnakça", "Çince", "Korece"}
+# Adında il geçmeyen iki üniversitenin merkezi
+CITY_FIX = {"GEBZE TEKNİK ÜNİVERSİTESİ": "Kocaeli", "TÜRK-JAPON BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ": "İstanbul"}
+SMALL = {"VE", "İLE"}
+
+
+def title(s: str) -> str:
+    def word(m):
+        w = m[0]
+        if w in SMALL:
+            return w.replace("İ", "i").lower()
+        return w[0] + w[1:].replace("I", "ı").replace("İ", "i").lower()
+    return re.sub(r"[^\W\d_]+", word, s)
+
+
+def num(v, cast=float):
+    s = str(v if v is not None else "").strip()
+    if not re.fullmatch(r"\d+([.,]\d+)?", s):
+        return None
+    return cast(float(s.replace(",", ".")))
+
+
+def key(s: str) -> str:
+    s = s.replace("İ", "i").replace("I", "ı").lower()
+    return re.sub(r"[\W_]+", "", s)
+
+
+def scores(year: int) -> dict:
+    out = {}
+    for t in (3, 4):
+        ws = openpyxl.load_workbook(RAW / f"yks{year}_puan_tablo{t}.xlsx", read_only=True).active
+        rows = list(ws.iter_rows(values_only=True))
+        assert rows[1][6] == "Genel Kontenjan" and rows[2][8] == "En Küçük Puan", f"{year}/{t}: sütun yapısı değişmiş"
+        for r in rows[3:]:
+            c = str(r[0] or "").strip()
+            if CODE.fullmatch(c):
+                assert c not in out, f"{year}: tekrarlayan kod {c}"
+                out[c] = dict(kind=r[1].strip(), uni=" ".join(r[2].split()), fac=" ".join(str(r[3]).split()),
+                              name=" ".join(r[4].split()), pt=r[5].strip(), kont=num(r[6], int),
+                              yer=num(r[7], int), min=num(r[8]), max=num(r[9]))
+    return out
+
+
+def guide(year: int) -> dict:
+    """Kılavuz tabloları: süre, özel koşullar ve bir önceki yılın başarı sırası."""
+    out = {}
+    for t, cond, rank in ((3, 8, 9), (4, 9, 10)):
+        path = RAW / f"yks{year}_kilavuz_tablo{t}.xls"
+        if not path.exists():
+            return {}
+        sh = xlrd.open_workbook(path).sheet_by_index(0)
+        assert f"{year - 1}-YKS" in str(sh.cell_value(0, rank)) and "SIRASI" in str(sh.cell_value(2, rank)), \
+            f"{path.name}: sütun yapısı değişmiş"
+        for i in range(3, sh.nrows):
+            v = sh.row_values(i)
+            c = str(v[0]).split(".")[0].strip()
+            if CODE.fullmatch(c):
+                cv = v[cond]
+                cs = str(int(cv)) if isinstance(cv, float) else str(cv)
+                out[c] = dict(sure=num(v[2], int), kosul=[int(x) for x in re.findall(r"\d+", cs)],
+                              sira=num(v[rank], int), puan=num(v[rank + 1]))
+    return out
+
+
+def city(uni: str, provinces: set) -> str:
+    par = re.findall(r"\(([^)]*)\)", uni)
+    if par:
+        return " – ".join(p.strip() if p.strip() == "KKTC" else title(p.strip()) for p in par[-1].split("-"))
+    if uni in CITY_FIX:
+        return CITY_FIX[uni]
+    first = title(uni.split()[0])
+    assert first in provinces, f"il bulunamadı: {uni}"
+    return first
+
+
+def conditions(year: int) -> dict:
+    """Kılavuz PDF'indeki "Bk. N" koşul ve açıklama metinleri (Tablo 3 ve 4 bölümü)."""
+    doc, lines, inside = pymupdf.open(RAW / f"yks{year}_kilavuz.pdf"), [], False
+    for page in doc:
+        text = page.get_text().replace("’", "'")
+        head = " ".join(text[:400].split())
+        if "TABLO 3 VE TABLO 4'TE YER ALAN" in head and "KOŞUL VE AÇIKLAMALARI" in head:
+            inside = True
+        elif re.search(r"TABLO[- ]5", head):
+            break
+        if inside:
+            lines += [x.strip() for x in text.split("\n") if x.strip() and not re.fullmatch(r"\d{3}", x.strip())]
+    out, cur = {}, None
+    for x in lines:
+        m = re.fullmatch(r"Bk\.\s*(\d+)\.?", x)
+        if m:
+            cur = int(m[1])
+            out.setdefault(cur, [])
+        elif x.startswith(("TABLO 3 VE TABLO 4", "KOŞUL VE AÇIKLAMALARI", "(1. KISIM", "(2. KISIM")):
+            cur = None
+        elif cur is not None:
+            out[cur].append(x)
+    return {k: re.sub(r"\s+", " ", " ".join(v)) for k, v in out.items() if v}
+
+
+PROVINCES = set("""Adana Adıyaman Afyonkarahisar Ağrı Aksaray Amasya Ankara Antalya Ardahan Artvin Aydın Balıkesir
+Bartın Batman Bayburt Bilecik Bingöl Bitlis Bolu Burdur Bursa Çanakkale Çankırı Çorum Denizli Diyarbakır Düzce Edirne
+Elazığ Erzincan Erzurum Eskişehir Gaziantep Giresun Gümüşhane Hakkari Hatay Iğdır Isparta İstanbul İzmir
+Kahramanmaraş Karabük Karaman Kars Kastamonu Kayseri Kırıkkale Kırklareli Kırşehir Kilis Kocaeli Konya Kütahya
+Malatya Manisa Mardin Mersin Muğla Muş Nevşehir Niğde Ordu Osmaniye Rize Sakarya Samsun Siirt Sinop Sivas Şanlıurfa
+Şırnak Tekirdağ Tokat Trabzon Tunceli Uşak Van Yalova Yozgat Zonguldak""".split())
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sc = {y: scores(y) for y in YEARS}
+    gd = {y: guide(y) for y in YEARS[:2]}
+    cur, records, dropped = YEARS[0], [], collections.Counter()
+    for code, r in sc[cur].items():
+        g = gd[cur][code]
+        tags = re.findall(r"\(([^()]*)\)", r["name"])
+        fee = next((FEES[t] for t in tags if t in FEES), "Ücretsiz" if r["kind"] == "DEVLET" else None)
+        years = {str(cur): dict(kont=r["kont"], yer=r["yer"], min=r["min"], max=r["max"], sira=None)}
+        for y in YEARS[1:]:
+            o = sc[y].get(code)
+            if not o:
+                continue
+            # Kod başka bir programa verilmişse geçmiş veriyi bağlama
+            if o["pt"] != r["pt"] or key(o["name"]) != key(r["name"]):
+                dropped[y] += 1
+                continue
+            src = gd.get(y + 1, {}).get(code)
+            years[str(y)] = dict(kont=o["kont"], yer=o["yer"], min=o["min"], max=o["max"],
+                                 sira=src["sira"] if src else None)
+        records.append(dict(
+            kod=code, uni=title(r["uni"].split(" (")[0]), tur=TYPES[r["kind"]], sehir=city(r["uni"], PROVINCES),
+            fak=title(r["fac"]) if r["fac"].isupper() else r["fac"], ad=r["name"], pt=r["pt"], ucret=fee,
+            dil=next((t for t in tags if t in LANGS), None), sure=g["sure"], kosul=g["kosul"], yil=years))
+    cond_all = conditions(cur)
+    limit = {k: int(m[1]) * 1000 for k, t in cond_all.items()
+             if (m := re.search(r"başarı sırası (\d+) bininci sırada", t))}
+    for r in records:  # Resmî başarı sırası barajı; birden fazlaysa en sıkısı geçerlidir
+        r["baraj"] = min((limit[k] for k in r["kosul"] if k in limit), default=None)
+    OUT.mkdir(parents=True, exist_ok=True)
+    PUB.mkdir(parents=True, exist_ok=True)
+    dump = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    dump(OUT / "programlar.json", records)
+    used = {k for r in records for k in r["kosul"]}
+    cond = {k: v for k, v in sorted(cond_all.items()) if k in used}
+    dump(PUB / "kosullar.json", cond)
+    print("koşul metni", len(cond), "/", len(used), "eksik:", sorted(used - cond.keys()))
+    unis = sorted({(r["uni"], r["tur"], r["sehir"]) for r in records})
+    facs = sorted({r["fak"] for r in records})
+    ui, fi = {u: i for i, u in enumerate(unis)}, {f: i for i, f in enumerate(facs)}
+    for pt in ("TYT", "SAY", "EA", "SÖZ", "DİL"):
+        rows = [[r["kod"], ui[r["uni"], r["tur"], r["sehir"]], fi[r["fak"]], r["ad"], r["ucret"], r["dil"], r["sure"],
+                 r["kosul"], [[int(y), v["kont"], v["yer"], v["min"], v["max"], v["sira"]] for y, v in r["yil"].items()], r["baraj"]]
+                for r in records if r["pt"] == pt]
+        dump(PUB / f"{pt.lower().replace('ö', 'o').replace('i̇', 'i')}.json", rows)
+        print(pt, len(rows))
+    dump(PUB / "ortak.json", dict(yil=cur, siraYili=cur - 1, universiteler=unis, fakulteler=facs))
+    print("toplam", len(records), "| adı/puan türü değiştiği için bağlanmayan geçmiş:", dict(dropped))
+
+
+if __name__ == "__main__":
+    main()

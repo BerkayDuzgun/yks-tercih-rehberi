@@ -1,0 +1,65 @@
+"""İşlenmiş YKS verisini doğrular; hata varsa 1 ile çıkar."""
+import collections
+import json
+import pathlib
+import re
+import sys
+
+from parse_and_build import PROVINCES, guide, scores
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.stdout.reconfigure(encoding="utf-8")
+errors = []
+
+
+def check(ok, msg):
+    print("GEÇTİ" if ok else "KALDI", msg)
+    if not ok:
+        errors.append(msg)
+
+
+raw = (ROOT / "data/processed/programlar.json").read_bytes().decode("utf-8", errors="strict")
+rows = json.loads(raw, parse_constant=lambda c: errors.append(f"geçersiz sayı {c}"))
+check(len(rows) >= 18000, f"kayıt sayısı {len(rows)}")
+check(len({r["kod"] for r in rows}) == len(rows), "program kodları tekil")
+check(not re.search("\ufffd|Ã.|Ä.|Å.|\u0307", raw) and all(c in raw for c in "ğüşıİöç"), "Türkçe karakterler sağlam")
+counts = collections.Counter(r["pt"] for r in rows)
+check(set(counts) == {"TYT", "SAY", "EA", "SÖZ", "DİL"}, f"puan türleri {dict(counts)}")
+bad = []
+for r in rows:
+    if not (r["uni"] and r["ad"] and r["fak"] and r["sehir"] and r["sure"] in range(1, 8)):
+        bad.append((r["kod"], "boş alan"))
+    for y, v in r["yil"].items():
+        lo, hi = v["min"], v["max"]
+        if (lo is None) != (hi is None) or lo is not None and not 100 <= lo <= hi <= 600:
+            bad.append((r["kod"], y, lo, hi))
+        if v["kont"] is None or v["kont"] < 0 or v["yer"] is None or (v["yer"] > 0) != (lo is not None):
+            bad.append((r["kod"], y, "kontenjan/yerleşen", v))
+        if v["sira"] is not None and not 1 <= v["sira"] <= 3_500_000:
+            bad.append((r["kod"], y, "sıra", v["sira"]))
+check(not bad, f"puan, sıra ve kontenjan aralıkları (sorunlu {len(bad)}) {bad[:5]}")
+check(all(r["sehir"] in PROVINCES for r in rows if r["tur"] in ("Devlet", "Vakıf")), "yurt içi şehirler 81 il içinde")
+# İki bağımsız ÖSYM dosyası aynı 2025 taban puanını vermeli
+s25, g26 = scores(2025), guide(2026)
+both = [(c, s25[c]["min"], g["puan"]) for c, g in g26.items() if c in s25 and s25[c]["min"] and g["puan"]]
+diff = [b for b in both if abs(b[1] - b[2]) > 0.001]
+check(len(both) > 15000 and len(diff) <= len(both) * 0.01, f"2025 puanı iki kaynakta: {len(both)} karşılaştırma, {len(diff)} fark {diff[:4]}")
+cond = json.loads((ROOT / "public/data/kosullar.json").read_text("utf-8"))
+miss = sorted({k for r in rows for k in r["kosul"]} - {int(k) for k in cond})
+check(len(miss) <= 5 and all(len(v) > 15 for v in cond.values()), f"koşul metni {len(cond)}, metni bulunamayan no: {miss}")
+lim = collections.defaultdict(collections.Counter)
+for r in rows:
+    if r["tur"] in ("Devlet", "Vakıf"):
+        for name in ("Tıp", "Hukuk", "Diş Hekimliği", "Eczacılık", "Mimarlık"):
+            if re.sub(r" \(.*", "", r["ad"]) == name:
+                lim[name][r["baraj"]] += 1
+print("      baraj dağılımı", {k: dict(v) for k, v in lim.items()})
+check(len(lim) == 5 and all(None not in v for v in lim.values()), "barajlı mesleklerin hepsinde başarı sırası şartı var")
+n = 0
+for p in (ROOT / "public/data").glob("*.json"):
+    size = p.stat().st_size
+    n += len(json.loads(p.read_text("utf-8"))) if p.name not in ("ortak.json", "kosullar.json") else 0
+    check(0 < size < 25_000_000, f"{p.name} {size / 1e6:.2f} MB")
+check(n == len(rows), "public toplamı işlenmiş veriyle eşit")
+print("SONUÇ:", "BAŞARILI" if not errors else f"{len(errors)} HATA")
+sys.exit(bool(errors))

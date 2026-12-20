@@ -1,0 +1,74 @@
+[
+ {
+  "file": "yks2024_puan_tablo3.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2024/YKS/YERLESTIRME/tablo-3minmax_d27082024.xlsx",
+  "title": "2024 Yerleştirme en küçük/en büyük puanlar",
+  "bytes": 1453124,
+  "sha256": "377aa1b89bbb0f1b787c47b94c960456db854d2e3e09994647b6b614d9764d3e",
+  "downloaded": "2026-12-20T22:45:27"
+ },
+ {
+  "file": "yks2024_puan_tablo4.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2024/YKS/YERLESTIRME/tablo-4minmax_b27082024.xlsx",
+  "title": "2024 Yerleştirme en küçük/en büyük puanlar",
+  "bytes": 1774134,
+  "sha256": "78888c5e63ade3e7ceedb6be765574979a66bbed1ef4878a5fa3237cdc55044f",
+  "downloaded": "2026-12-20T22:45:28"
+ },
+ {
+  "file": "yks2025_puan_tablo3.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/YERLESTİRME/tablo3_ykd25082025.xlsx",
+  "title": "2025 Yerleştirme en küçük/en büyük puanlar",
+  "bytes": 1426602,
+  "sha256": "07031579f7a732f9049b9e7c97dc52a980dede404ce1f378339e9d0e51085534",
+  "downloaded": "2026-12-20T22:45:26"
+ },
+ {
+  "file": "yks2025_puan_tablo4.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/YERLESTİRME/tablo4_ykd25082025.xlsx",
+  "title": "2025 Yerleştirme en küçük/en büyük puanlar",
+  "bytes": 1827026,
+  "sha256": "8def915efd6bbce1f74274bb41e750718f17fa90de337d320fa072153a14c055",
+  "downloaded": "2026-12-20T22:45:28"
+ },
+ {
+  "file": "yks2026_kilavuz.pdf",
+  "url": "https://dokuman.osym.gov.tr/web/2026/8/2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf",
+  "title": "2026 tercih kılavuzu (özel koşullar)",
+  "bytes": 10185420,
+  "sha256": "7fc4d65a33328782bdd6737df0c777492ceb4353e1d3de15980d826b39b7309b",
+  "downloaded": "2026-12-20T22:46:21"
+ },
+ {
+  "file": "yks2026_kilavuz_tablo3.xls",
+  "url": "https://dokuman.osym.gov.tr/web/2026/7/tablo-3-29u1s7pl.xls",
+  "title": "2026 Tercih kılavuzu kontenjan tablosu (2025 başarı sırası)",
+  "bytes": 2428928,
+  "sha256": "ec9484fb5350ff63c1b6b12fe9ed5a01ce9f004c3ef452d3193bab60d01d114f",
+  "downloaded": "2026-12-20T22:46:12"
+ },
+ {
+  "file": "yks2026_kilavuz_tablo4.xls",
+  "url": "https://dokuman.osym.gov.tr/web/2026/7/tablo-4-hohu0j-30164357.xls",
+  "title": "2026 Tercih kılavuzu kontenjan tablosu (2025 başarı sırası)",
+  "bytes": 5198336,
+  "sha256": "03097e14dc88ecc906f2f62f922c33e5b62e1168578d9d55e3a8453dfaab2bdc",
+  "downloaded": "2026-12-20T22:46:14"
+ },
+ {
+  "file": "yks2026_puan_tablo3.xlsx",
+  "url": "https://cdn.osym.gov.tr/en-kucuk-ve-en-buyuk-puanlar-tablo-3-0wptq7-18092428.xlsx",
+  "title": "2026 Yerleştirme en küçük/en büyük puanlar",
+  "bytes": 1207278,
+  "sha256": "35d2b182b59415567f26f824405a010b8d28f173d82427e5939485920052dad0",
+  "downloaded": "2026-12-20T22:49:28"
+ },
+ {
+  "file": "yks2026_puan_tablo4.xlsx",
+  "url": "https://cdn.osym.gov.tr/en-kucuk-ve-en-buyuk-puanlar-tablo-4-rps0lq-18092428.xlsx",
+  "title": "2026 Yerleştirme en küçük/en büyük puanlar",
+  "bytes": 1579470,
+  "sha256": "a22173410c03ed51d3f79491b416ad177a082754248378aa5188e85d68586e40",
+  "downloaded": "2026-12-20T22:49:28"
+ }
+]

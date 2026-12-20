@@ -1,0 +1,37 @@
+# Veri kaynakları
+
+İndirme tarihi: 20 Aralık 2026. Tüm dosyalar ÖSYM'nindir; tam adresler `scripts/sources.json`, özetler (SHA-256) `data/raw/manifest.json` içindedir.
+
+| Dosya | İçerik | Kullanılan alanlar |
+|---|---|---|
+| `yks2026/2025/2024_puan_tablo3.xlsx` | Ön lisans yerleştirme sonuçları | Genel kontenjan, yerleşen, en küçük ve en büyük puan |
+| `yks2026/2025/2024_puan_tablo4.xlsx` | Lisans yerleştirme sonuçları | Aynı |
+| `yks2026_kilavuz_tablo3.xls`, `tablo4.xls` | 2026 tercih kılavuzu | Süre, koşul numaraları, **2025** başarı sırası |
+| `yks2026_kilavuz.pdf` | 2026 tercih kılavuzu | Koşul metinleri |
+
+## Kayıt sayıları
+
+| TYT | SAY | EA | SÖZ | DİL | Toplam |
+|---:|---:|---:|---:|---:|---:|
+| 9.254 | 5.744 | 3.900 | 1.914 | 681 | **21.493** |
+
+17.005 programın 2025 başarı sırası vardır. 194 koşul numarasının tamamının metni bulunur.
+
+## Bilinen sınırlar
+
+- ÖSYM'nin 2026 puan tablolarında başarı sırası yoktur; uygulama 2025 sırasını yılını belirterek gösterir.
+- 2024 başarı sırası eksiktir. İsteğe bağlı `yks2025_kilavuz_tablo3.xls` ve `tablo4.xls` dosyaları eklenirse otomatik işlenir.
+- Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (2025: 13, 2024: 52 kayıt).
+- Şehir, üniversitenin merkezidir; yerleşke farklı olabilir.
+- Ücret durumu ve öğretim dili program adındaki ibareden okunur. İbaresi olmayan devlet programları "Ücretsiz" sayılır.
+- Ek yerleştirme ve özel kontenjan puanları dâhil değildir.
+
+- Başarı sırası barajı, programın koşul metnindeki "başarı sırası N bininci" ifadesinden okunur; birden fazlaysa en sıkısı alınır.
+
+## Denetimler
+
+`npm run validate-data`: kayıt eşiği, tekil kod, UTF-8, puan/sıra/kontenjan aralıkları, il adları, koşul metinleri, dosya boyutları. Ayrıca 17.011 programın 2025 taban puanı iki bağımsız ÖSYM dosyasında karşılaştırılır (son sonuç: 0 fark).
+
+## Boyut
+
+Ham dosyaların hiçbiri 50 MB'ı aşmadığı için depoya dâhildir. `public/data/` toplamı yaklaşık 4,4 MB, en büyük dosya `tyt.json` 1,7 MB'tır.

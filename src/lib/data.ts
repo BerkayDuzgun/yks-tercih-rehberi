@@ -1,0 +1,82 @@
+import { SITE } from "./site";
+
+export const PUAN_TURLERI = ["SAY", "EA", "SÖZ", "DİL", "TYT"] as const;
+export type PuanTuru = (typeof PUAN_TURLERI)[number];
+const DOSYA: Record<PuanTuru, string> = { TYT: "tyt", SAY: "say", EA: "ea", "SÖZ": "soz", "DİL": "dil" };
+
+export interface Yil { yil: number; kont: number; yer: number; min: number | null; max: number | null; sira: number | null }
+export interface Program {
+  kod: string; uni: string; tur: string; sehir: string; fak: string; ad: string; pt: PuanTuru;
+  ucret: string | null; dil: string | null; sure: number; kosul: number[]; yillar: Yil[];
+  /** En güncel yılın kontenjan ve puanı */ son: Yil;
+  /** Yayımlanmış en güncel başarı sırası (bir önceki yıl) */ sira: number | null;
+  /** Resmî başarı sırası barajı */ baraj: number | null;
+  ara: string;
+}
+
+type Satir = [string, number, number, string, string | null, string | null, number, number[],
+  [number, number, number, number | null, number | null, number | null][], number | null];
+interface Ortak { yil: number; siraYili: number; universiteler: [string, string, string][]; fakulteler: string[] }
+
+/** Türkçe harf, şapka ve büyük/küçük farkını yok sayan arama anahtarı */
+export const sade = (s: string) =>
+  s.replace(/[İIı]/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+const bellek = new Map<string, Promise<unknown>>();
+function json<T>(ad: string): Promise<T> {
+  let p = bellek.get(ad) as Promise<T> | undefined;
+  if (!p) {
+    p = fetch(`${SITE.base}/data/${ad}.json`).then((r) => {
+      if (!r.ok) throw new Error(`${ad} yüklenemedi (${r.status})`);
+      return r.json() as Promise<T>;
+    });
+    p.catch(() => bellek.delete(ad));
+    bellek.set(ad, p);
+  }
+  return p;
+}
+
+const programBellek = new Map<PuanTuru, Promise<Program[]>>();
+export function programlar(pt: PuanTuru): Promise<Program[]> {
+  let p = programBellek.get(pt);
+  if (!p) {
+    p = Promise.all([json<Ortak>("ortak"), json<Satir[]>(DOSYA[pt])]).then(([o, rows]) =>
+      rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj]) => {
+        const [uni, tur, sehir] = o.universiteler[u]!;
+        const fak = o.fakulteler[f]!;
+        const yillar = y.map(([yil, kont, yer, min, max, sira]) => ({ yil, kont, yer, min, max, sira }));
+        return {
+          kod, uni, tur, sehir, fak, ad, pt, ucret, dil, sure, kosul, yillar, son: yillar[0]!, baraj,
+          sira: yillar.find((v) => v.yil === o.siraYili)?.sira ?? null,
+          ara: sade(`${ad} ${uni} ${sehir} ${fak} ${kod}`),
+        };
+      }));
+    p.catch(() => programBellek.delete(pt));
+    programBellek.set(pt, p);
+  }
+  return p;
+}
+export const kosullar = () => json<Record<string, string>>("kosullar");
+
+export const SIRA_YILI = 2025;
+export const PUAN_YILI = 2026;
+export const sayi = (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString("tr-TR"));
+export const puan = (n: number | null | undefined) =>
+  n == null ? "—" : n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export type Olasilik = "guvenli" | "hedef" | "surpriz" | "baraj";
+export const OLASILIK: Record<Olasilik, { ad: string; sinif: string; dolgu: string }> = {
+  guvenli: { ad: "Güvenli", sinif: "bg-guvenli-zemin text-guvenli", dolgu: "bg-guvenli" },
+  hedef: { ad: "Hedef", sinif: "bg-hedef-zemin text-hedef", dolgu: "bg-hedef" },
+  surpriz: { ad: "Sürpriz", sinif: "bg-surpriz-zemin text-surpriz", dolgu: "bg-surpriz" },
+  baraj: { ad: "Baraj dışı", sinif: "bg-cizgi text-metin", dolgu: "bg-soluk" },
+};
+/** Programın son sırası adayınkinden ne kadar gerideyse o kadar güvenli */
+export function olasilik(p: Pick<Program, "sira" | "baraj">, adaySirasi: number | null): Olasilik | null {
+  if (!adaySirasi) return null;
+  if (p.baraj && adaySirasi > p.baraj) return "baraj";
+  if (!p.sira) return null;
+  const oran = p.sira / adaySirasi;
+  return oran >= 1.15 ? "guvenli" : oran >= 0.95 ? "hedef" : "surpriz";
+}
+export const araligi = (sira: number): [number, number] => [Math.max(1, Math.round(sira * 0.8)), Math.round(sira * 1.3)];

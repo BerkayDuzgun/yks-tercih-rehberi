@@ -1,0 +1,13 @@
+import { OnayiSifirla } from "@/components/Kabuk";
+import { SITE, pageMeta } from "@/lib/site";
+export const metadata = pageMeta("Çerez politikası – YKS Pusula", "YKS Pusula'nın kullandığı yerel depolama ve çerez türleri ile bunları yönetme yolları.", "/cerez-politikasi/");
+export default function Sayfa() {
+  return <article className="yazi"><h1>Çerez politikası</h1>
+    <h2>Gerekli depolama</h2>
+    <p>Sıralaman, listelerin ve görünüm tercihin çerez yerine tarayıcının yerel depolamasında “yks:” ön ekiyle saklanır. Sitenin çalışması için gereklidir ve takip amacı taşımaz.</p>
+    <h2>Reklam çerezleri</h2>
+    <p>{SITE.adClient ? "Google AdSense çerezleri yalnızca “Kabul et” seçeneğini kullandığında devreye girer." : "Sitede şu anda reklam veya analiz çerezi bulunmuyor."}</p>
+    <h2>Tercihini değiştirme</h2>
+    <p>Kaydedilen tüm bilgileri tarayıcının site ayarlarından silebilirsin. Bu işlem tercih listeni de siler.</p>
+    <OnayiSifirla /></article>;
+}

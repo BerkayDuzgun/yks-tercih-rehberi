@@ -1,0 +1,75 @@
+"use client";
+import { BookOpen, ListChecks, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { SITE } from "@/lib/site";
+import { useListe, useOnay, yaz } from "@/lib/store";
+
+const abonesiz = () => () => {};
+const useHazir = () => useSyncExternalStore(abonesiz, () => true, () => false);
+
+function Rozet({ n }: { n: number }) {
+  return n > 0 ? <b className="absolute -top-2 left-3 min-w-5 rounded-full bg-mercan px-1 text-center text-xs leading-5 text-black">{n}</b> : null;
+}
+function temaDegistir() {
+  const yeni = document.documentElement.dataset.tema === "koyu" ? "acik" : "koyu";
+  document.documentElement.dataset.tema = yeni;
+  yaz("tema", yeni);
+}
+
+export function UstCubuk() {
+  const n = useListe().length;
+  return (
+    <header className="yazdirma border-b border-cizgi bg-kart">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
+        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2 font-baslik text-lg font-extrabold">
+          <img src={`${SITE.base}/icon.svg`} alt="" width={32} height={32} />YKS Pusula</Link>
+        <nav aria-label="Ana menü" className="hidden md:flex">
+          <Link className="btn" href="/">Program ara</Link><Link className="btn" href="/tercihlerim/">Tercihlerim{n > 0 && ` (${n})`}</Link>
+          <Link className="btn" href="/karsilastir/">Karşılaştır</Link><Link className="btn" href="/sss/">Rehber</Link>
+        </nav>
+        <button className="btn px-0" onClick={temaDegistir} aria-label="Açık veya koyu görünüme geç"><Moon size={20} className="ikon-acik" /><Sun size={20} className="ikon-koyu" /></button>
+      </div>
+    </header>
+  );
+}
+
+export function AltCubuk() {
+  const yol = usePathname(), liste = useListe().length;
+  const [filtre, setFiltre] = useState(0);
+  useEffect(() => {
+    const f = (e: Event) => setFiltre((e as CustomEvent<number>).detail);
+    window.addEventListener("yks:filtre-sayisi", f);
+    return () => window.removeEventListener("yks:filtre-sayisi", f);
+  }, []);
+  const sinif = (a: boolean) => `flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${a ? "text-ana-metin" : "text-soluk"}`;
+  return (
+    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-cizgi bg-kart pb-[env(safe-area-inset-bottom)] md:hidden">
+      <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
+      {yol === "/"
+        ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("yks:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} /></span>Filtrele</button>
+        : <Link href="/?filtre=1" className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
+      <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))}><span className="relative"><ListChecks size={21} /><Rozet n={liste} /></span>Tercihlerim</Link>
+      <Link href="/sss/" className={sinif(yol.startsWith("/sss"))}><BookOpen size={21} />Rehber</Link>
+    </nav>
+  );
+}
+
+export function CerezBandi() {
+  const onay = useOnay(), hazir = useHazir();
+  if (!hazir || onay !== "bekliyor") return null;
+  return (
+    <div role="region" aria-label="Çerez bilgilendirmesi" className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-2xl border border-cizgi bg-kart p-3 shadow-lg md:bottom-4">
+      <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {SITE.adClient ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
+        <Link className="underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
+      <div className="mt-2 flex gap-2">{SITE.adClient
+        ? <><button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Yalnızca gerekli</button><button className="btn-sade flex-1" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
+        : <button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Anladım</button>}</div>
+    </div>
+  );
+}
+
+export function OnayiSifirla() {
+  return <button className="btn-sade" onClick={() => { yaz("cerez", "bekliyor"); location.reload(); }}>Çerez tercihimi yeniden sor</button>;
+}

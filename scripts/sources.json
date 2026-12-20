@@ -1,0 +1,59 @@
+[
+ {
+  "file": "yks2026_puan_tablo3.xlsx",
+  "url": "https://cdn.osym.gov.tr/en-kucuk-ve-en-buyuk-puanlar-tablo-3-0wptq7-18092428.xlsx",
+  "title": "2026 Yerleştirme en küçük/en büyük puanlar"
+ },
+ {
+  "file": "yks2026_puan_tablo4.xlsx",
+  "url": "https://cdn.osym.gov.tr/en-kucuk-ve-en-buyuk-puanlar-tablo-4-rps0lq-18092428.xlsx",
+  "title": "2026 Yerleştirme en küçük/en büyük puanlar"
+ },
+ {
+  "file": "yks2025_puan_tablo3.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/YERLESTİRME/tablo3_ykd25082025.xlsx",
+  "title": "2025 Yerleştirme en küçük/en büyük puanlar"
+ },
+ {
+  "file": "yks2025_puan_tablo4.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/YERLESTİRME/tablo4_ykd25082025.xlsx",
+  "title": "2025 Yerleştirme en küçük/en büyük puanlar"
+ },
+ {
+  "file": "yks2024_puan_tablo3.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2024/YKS/YERLESTIRME/tablo-3minmax_d27082024.xlsx",
+  "title": "2024 Yerleştirme en küçük/en büyük puanlar"
+ },
+ {
+  "file": "yks2024_puan_tablo4.xlsx",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2024/YKS/YERLESTIRME/tablo-4minmax_b27082024.xlsx",
+  "title": "2024 Yerleştirme en küçük/en büyük puanlar"
+ },
+ {
+  "file": "yks2026_kilavuz_tablo3.xls",
+  "url": "https://dokuman.osym.gov.tr/web/2026/7/tablo-3-29u1s7pl.xls",
+  "title": "2026 Tercih kılavuzu kontenjan tablosu (2025 başarı sırası)"
+ },
+ {
+  "file": "yks2026_kilavuz_tablo4.xls",
+  "url": "https://dokuman.osym.gov.tr/web/2026/7/tablo-4-hohu0j-30164357.xls",
+  "title": "2026 Tercih kılavuzu kontenjan tablosu (2025 başarı sırası)"
+ },
+ {
+  "file": "yks2025_kilavuz_tablo3.xls",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/TERCİH/tablo3_01082025.xls",
+  "title": "2025 Tercih kılavuzu kontenjan tablosu (2024 başarı sırası)",
+  "optional": true
+ },
+ {
+  "file": "yks2025_kilavuz_tablo4.xls",
+  "url": "https://dokuman.osym.gov.tr/pdfdokuman/2025/YKS/TERCİH/tablo4_01082025d.xls",
+  "title": "2025 Tercih kılavuzu kontenjan tablosu (2024 başarı sırası)",
+  "optional": true
+ },
+ {
+  "file": "yks2026_kilavuz.pdf",
+  "url": "https://dokuman.osym.gov.tr/web/2026/8/2026-yuksekogretim-programlari-ve-kontenjanlari-kilavuzu-90wzzd-04155310.pdf",
+  "title": "2026 tercih kılavuzu (özel koşullar)"
+ }
+]
