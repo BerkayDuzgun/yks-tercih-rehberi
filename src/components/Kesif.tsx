@@ -438,7 +438,7 @@ export function Kesif() {
       {kiyas.length > 0 && <Link href="/karsilastir/" className="btn-ana fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border border-zemin md:bottom-6"><span>Karşılaştır (<span className="rakam">{kiyas.length}</span>)</span></Link>}
       {cekmece && <Pencere baslik="Filtreler" kapat={() => setCekmece(false)} alt={<>
         <button className="btn-sade" onClick={temizle}>Temizle</button>
-        <button className="btn-ana flex-1" onClick={() => setCekmece(false)}><span className="rakam">{sayi(sonuc.length)}</span> Sonucu Göster</button></>}>
+        <button className="btn-ana flex-1" onClick={() => setCekmece(false)}><span className="rakam">{sayi(sonuc.length)}</span> sonucu göster</button></>}>
         <FiltreFormu f={f} guncelle={guncelle} veri={veri ?? []} /></Pencere>}
     </>
   );

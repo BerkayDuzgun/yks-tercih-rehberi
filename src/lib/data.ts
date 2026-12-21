@@ -1,4 +1,5 @@
 import { SITE } from "./site";
+import { yilda } from "./bicim";
 export { puan, sayi, tarih } from "./bicim";
 
 export const PUAN_TURLERI = ["SAY", "EA", "SÖZ", "DİL", "TYT"] as const;
@@ -86,3 +87,9 @@ export function olasilik(p: Pick<Program, "sira" | "baraj">, adaySirasi: number 
   return oran >= 1.15 ? "guvenli" : oran >= 0.95 ? "hedef" : "surpriz";
 }
 export const araligi = (sira: number): [number, number] => [Math.max(1, Math.round(sira * 0.8)), Math.round(sira * 1.3)];
+
+/** Kılavuzda yeni işaretli ama 2024 kaydı olan program: bir önceki yıl açılmamış, bu yıl yeniden açılmış */
+export const yenidenAcildi = (p: Pick<Program, "yeni" | "yillar">) => p.yeni && p.yillar.some((y) => y.yil < SIRA_YILI);
+/** "2026'da yeni açılan" ya da "2025'te yoktu, 2026'da yeniden açıldı"; yeni değilse null */
+export const yeniEtiketi = (p: Pick<Program, "yeni" | "yillar">) =>
+  !p.yeni ? null : yenidenAcildi(p) ? `${yilda(SIRA_YILI)} yoktu, ${yilda(PUAN_YILI)} yeniden açıldı` : `${yilda(PUAN_YILI)} yeni açılan`;

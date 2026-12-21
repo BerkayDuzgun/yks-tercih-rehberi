@@ -2,7 +2,7 @@
 import { ArrowDown, ArrowUp, Check, Copy, Printer, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program } from "@/lib/data";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { dengeAnalizi } from "@/lib/denge";
 import { TERCIH_SINIRI, listeDegistir, tasi, useListe, useSiralar, yaz } from "@/lib/store";
 import type { Kayit } from "@/lib/store";
@@ -16,7 +16,7 @@ const TURLER: Olasilik[] = ["surpriz", "hedef", "guvenli", "baraj"];
 function Etiketler({ p, sira }: { p: Program; sira: number | null }) {
   const o = olasilik(p, sira);
   // Renkler kart ve ayrıntıyla aynı: yeni açılan vurgu, kontenjan dolmadı turuncu
-  const ek = p.yeni ? { t: `${PUAN_YILI}'da yeni açılan`, c: "text-vurgu-metin" } : dolmadi(p.son) ? { t: "Kontenjan dolmadı", c: "text-surpriz" } : null;
+  const ek = p.yeni ? { t: yeniEtiketi(p)!, c: "text-vurgu-metin" } : dolmadi(p.son) ? { t: "Kontenjan dolmadı", c: "text-surpriz" } : null;
   if (!o && !p.baraj && !ek) return null;
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">

@@ -1,5 +1,5 @@
 "use client";
-import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program } from "@/lib/data";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir } from "@/lib/store";
 import { Sparkline } from "./Sparkline";
 
@@ -26,7 +26,7 @@ export function Etiketler({ p }: { p: Program }) {
   return (
     <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
       {p.baraj && <span className="text-soluk">Baraj: ilk <span className="rakam">{sayi(p.baraj)}</span></span>}
-      {p.yeni && <span className="text-vurgu-metin">{PUAN_YILI}&apos;da yeni açılan</span>}
+      {p.yeni && <span className="text-vurgu-metin">{yeniEtiketi(p)}</span>}
       {dol && <span className="text-surpriz">Kontenjan dolmadı</span>}
     </span>
   );

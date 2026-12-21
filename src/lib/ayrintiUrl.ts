@@ -1,4 +1,5 @@
 "use client";
+import { bekleyenleriYaz } from "./urlDurum";
 // Paylaşılabilir ayrıntı görünümü: /?...&ayrinti=KOD
 // Kodu okuyup pencereyi açan: components/AyrintiKatmani.tsx. Açmak geçmişe bir kayıt ekler (pushState), böylece tarayıcının geri tuşu ayrıntıyı kapatır.
 // Not: Kesif'in useUrlDurum kodlayıcısı adresi yeniden yazarken `ayrinti` parametresini korumalıdır
@@ -29,6 +30,8 @@ function adres(kod: string | null) {
  */
 export function ayrintiAc(kod: string, { degistir = false }: { degistir?: boolean } = {}) {
   if (!KOD.test(kod)) return;
+  // Bekleyen filtre değişikliği önce adrese geçsin: geri tuşu ayrıntıyı kapatınca son filtre kaybolmasın
+  bekleyenleriYaz();
   if (degistir && ayrintiKodu()) history.replaceState(history.state, "", adres(kod));
   else history.pushState({ ayrinti: kod }, "", adres(kod));
   window.dispatchEvent(new Event(OLAY));

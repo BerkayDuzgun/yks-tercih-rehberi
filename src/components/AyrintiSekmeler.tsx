@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
-  OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, geride, kosullar, olasilik, programlar, puan, sade, sayi, type Program,
-} from "@/lib/data";
+  OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, geride, kosullar, olasilik, programlar, puan, sade, sayi, type Program, yeniEtiketi, yenidenAcildi } from "@/lib/data";
+import { yilda } from "@/lib/bicim";
 import { useSiralar } from "@/lib/store";
 import { DurumAdi, seritSinifi } from "./AyrintiDurum";
 import { TabanGrafigi } from "./AyrintiGrafik";
@@ -102,19 +102,23 @@ function Gecmis({ p }: { p: Program }) {
             <th scope="col">Yıl</th><th scope="col" className="text-right">Kontenjan</th><th scope="col" className="text-right">Yerleşen</th>
             <th scope="col" className="text-right">Taban</th><th scope="col" className="text-right">Tavan</th><th scope="col" className="text-right">Sıra</th>
           </tr></thead>
-          {p.yillar.map((y) => (
+          {[...p.yillar, ...(yenidenAcildi(p) && !p.yillar.some((y) => y.yil === SIRA_YILI) ? [SIRA_YILI] : [])]
+            .sort((x, z) => (typeof z === "number" ? z : z.yil) - (typeof x === "number" ? x : x.yil)).map((y) => typeof y === "number" ? (
+            <tbody key={y} className="border-b border-cizgi">
+              <tr><th scope="row" className="rakam py-2 pr-3 font-semibold">{y}</th><td colSpan={5} className="py-2 text-xs font-semibold text-soluk">Program bu yıl açılmadı (kılavuzda kontenjan yok).</td></tr>
+            </tbody>) : (
             <tbody key={y.yil} className="border-b border-cizgi">
               <tr className="rakam [&>td]:py-2 [&>td]:pr-3 [&>td]:text-right">
                 <th scope="row" className="py-2 pr-3 font-semibold">{y.yil}</th>
                 <td>{sayi(y.kont)}</td><td>{sayi(y.yer)}</td><td>{puan(y.min)}</td><td>{puan(y.max)}</td><td>{sayi(y.sira)}</td>
               </tr>
-              {dolmadi(y) && <tr><td colSpan={6} className="pb-2 text-xs font-semibold text-surpriz">Kontenjan dolmadı: {sayi(y.kont)} kontenjana {sayi(y.yer)} yerleşen; taban {y.yil}&apos;da rekabetle oluşmadı.</td></tr>}
+              {dolmadi(y) && <tr><td colSpan={6} className="pb-2 text-xs font-semibold text-surpriz">Kontenjan dolmadı: {sayi(y.kont)} kontenjana {sayi(y.yer)} yerleşen; taban {yilda(y.yil)} rekabetle oluşmadı.</td></tr>}
             </tbody>))}
         </table>
       </div>
       <p className="mt-2 text-xs text-soluk">
         Başarı sırası yalnızca {SIRA_YILI} için var; ÖSYM&apos;nin {PUAN_YILI} puan tablosunda sıra bilgisi yer almıyor.
-        {p.yeni && <> Bu program {PUAN_YILI} kılavuzunda yeni açılan olarak işaretli; geçmiş yıl verisi sınırlı.</>}
+        {p.yeni && <> {yeniEtiketi(p)}: bu program {PUAN_YILI} kılavuzunda yeni olarak işaretli; geçmiş yıl verisi sınırlı.</>}
       </p>
     </>
   );
@@ -182,7 +186,7 @@ function Benzerleri({ p, gec }: { p: Program; gec: (q: Program) => void }) {
               <span className="block text-xs text-soluk">{q.ad} · {q.sehir}{bu && <b className="ml-1 text-metin">· Şu an açık</b>}</span>
               <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
                 {o && <DurumAdi o={o} />}
-                {q.yeni ? <span className="font-semibold text-vurgu-metin">{PUAN_YILI}&apos;da yeni açılan</span>
+                {q.yeni ? <span className="font-semibold text-vurgu-metin">{yeniEtiketi(q)}</span>
                   : dolmadi(q.son) && <span className="font-semibold text-surpriz">Kontenjan dolmadı</span>}
               </span>
             </span>

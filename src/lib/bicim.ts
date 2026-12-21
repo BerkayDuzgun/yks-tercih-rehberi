@@ -9,3 +9,9 @@ export const sayi = (n: number | null | undefined) => (n == null ? "—" : TAM.f
 export const puan = (n: number | null | undefined) => (n == null ? "—" : PUAN.format(n));
 /** 21 Aralık 2026 */
 export const tarih = (d: Date = new Date()) => TARIH.format(d);
+/** Yıla bulunma eki: "2026'da", "2025'te", "2020'de" (son okunan sayı sözcüğüne göre) */
+export function yilda(yil: number) {
+  const BIRLER = ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"]; // bir … dokuz
+  const ONLAR = ["de", "da", "de", "da", "ta", "de", "ta", "te", "de", "da"]; // (bin), on … doksan
+  return `${yil}'${yil % 10 ? BIRLER[yil % 10] : ONLAR[Math.floor(yil / 10) % 10]}`;
+}

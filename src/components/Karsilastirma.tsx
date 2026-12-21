@@ -1,7 +1,7 @@
 "use client";
 import { X } from "lucide-react";
 import Link from "next/link";
-import { PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Program } from "@/lib/data";
+import { PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Program, yeniEtiketi } from "@/lib/data";
 import { ayrintiAc } from "@/lib/ayrintiUrl";
 import { KIYAS_SINIRI, kiyasDegistir, useKiyas, useSiralar } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
@@ -14,7 +14,7 @@ const SATIR: [string, (p: Program) => string, boolean?][] = [
   [`${PUAN_YILI} taban puanı`, (p) => puan(p.son.min), true],
   [`${PUAN_YILI} tavan puanı`, (p) => puan(p.son.max), true],
   ["Yerleşen / kontenjan", (p) => `${sayi(p.son.yer)} / ${sayi(p.son.kont)}`, true],
-  ["Kontenjan durumu", (p) => (p.yeni ? `${PUAN_YILI}'da yeni açılan` : dolmadi(p.son) ? `${PUAN_YILI}'da dolmadı; taban rekabetle oluşmadı` : "Doldu")],
+  ["Kontenjan durumu", (p) => (p.yeni ? yeniEtiketi(p)! : dolmadi(p.son) ? `${PUAN_YILI}'da dolmadı; taban rekabetle oluşmadı` : "Doldu")],
   ["Başarı sırası barajı", (p) => (p.baraj ? `İlk ${sayi(p.baraj)}` : "Yok")],
   ["Fakülte / yüksekokul", (p) => p.fak],
   ["Şehir", (p) => p.sehir], ["Üniversite türü", (p) => p.tur],

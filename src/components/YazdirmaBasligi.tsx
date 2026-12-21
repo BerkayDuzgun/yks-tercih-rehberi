@@ -1,4 +1,4 @@
-import { PUAN_YILI, SIRA_YILI, dolmadi, puan, sayi, tarih, type Program, type PuanTuru } from "@/lib/data";
+import { PUAN_YILI, SIRA_YILI, dolmadi, puan, sayi, tarih, type Program, type PuanTuru, yeniEtiketi } from "@/lib/data";
 import type { Kayit } from "@/lib/store";
 import { BrandLogo } from "./BrandLogo";
 
@@ -41,7 +41,7 @@ export function TercihYazdirma({ liste, harita, siralar }: {
         <tbody>
           {liste.map((k, i) => {
             const p = harita?.get(k.kod);
-            const not = !p ? null : p.yeni ? `${PUAN_YILI}'da yeni açılan` : dolmadi(p.son) ? "Kontenjan dolmadı" : null;
+            const not = !p ? null : p.yeni ? yeniEtiketi(p) : dolmadi(p.son) ? "Kontenjan dolmadı" : null;
             return (
               <tr key={k.kod}>
                 <td className={`${hucre} rakam text-right font-bold`}>{i + 1}</td>

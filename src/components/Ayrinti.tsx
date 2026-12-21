@@ -1,7 +1,7 @@
 "use client";
 import { ArrowLeftRight, Check, Link2, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program } from "@/lib/data";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { ayrintiAdresi } from "@/lib/ayrintiUrl";
 import { SITE } from "@/lib/site";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, useSiralar } from "@/lib/store";
@@ -128,7 +128,7 @@ export function AyrintiIcerik({ p, baslikId, gec }: { p: Program; baslikId: stri
       {(p.baraj || p.yeni || dol) && (
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
           {p.baraj && <span className="text-soluk">Baraj: ilk <span className="rakam text-metin">{sayi(p.baraj)}</span></span>}
-          {p.yeni && <span className="text-vurgu-metin">{PUAN_YILI}&apos;da yeni açılan</span>}
+          {p.yeni && <span className="text-vurgu-metin">{yeniEtiketi(p)}</span>}
           {dol && <span className="text-surpriz">Kontenjan dolmadı</span>}
         </p>)}
       <Durum p={p} />
