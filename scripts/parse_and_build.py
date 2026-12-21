@@ -197,6 +197,7 @@ def main():
     # Arayüzdeki yıl etiketleri (PUAN_YILI, SIRA_YILI) derleme anında buradan okunur; ortak.json ile aynı kaynaktan
     (ROOT / "src/lib/yillar.json").write_text(json.dumps(dict(puanYili=cur, siraYili=cur - 1, puanYillari=sorted(YEARS)), ensure_ascii=False) + "\n", "utf-8")
     print("toplam", len(records), "| adı/puan türü değiştiği için bağlanmayan geçmiş:", dict(dropped))
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # py -I ile de çalışsın
     import hesap_build  # Hesaplayıcı verisi (ÖSYM Sayısal Bilgiler)
     hesap_build.main()
 
