@@ -3,7 +3,7 @@ import { dolmadi, puan, type Yil } from "@/lib/data";
 /*
  * Yıllara göre taban puanı çizgisi. Yalnızca veride olan değerler çizilir:
  * taban (min) null olan yıl boş kalır ve çizgi o yılda kesilir; ara değer uydurulmaz.
- * Başarı sırası veride yalnızca 2025 için var, bu yüzden çizgi puan için çizilir.
+ * Başarı sırası veride yalnızca kılavuz yıllarında var (son yıl yok), bu yüzden çizgi puan için çizilir.
  * data-degerler: "2024:333.46626,2025:358.12963,2026:" (artan yıl, ham değer, eksikse boş) testte veriyle karşılaştırılır.
  */
 const G = 320, Y = 150, SOL = 22, SAG = 22, UST = 30, ALT = 28;

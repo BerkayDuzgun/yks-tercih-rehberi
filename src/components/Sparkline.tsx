@@ -1,4 +1,4 @@
-import { PUAN_YILLARI, puan, type Program } from "@/lib/data";
+import { PUAN_YILLARI, SIRA_YILI, puan, sayi, type Program } from "@/lib/data";
 
 export const SPARK_YILLAR = PUAN_YILLARI;
 export const PUAN_OLCEK_NOTU = "Puan ölçeği yıldan yıla değişir; sıra daha güvenilir kıyastır.";
@@ -6,11 +6,12 @@ export const PUAN_OLCEK_NOTU = "Puan ölçeği yıldan yıla değişir; sıra da
 /**
  * Taban puanı 2024–2026 mini çizgisi (el yazımı SVG). Yalnızca veride olan yıllar çizilir:
  * kaydı olmayan ya da tabanı oluşmamış (min null) yıl boş kalır ve çizgi orada kesilir; ara değer uydurulmaz.
- * Başarı sırası veride yalnızca 2025 için var; bu yüzden sıra için yıl çizgisi yok.
+ * Başarı sırası ölçeği yıldan yıla değişmediği için çizgi yerine bir önceki yılın sırası yazıyla eklenir (2025 sırası kartta zaten var).
  */
 export function Sparkline({ p, className }: { p: Program; className?: string }) {
   const d = SPARK_YILLAR.map((yil) => ({ yil, v: p.yillar.find((y) => y.yil === yil)?.min ?? null }));
   const dolu = d.filter((x) => x.v !== null) as { yil: number; v: number }[];
+  const onceki = p.yillar.find((y) => y.yil === SIRA_YILI - 1)?.sira ?? null;
   if (!dolu.length) return null;
   const W = 84, H = 26, PX = 4, PY = 4;
   const lo = Math.min(...dolu.map((x) => x.v)), hi = Math.max(...dolu.map((x) => x.v));
@@ -22,7 +23,8 @@ export function Sparkline({ p, className }: { p: Program; className?: string }) 
     if (a !== null && b !== null) parcalar.push(`M${x(i - 1).toFixed(1)} ${y(a).toFixed(1)}L${x(i).toFixed(1)} ${y(b).toFixed(1)}`);
   }
   const etiket = `Taban puanı ${SPARK_YILLAR[0]}–${SPARK_YILLAR[SPARK_YILLAR.length - 1]}: `
-    + d.map((z) => `${z.yil} ${z.v === null ? "veri yok" : puan(z.v)}`).join(", ") + ". " + PUAN_OLCEK_NOTU;
+    + d.map((z) => `${z.yil} ${z.v === null ? "veri yok" : puan(z.v)}`).join(", ") + ". " + PUAN_OLCEK_NOTU
+    + (onceki != null ? ` ${SIRA_YILI - 1} başarı sırası ${sayi(onceki)}.` : "");
   return (
     <span className={`inline-flex items-center gap-2 ${className ?? ""}`} title={PUAN_OLCEK_NOTU}>
       <svg role="img" aria-label={etiket} viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="shrink-0 overflow-visible text-marka"
@@ -33,7 +35,8 @@ export function Sparkline({ p, className }: { p: Program; className?: string }) 
           ? <line key={z.yil} x1={x(i) - 2} x2={x(i) + 2} y1={H - 3} y2={H - 3} className="stroke-soluk" strokeWidth="1" />
           : <circle key={z.yil} cx={x(i)} cy={y(z.v)} r={i === d.length - 1 ? 2.75 : 2} className={i === d.length - 1 ? "fill-vurgu" : "fill-current"} />)}
       </svg>
-      <span aria-hidden className="text-[11px] leading-tight text-soluk">Taban puanı<br /><span className="rakam">{SPARK_YILLAR[0]}–{SPARK_YILLAR[SPARK_YILLAR.length - 1]}</span></span>
+      <span aria-hidden className="text-[11px] leading-tight text-soluk">Taban puanı<br /><span className="rakam">{SPARK_YILLAR[0]}–{SPARK_YILLAR[SPARK_YILLAR.length - 1]}</span>
+        {onceki != null && <><br /><span data-onceki-sira={onceki}>{SIRA_YILI - 1} sırası <span className="rakam text-metin">{sayi(onceki)}</span></span></>}</span>
     </span>
   );
 }

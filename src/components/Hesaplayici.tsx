@@ -8,8 +8,8 @@ import { BrandLogo } from "./BrandLogo";
 import { SERIT } from "./ProgramKarti";
 import { puan as puanBicim, sayi, tarih } from "@/lib/bicim";
 import {
-  SAPMA_NOTU, bolumTasiyor, bolumleriKur, hamPuan, hedefeNet, kitapcikNeti, obp, obpKatkisi, puandanSira, siradanPuan,
-  standartGrubu, yerlestirmePuani, type Bolum, type HesapVerisi, type SiraTahmini,
+  SAPMA_NOTU, agirlikliStandart, netDegerleri, ptAgirliklari, standartPuan, bolumTasiyor, bolumleriKur, hamPuan, hedefeNet, kitapcikNeti, obp, obpKatkisi, puandanSira, siradanPuan,
+  standartGrubu, yerlestirmePuani, type Bolum, type HesapVerisi, type SiraTahmini, type StandartGrup,
 } from "@/lib/hesap";
 import { SITE } from "@/lib/site";
 import { DENEME_SINIRI, denemeEkle, denemeSil, siraYaz, useDenemeler, useListe, yaz } from "@/lib/store";
@@ -288,16 +288,16 @@ export function Hesaplayici() {
           </div>
           <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
             <div className="space-y-6">
-              <NetPaneli o={oturumlar[0]!} acik={oturum === "tyt"} v={v} d={d} g={g} netler={netler} toplam={toplamNet(oturumlar[0]!.bolumler)}
+              <NetPaneli o={oturumlar[0]!} acik={oturum === "tyt"} v={v} d={d} g={g} netler={netler} grup={grup} toplam={toplamNet(oturumlar[0]!.bolumler)}
                 ileri={<button className="btn-sade lg:hidden" onClick={() => sonrakiOturum("ayt")}>AYT netlerine geç →</button>} />
-              <NetPaneli o={oturumlar[2]!} acik={oturum === "ydt"} v={v} d={d} g={g} netler={netler} toplam={toplamNet(oturumlar[2]!.bolumler)}
+              <NetPaneli o={oturumlar[2]!} acik={oturum === "ydt"} v={v} d={d} g={g} netler={netler} grup={grup} toplam={toplamNet(oturumlar[2]!.bolumler)}
                 ek={<label className="mb-2 block text-sm font-semibold">Yabancı dil <span className="font-normal text-soluk">(yalnızca DİL puanı için)</span>
                   <select className="alan mt-1 max-w-xs" value={d.dil} onChange={(e) => g({ dil: e.target.value })}>
                     {TESTLER["DİL"].filter((k) => k.startsWith("ydt_") && v.testler[k]).map((k) => <option key={k} value={k}>{v.testler[k]!.ad}</option>)}
                   </select></label>}
                 ileri={<a className="btn-sade lg:hidden" href="#sonuc-baslik">Sonucu gör ↓</a>} />
             </div>
-            <NetPaneli o={oturumlar[1]!} acik={oturum === "ayt"} v={v} d={d} g={g} netler={netler} toplam={toplamNet(oturumlar[1]!.bolumler)}
+            <NetPaneli o={oturumlar[1]!} acik={oturum === "ayt"} v={v} d={d} g={g} netler={netler} grup={grup} toplam={toplamNet(oturumlar[1]!.bolumler)}
               ileri={<button className="btn-sade lg:hidden" onClick={() => sonrakiOturum("ydt")}>YDT netlerine geç →</button>} />
           </div>
           {!v.agirlik && (
@@ -355,6 +355,8 @@ export function Hesaplayici() {
             </div>
           </section>
 
+          {d.mod === "net" && v?.agirlikYuzde && <AraDeger v={v} netler={netler} grup={grup} dil={d.dil} pt={d.pt} />}
+
           {sira && <UygunOnizleme pt={pt} sira={sira.tahmin} u={uygun} adres={programAdresi} git={programlaraGit} />}
           {/* Hesap sonucunun ve uygun programların altında; giriş alanlarından ve düğmelerden uzak */}
           {sira && <AdSlot yer="sonuc" className="mt-10" />}
@@ -392,7 +394,10 @@ export function Hesaplayici() {
             <summary className="min-h-11 font-semibold">Nasıl hesaplandı?</summary>
             <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
               <li>Net = doğru − yanlış ÷ 4 (dört yanlış bir doğruyu götürür). İptal edilen sorular hesaba girmez: net, testin geçerli soru sayısını aşamaz; bir kitapçıkta doğru ve yanlış toplamı kitapçıktaki soru sayısını aşamaz.</li>
-              <li>Ham puan, testlerin standart puanlarının ÖSYM {PUAN_YILI}-YKS Kılavuzu&apos;ndaki puan türü ağırlıklarıyla toplanmasıdır. Standart puan = 50 + 10 × (net − ortalama) ÷ standart sapma; ortalama ve standart sapmalar {v?.kaynak ?? "ÖSYM Sayısal Bilgiler"} belgesinden. {v?.agirlik ? "" : "Ağırlıklar henüz eklenmedi; bu adım şimdilik kapalı."}</li>
+              <li>Standart puan (SP) = 50 + 10 × (net − ortalama) ÷ standart sapma. Ortalama ve standart sapmalar son sınıf adaylarına göredir ({v?.kaynak ?? "ÖSYM Sayısal Bilgiler"}).</li>
+              <li>Ağırlıklı standart puan (A-SAY, A-EA …) = her testin SP&apos;si × puan türündeki yüzde ağırlığı, toplamı ({v?.agirlikKaynak ?? `ÖSYM ${PUAN_YILI}-YKS Kılavuzu`}). ÖSYM bu ara değeri, o puan türünde en küçüğü 100, en büyüğü 500 olacak biçimde doğrusal dönüştürür.
+                <b> 100–500 dönüşüm sabitleri ÖSYM tarafından yayımlanmıyor; gerçek sonuç belgeleriyle ölçekleniyor.</b> {v?.agirlik ? "Ölçek eklendi; netten puan hesabı açık." : "Ölçek henüz eklenmedi; bu yüzden netten puan değil, yalnızca ağırlıklı standart puan gösteriliyor."}
+                {v?.agirlikYuzde && <AgirlikTablosu v={v} dil={d.dil} />}</li>
               <li>OBP = diploma notu × 5. Yerleştirme puanına OBP × 0,12 eklenir (ÖSYM {PUAN_YILI}-YKS Kılavuzu); geçen yıl bir programa yerleştiysen katsayı yarıya iner, OBP × 0,06 ({PUAN_YILI} tercih kılavuzu s.3, madde 1.3).</li>
               <li>Sıra: ÖSYM&apos;nin yayımladığı yığınsal dağılım tablosunda (“bu puan ve üstünde kaç aday var”) puanının düştüğü 20 puanlık dilim bulunur; dilim içinde aday sayısı doğrusal ve log-doğrusal olarak tahmin edilir; aralık bu iki tahminin %5 genişletilmiş uçlarıdır. Resmî tablonun eşiklerinden biri çıkarılarak yapılan sınamada gerçek sıra 200 denemenin 198'inde bu aralıkta kaldı.</li>
               <li>Programlarla kıyas: program sayfalarındaki başarı sıraları {SIRA_YILI} yılına aittir (kılavuzda bir önceki yılın sırası yayımlanır).</li>
@@ -446,10 +451,64 @@ function SiradanPuan({ v }: { v: HesapVerisi }) {
   );
 }
 
+const AD_KISA: Record<string, string> = { ydt: "YDT" };
+/** Kılavuz Tablo 1C/1E yüzde ağırlıkları: satır test, sütun puan türü */
+function AgirlikTablosu({ v, dil }: { v: HesapVerisi; dil: string }) {
+  const turler = SONUC_SIRASI.filter((x) => v.agirlikYuzde?.[x]);
+  const testler = [...new Set(turler.flatMap((x) => Object.keys(ptAgirliklari(v, x, dil)!)))];
+  return (
+    <div className="relative mt-2 overflow-x-auto">
+      <table className="min-w-[24rem] border-collapse text-left text-xs" data-agirlik-tablosu>
+        <caption className="mb-1 text-left text-soluk">Yüzde ağırlıklar · {v.agirlikKaynak}</caption>
+        <thead><tr className="border-b border-metin"><th scope="col" className="py-1 pr-3 font-semibold">Test</th>{turler.map((x) => <th key={x} scope="col" className="px-2 text-right font-semibold">{x}</th>)}</tr></thead>
+        <tbody>{testler.map((k) => (
+          <tr key={k} className="border-b border-cizgi"><th scope="row" className="py-1 pr-3 font-normal">{v.testler[k]?.ad ?? AD_KISA[k] ?? k}{k.startsWith("tyt_") ? " (TYT)" : ""}</th>
+            {turler.map((x) => { const w = ptAgirliklari(v, x, dil)![k]; return <td key={x} className="rakam px-2 text-right">{w == null ? "" : `%${netYaz(w)}`}</td>; })}</tr>))}</tbody>
+      </table>
+    </div>
+  );
+}
+
+/**
+ * Ağırlık ölçeği yokken de kılavuzun ara değeri: puan türü başına ağırlıklı standart puan ve
+ * "hangi testin 1 neti daha değerli" (ağırlık × 10 ÷ standart sapma; 100–500 dönüşümü doğrusal olduğu için oran doğru).
+ */
+function AraDeger({ v, netler, grup, dil, pt }: { v: HesapVerisi; netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; dil: string; pt: PuanTuru }) {
+  const [tur, setTur] = useState<PuanTuru>(pt);
+  const n = Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x?.net ?? 0]));
+  const eksik = (w: Record<string, number>) => Object.keys(w).some((k) => netler[k] === null);
+  const deger = netDegerleri(v.testler, ptAgirliklari(v, tur, dil), grup), enCok = deger[0]?.etki ?? 1;
+  return (
+    <section aria-labelledby="ara-baslik" className="mt-10">
+      <h2 id="ara-baslik" className="ust mb-2">Kılavuzun ara değeri · ağırlıklı standart puan</h2>
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-kose border border-cizgi bg-cizgi sm:grid-cols-5">
+        {SONUC_SIRASI.map((x) => { const w = ptAgirliklari(v, x, dil); const a = w && !eksik(w) ? agirlikliStandart(n, v.testler, w, grup) : null;
+          return <li key={x} className="bg-kart p-3"><span className="block text-xs font-bold">A-{x}</span><span className="rakam text-lg font-bold" data-apt={a ?? ""}>{a == null ? "—" : netYaz(Math.round(a * 100) / 100)}</span></li>; })}
+      </ul>
+      <p className="mt-2 text-xs text-soluk">Ortalama aday her puan türünde 50 alır. Bu sayı YKS puanı değildir: ÖSYM onu 100–500 aralığına doğrusal dönüştürür, dönüşüm sabitlerini yayımlamaz. Sıra ve puan için “Puanımı biliyorum”u kullan.</p>
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
+        <h3 className="text-sm font-bold">Hangi testin 1 neti daha değerli?</h3>
+        <label className="text-sm"><span className="sr-only">Puan türü</span>
+          <select className="min-h-11 rounded-kose border border-cizgi-alan bg-kart px-2 text-sm" value={tur} onChange={(e) => setTur(e.target.value as PuanTuru)}>
+            {SONUC_SIRASI.filter((x) => v.agirlikYuzde?.[x]).map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+      </div>
+      <ol className="mt-2 space-y-1" data-net-degeri={tur}>
+        {deger.map((x) => (
+          <li key={x.test} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-2 text-sm">
+            <span className="truncate">{v.testler[x.test]!.ad}</span>
+            <span aria-hidden className="h-2 rounded-full bg-marka" style={{ width: `${(x.etki / enCok) * 100}%` }} />
+            <span className="rakam w-14 text-right text-xs" data-etki={x.etki}>%{Math.round((x.etki / enCok) * 100)}</span>
+          </li>))}
+      </ol>
+      <p className="mt-2 text-xs text-soluk">1 fazla netin {tur} puanına katkısı, en değerli teste göre yüzde. Hesap: ağırlık × 10 ÷ standart sapma (kılavuz ağırlıkları, ÖSYM Sayısal Bilgiler sapmaları). Puana dönüşüm doğrusal olduğu için bu oran puanda da aynıdır; kalan soru sayını da hesaba kat.</p>
+    </section>
+  );
+}
+
 /** Bir oturumun net girişi: kitapçık başlığı, testler, ara toplam. Mobilde yalnızca seçili oturum görünür, masaüstünde hepsi. */
-function NetPaneli({ o, acik, v, d, g, netler, toplam, ek, ileri }: {
+function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri }: {
   o: { id: Oturum; ad: string; bolumler: Bolum[] }; acik: boolean; v: HesapVerisi; d: Durum; g: (x: Partial<Durum>) => void;
-  netler: Record<string, { net: number; sinirli: boolean } | null>; toplam: number; ek?: ReactNode; ileri?: ReactNode;
+  netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; toplam: number; ek?: ReactNode; ileri?: ReactNode;
 }) {
   const baslik = `net-${o.id}`;
   const tasan = o.bolumler.filter((b) => bolumTasiyor(b, d.dy));
@@ -483,7 +542,8 @@ function NetPaneli({ o, acik, v, d, g, netler, toplam, ek, ileri }: {
                       <td className="text-right"><input aria-label={`${t.ad} doğru`} inputMode="numeric" className="alan rakam w-16 text-right" value={a || ""} placeholder="0" onChange={(e) => deg(0, e.target.value)} /></td>
                       <td className="text-right"><input aria-label={`${t.ad} yanlış`} inputMode="numeric" className="alan rakam w-16 text-right" value={y || ""} placeholder="0" onChange={(e) => deg(1, e.target.value)} aria-invalid={testHatali} /></td>
                       <td className={`rakam pr-1 text-right font-semibold ${n == null ? "text-surpriz" : ""}`} data-net={n?.net ?? ""}>
-                        {n == null ? "fazla" : netYaz(n.net)}{n?.sinirli && <span className="block text-[10px] font-normal text-soluk">en çok</span>}</td>
+                        {n == null ? "fazla" : netYaz(n.net)}{n?.sinirli && <span className="block text-[10px] font-normal text-soluk">en çok</span>}
+                        {n != null && <span className="block text-[10px] font-normal whitespace-nowrap text-soluk" data-sp={standartPuan(n.net, t, grup)} title="Standart puan: 50 + 10 × (net − ortalama) ÷ standart sapma">SP {netYaz(Math.round(standartPuan(n.net, t, grup) * 100) / 100)}</span>}</td>
                     </tr>);
                 })}
               </tbody>);

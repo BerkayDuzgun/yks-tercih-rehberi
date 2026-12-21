@@ -18,6 +18,9 @@ export interface HesapVerisi {
   agirlik: Partial<Record<HesapPuanTuru, Agirlik>> | null;
   /** Standart puanda kullanılan ortalama/sapma grubu (kılavuzdaki tanıma göre koordinatör yazar) */
   standartGrup?: StandartGrup;
+  /** Kılavuz Tablo 1C/1E: puan türü → test → yüzde ağırlık (DİL'de "ydt" seçilen dile karşılık gelir) */
+  agirlikYuzde?: Partial<Record<HesapPuanTuru, Record<string, number>>>;
+  agirlikKaynak?: string;
   /** Oturumdaki test kitapçıkları: kitapçıktaki soru, geçerli soru, iptal edilen soru (SB doğru cevap grafiklerinden) */
   bolumler?: Bolum[];
 }
@@ -181,4 +184,35 @@ export function hedefeNet(netler: Record<string, number>, hedef: number, testler
   return sonuc.filter((s) => s.yeniPuan >= hedef - 1e-9)
     .sort((p, q) => Object.values(p.artis).reduce((s, v) => s + v, 0) - Object.values(q.artis).reduce((s, v) => s + v, 0))
     .slice(0, enFazla);
+}
+
+// ---------- Kılavuzun ara değeri: ağırlıklı standart puan (A-PT) ----------
+
+/** Puan türünün yüzde ağırlıkları, "ydt" anahtarı seçilen dilin testine çevrilmiş olarak */
+export function ptAgirliklari(v: Pick<HesapVerisi, "agirlikYuzde">, pt: HesapPuanTuru, dil = "ydt_ing"): Record<string, number> | null {
+  const a = v.agirlikYuzde?.[pt];
+  return a ? Object.fromEntries(Object.entries(a).map(([k, w]) => [k === "ydt" ? dil : k, w])) : null;
+}
+
+/**
+ * A-PT = Σ (yüzde ağırlık ÷ 100) × standart puan (2026-YKS Kılavuzu 3.10.1). ÖSYM bu değeri 100–500 aralığına
+ * doğrusal dönüştürür; sabitleri yayımlanmadığı için A-PT puan değildir, yalnızca ara değerdir. Eksik test varsa null.
+ */
+export function agirlikliStandart(netler: Record<string, number>, testler: Record<string, TestBilgisi>, w: Record<string, number> | null,
+  grup: StandartGrup = "sonSinif"): number | null {
+  if (!w) return null;
+  let t = 0;
+  for (const [k, y] of Object.entries(w)) {
+    const x = testler[k];
+    if (!x) return null;
+    t += (y / 100) * standartPuan(netler[k] ?? 0, x, grup);
+  }
+  return t;
+}
+
+/** 1 fazla netin A-PT'ye etkisi = (ağırlık ÷ 100) × 10 ÷ standart sapma; büyükten küçüğe. Dönüşüm doğrusal olduğu için sıralama puanda da aynıdır. */
+export function netDegerleri(testler: Record<string, TestBilgisi>, w: Record<string, number> | null, grup: StandartGrup = "sonSinif") {
+  if (!w) return [];
+  return Object.entries(w).filter(([k]) => testler[k]).map(([k, y]) => ({ test: k, etki: ((y / 100) * 10) / testler[k]![grup].ss }))
+    .sort((a, b) => b.etki - a.etki);
 }

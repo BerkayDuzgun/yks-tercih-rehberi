@@ -117,7 +117,7 @@ function Gecmis({ p }: { p: Program }) {
         </table>
       </div>
       <p className="mt-2 text-xs text-soluk">
-        Başarı sırası yalnızca {SIRA_YILI} için var; ÖSYM&apos;nin {PUAN_YILI} puan tablosunda sıra bilgisi yer almıyor.
+        Başarı sıraları tercih kılavuzlarından: {SIRA_YILI} sırası {PUAN_YILI} kılavuzundan, {SIRA_YILI - 1} sırası {SIRA_YILI} kılavuzundan. ÖSYM&apos;nin puan tablolarında sıra yok; {PUAN_YILI} sırası {PUAN_YILI + 1} kılavuzuyla gelecek.
         {p.yeni && <> {yeniEtiketi(p)}: bu program {PUAN_YILI} kılavuzunda yeni olarak işaretli; geçmiş yıl verisi sınırlı.</>}
       </p>
     </>

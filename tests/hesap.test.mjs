@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bolumleriKur, bolumTasiyor, hamPuan, hedefeNet, kitapcikNeti, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
+import { agirlikliStandart, netDegerleri, ptAgirliklari, standartPuan, bolumleriKur, bolumTasiyor, hamPuan, hedefeNet, kitapcikNeti, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
 
 const H = JSON.parse(readFileSync(new URL("../public/data/hesap.json", import.meta.url), "utf8"));
 const Y = H.yerlestirmeDagilim, S = H.sinavDagilim;
@@ -117,4 +117,23 @@ test("iptal edilen soru: giriş kitapçığa göre, net geçerli soruyla sınır
   // YDT bölümlerde yok: kendi testiyle eklenir
   assert.ok(b.some((x) => x.testler.length === 1 && x.testler[0] === "ydt_ing" && x.kitapcik === 80));
   assert.equal(new Set(b.flatMap((x) => x.testler)).size, Object.keys(H.testler).length);
+});
+
+test("kılavuz ağırlıkları (Tablo 1C/1E): her puan türünde toplam %100, A-PT ve 1 netin değeri", () => {
+  for (const [pt, a] of Object.entries(H.agirlikYuzde)) assert.ok(Math.abs(Object.values(a).reduce((s, x) => s + x, 0) - 100) < 1e-9, pt);
+  const w = ptAgirliklari(H, "SAY");
+  // Her test ortalamada: her SP = 50 → A-PT = 50
+  const ort = Object.fromEntries(Object.keys(w).map((k) => [k, H.testler[k].sonSinif.ort]));
+  assert.ok(Math.abs(agirlikliStandart(ort, H.testler, w) - 50) < 1e-9);
+  // Tek testte +1 net: A-PT artışı = netDegerleri'ndeki etki
+  const d = netDegerleri(H.testler, w);
+  assert.equal(d.length, 8);
+  for (let i = 1; i < d.length; i++) assert.ok(d[i - 1].etki >= d[i].etki);
+  const art = agirlikliStandart({ ...ort, ayt_mat: ort.ayt_mat + 1 }, H.testler, w) - 50;
+  assert.ok(Math.abs(art - d.find((x) => x.test === "ayt_mat").etki) < 1e-9);
+  assert.ok(Math.abs(standartPuan(ort.ayt_mat + 1, H.testler.ayt_mat) - 50 - 10 / H.testler.ayt_mat.sonSinif.ss) < 1e-9);
+  // DİL: "ydt" seçilen dile çevrilir
+  assert.ok("ydt_alm" in ptAgirliklari(H, "DİL", "ydt_alm") && !("ydt" in ptAgirliklari(H, "DİL", "ydt_alm")));
+  assert.equal(agirlikliStandart({}, H.testler, null), null);
+  assert.equal(H.standartGrup ?? "sonSinif", "sonSinif");
 });

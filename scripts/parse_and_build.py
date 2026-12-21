@@ -77,13 +77,16 @@ def scores(year: int) -> dict:
 def guide(year: int) -> dict:
     """Kılavuz tabloları: süre, özel koşullar ve bir önceki yılın başarı sırası."""
     out = {}
-    for t, cond, rank in ((3, 8, 9), (4, 9, 10)):
+    for t in (3, 4):
         path = RAW / f"yks{year}_kilavuz_tablo{t}.xls"
         if not path.exists():
             return {}
         sh = xlrd.open_workbook(path).sheet_by_index(0)
-        assert f"{year - 1}-YKS" in str(sh.cell_value(0, rank)) and "SIRASI" in str(sh.cell_value(2, rank)), \
-            f"{path.name}: sütun yapısı değişmiş"
+        # Sütunlar yıla göre kayar (ör. 2025'te ek "depremzede kontenjanı"): üç başlık satırının metniyle bulunur
+        head = [" ".join(str(sh.cell_value(i, c)) for i in range(3)) for c in range(sh.ncols)]
+        cond = next(c for c, h in enumerate(head) if "ÖZEL KOŞUL" in h)
+        rank = next(c for c, h in enumerate(head) if f"{year - 1}-YKS" in h and "SIRASI" in h)
+        assert "PUAN" in head[rank + 1] and "SÜRE" in head[2], f"{path.name}: sütun yapısı değişmiş"
         for i in range(3, sh.nrows):
             v = sh.row_values(i)
             c = str(v[0]).split(".")[0].strip()

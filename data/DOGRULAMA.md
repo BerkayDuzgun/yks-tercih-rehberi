@@ -1,12 +1,12 @@
 # Veri doğrulaması (bağımsız ikinci ayrıştırıcı)
 
 - **Tarih:** 2026-12-21
-- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 8.2 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
-- **Program verisi:** 21493 kayıt, karşılaştırılan sayısal alan **404830**, fark **0**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (42986 metin alanı).
+- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 8.5 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
+- **Program verisi:** 21493 kayıt, karşılaştırılan sayısal alan **404890**, fark **0**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (42986 metin alanı).
 - **Koşul metinleri:** kosullar.json'daki 194 metnin 194'i kılavuz PDF'inden okunan metinle harf harf aynı (yalnızca boşluk, satır sonu ve tırnak biçimi yok sayıldı; sayfa numarası ve tekrarlanan üst başlık ayıklandı).
 - **Kimlik alanları:** üniversite adı 21493, üniversite türü 21493, fakülte/yüksekokul 21493 kayıtta ham sütunla (büyük harf, tr) birebir. Şehir ham dosyada ayrı sütun değildir; üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Addan çıkmayan ve elle eşlenen: GEBZE TEKNİK ÜNİVERSİTESİ → Kocaeli; TÜRK-JAPON BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ → İstanbul (scripts/parse_and_build.py CITY_FIX; üniversitelerin merkez illeri).
 - **hesap.json:** karşılaştırılan alan **564**, fark **0**.
-- **Toplam:** 405394 alan, 0 fark.
+- **Toplam:** 405454 alan, 0 fark.
 - Kayıtlarda kullanılan 194 koşul numarasının 194 tanesinin metni kılavuz PDF'inde bağımsız olarak bulundu; 16 koşulda başarı sırası barajı var (Bk. 143: 250 bin, Bk. 144: 300 bin, Bk. 147: 80 bin, Bk. 148: 100 bin, Bk. 150: 300 bin, Bk. 155: 50 bin, Bk. 162: 100 bin, Bk. 191: 100 bin, Bk. 215: 300 bin, Bk. 216: 225 bin, Bk. 217: 150 bin, Bk. 255: 50 bin, Bk. 307: 130 bin, Bk. 309: 50 bin, Bk. 322: 50 bin, Bk. 349: 40 bin).
 
 ## Yöntem
@@ -22,9 +22,9 @@ Yayımlanan dosyalar (`public/data/{tyt,say,ea,soz,dil}.json`, `hesap.json`) ham
 
 Sütunlar sabit indeksle değil başlık metniyle bulundu ("Genel Kontenjan", "En Küçük Puan", "2025-YKS Başarı Sırası" …). Sayı kuralı: hücre sayıysa kendisi; metinse yalnızca `123` / `123,45` biçimi; başka her şey `null`. Karşılaştırma tam eşitliktir (ondalıklı puanlarda tolerans yok).
 
-Alan dağılımı: kont 59473, yer 59473, min 59473, max 59473, sira 21493, sure 21493, baraj 21493, kosul 21493, yeni 21493, yilSirasi 59473.
+Alan dağılımı: kont 59485, yer 59485, min 59485, max 59485, sira 21493, sure 21493, baraj 21493, kosul 21493, yeni 21493, yilSirasi 59485.
 
-Geçmiş yıl bağlanmayan kayıtlar (yayımlanan dosyada o yıl yok ama ham dosyada aynı kod var; `parse_and_build.py` adı/puan türü değiştiği için bilerek bağlamıyor): 2025: 6, 2024: 42. Bunlardan puan türü değişen: 17. Fark sayılmadı.
+Geçmiş yıl bağlanmayan kayıtlar (yayımlanan dosyada o yıl yok ama ham dosyada aynı kod var; `parse_and_build.py` adı/puan türü değiştiği için bilerek bağlamıyor): 2025: 6, 2024: 30. Bunlardan puan türü değişen: 17. Fark sayılmadı.
 
 2026-YKS puan tablolarında olup yayımlanan dosyalarda olmayan kod: 0.
 
@@ -58,7 +58,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 1 | 107210023 | SAY | yer@2024 | 47 | yks2024_puan_tablo4.xlsx satır 8677, sütun H | 47 | ✓ |
 | 1 | 107210023 | SAY | min@2024 | 330.95486 | yks2024_puan_tablo4.xlsx satır 8677, sütun I | 330.95486 | ✓ |
 | 1 | 107210023 | SAY | max@2024 | 391.22022 | yks2024_puan_tablo4.xlsx satır 8677, sütun J | 391.22022 | ✓ |
-| 1 | 107210023 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 1 | 107210023 | SAY | yilSirasi@2024 | 183598 | yks2025_kilavuz_tablo4.xls satır 5413, sütun L | 183598 | ✓ |
 | 2 | 110310374 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 12197, sütun F | SAY | ✓ |
 | 2 | 110310374 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 7923, sütun C | 4 | ✓ |
 | 2 | 110310374 | SAY | kosul | [1, 150, 151] | yks2026_kilavuz_tablo4.xls satır 7923, sütun J | [1, 150, 151] | ✓ |
@@ -79,7 +79,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 2 | 110310374 | SAY | yer@2024 | 0 | yks2024_puan_tablo4.xlsx satır 11776, sütun H | 0 | ✓ |
 | 2 | 110310374 | SAY | min@2024 | null | yks2024_puan_tablo4.xlsx satır 11776, sütun I | null | ✓ |
 | 2 | 110310374 | SAY | max@2024 | null | yks2024_puan_tablo4.xlsx satır 11776, sütun J | null | ✓ |
-| 2 | 110310374 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 2 | 110310374 | SAY | yilSirasi@2024 | null | yks2025_kilavuz_tablo4.xls satır 7902, sütun L | null | ✓ |
 | 3 | 105190159 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 3655, sütun F | TYT | ✓ |
 | 3 | 105190159 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 3061, sütun C | 2 | ✓ |
 | 3 | 105190159 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 3061, sütun I | [] | ✓ |
@@ -116,7 +116,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 4 | 202551297 | TYT | yer@2024 | 63 | yks2024_puan_tablo3.xlsx satır 4346, sütun H | 63 | ✓ |
 | 4 | 202551297 | TYT | min@2024 | 223.14607 | yks2024_puan_tablo3.xlsx satır 4346, sütun I | 223.14607 | ✓ |
 | 4 | 202551297 | TYT | max@2024 | 306.20279 | yks2024_puan_tablo3.xlsx satır 4346, sütun J | 306.20279 | ✓ |
-| 4 | 202551297 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 4 | 202551297 | TYT | yilSirasi@2024 | 2138640 | yks2025_kilavuz_tablo3.xls satır 8112, sütun K | 2138640 | ✓ |
 | 5 | 206050168 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 9068, sütun F | TYT | ✓ |
 | 5 | 206050168 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 10039, sütun C | 2 | ✓ |
 | 5 | 206050168 | TYT | kosul | [18, 64] | yks2026_kilavuz_tablo3.xls satır 10039, sütun I | [18, 64] | ✓ |
@@ -137,7 +137,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 5 | 206050168 | TYT | yer@2024 | 11 | yks2024_puan_tablo3.xlsx satır 9343, sütun H | 11 | ✓ |
 | 5 | 206050168 | TYT | min@2024 | 264.91859 | yks2024_puan_tablo3.xlsx satır 9343, sütun I | 264.91859 | ✓ |
 | 5 | 206050168 | TYT | max@2024 | 278.62469 | yks2024_puan_tablo3.xlsx satır 9343, sütun J | 278.62469 | ✓ |
-| 5 | 206050168 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 5 | 206050168 | TYT | yilSirasi@2024 | 1400707 | yks2025_kilavuz_tablo3.xls satır 10119, sütun K | 1400707 | ✓ |
 | 6 | 102410193 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 2482, sütun F | SAY | ✓ |
 | 6 | 102410193 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 1922, sütun C | 4 | ✓ |
 | 6 | 102410193 | SAY | kosul | [] | yks2026_kilavuz_tablo4.xls satır 1922, sütun J | [] | ✓ |
@@ -158,7 +158,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 6 | 102410193 | SAY | yer@2024 | 52 | yks2024_puan_tablo4.xlsx satır 2366, sütun H | 52 | ✓ |
 | 6 | 102410193 | SAY | min@2024 | 304.77049 | yks2024_puan_tablo4.xlsx satır 2366, sütun I | 304.77049 | ✓ |
 | 6 | 102410193 | SAY | max@2024 | 368.75203 | yks2024_puan_tablo4.xlsx satır 2366, sütun J | 368.75203 | ✓ |
-| 6 | 102410193 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 6 | 102410193 | SAY | yilSirasi@2024 | 249928 | yks2025_kilavuz_tablo4.xls satır 1901, sütun L | 249928 | ✓ |
 | 7 | 208800164 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 8788, sütun F | SAY | ✓ |
 | 7 | 208800164 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 12371, sütun C | 4 | ✓ |
 | 7 | 208800164 | SAY | kosul | [18, 21, 64] | yks2026_kilavuz_tablo4.xls satır 12371, sütun J | [18, 21, 64] | ✓ |
@@ -190,7 +190,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 8 | 100990027 | TYT | yer@2024 | 31 | yks2024_puan_tablo3.xlsx satır 511, sütun H | 31 | ✓ |
 | 8 | 100990027 | TYT | min@2024 | 234.86293 | yks2024_puan_tablo3.xlsx satır 511, sütun I | 234.86293 | ✓ |
 | 8 | 100990027 | TYT | max@2024 | 281.78206 | yks2024_puan_tablo3.xlsx satır 511, sütun J | 281.78206 | ✓ |
-| 8 | 100990027 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 8 | 100990027 | TYT | yilSirasi@2024 | 1922238 | yks2025_kilavuz_tablo3.xls satır 490, sütun K | 1922238 | ✓ |
 | 9 | 205053783 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 5336, sütun F | TYT | ✓ |
 | 9 | 205053783 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 9090, sütun C | 2 | ✓ |
 | 9 | 205053783 | TYT | kosul | [18, 21, 64] | yks2026_kilavuz_tablo3.xls satır 9090, sütun I | [18, 21, 64] | ✓ |
@@ -211,7 +211,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 9 | 205053783 | TYT | yer@2024 | 66 | yks2024_puan_tablo3.xlsx satır 5516, sütun H | 66 | ✓ |
 | 9 | 205053783 | TYT | min@2024 | 209.81312 | yks2024_puan_tablo3.xlsx satır 5516, sütun I | 209.81312 | ✓ |
 | 9 | 205053783 | TYT | max@2024 | 262.33833 | yks2024_puan_tablo3.xlsx satır 5516, sütun J | 262.33833 | ✓ |
-| 9 | 205053783 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 9 | 205053783 | TYT | yilSirasi@2024 | 2380511 | yks2025_kilavuz_tablo3.xls satır 9159, sütun K | 2380511 | ✓ |
 | 10 | 105050612 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 3428, sütun F | TYT | ✓ |
 | 10 | 105050612 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 2835, sütun C | 2 | ✓ |
 | 10 | 105050612 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 2835, sütun I | [] | ✓ |
@@ -232,7 +232,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 10 | 105050612 | TYT | yer@2024 | 41 | yks2024_puan_tablo3.xlsx satır 3308, sütun H | 41 | ✓ |
 | 10 | 105050612 | TYT | min@2024 | 230.70504 | yks2024_puan_tablo3.xlsx satır 3308, sütun I | 230.70504 | ✓ |
 | 10 | 105050612 | TYT | max@2024 | 315.20566 | yks2024_puan_tablo3.xlsx satır 3308, sütun J | 315.20566 | ✓ |
-| 10 | 105050612 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 10 | 105050612 | TYT | yilSirasi@2024 | 1998876 | yks2025_kilavuz_tablo3.xls satır 2864, sütun K | 1998876 | ✓ |
 | 11 | 100610376 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 8310, sütun F | SAY | ✓ |
 | 11 | 100610376 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 5006, sütun C | 4 | ✓ |
 | 11 | 100610376 | SAY | kosul | [] | yks2026_kilavuz_tablo4.xls satır 5006, sütun J | [] | ✓ |
@@ -253,7 +253,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 11 | 100610376 | SAY | yer@2024 | 51 | yks2024_puan_tablo4.xlsx satır 7970, sütun H | 51 | ✓ |
 | 11 | 100610376 | SAY | min@2024 | 259.7087 | yks2024_puan_tablo4.xlsx satır 7970, sütun I | 259.7087 | ✓ |
 | 11 | 100610376 | SAY | max@2024 | 283.3789 | yks2024_puan_tablo4.xlsx satır 7970, sütun J | 283.3789 | ✓ |
-| 11 | 100610376 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 11 | 100610376 | SAY | yilSirasi@2024 | 455767 | yks2025_kilavuz_tablo4.xls satır 4972, sütun L | 455767 | ✓ |
 | 12 | 300290399 | DİL | pt | DİL | yks2026_puan_tablo4.xlsx satır 4122, sütun F | DİL | ✓ |
 | 12 | 300290399 | DİL | sure | 4 | yks2026_kilavuz_tablo4.xls satır 13698, sütun C | 4 | ✓ |
 | 12 | 300290399 | DİL | kosul | [18, 19, 21, 22, 23, 24, 64] | yks2026_kilavuz_tablo4.xls satır 13698, sütun J | [18, 19, 21, 22, 23, 24, 64] | ✓ |
@@ -274,7 +274,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 12 | 300290399 | DİL | yer@2024 | 10 | yks2024_puan_tablo4.xlsx satır 3946, sütun H | 10 | ✓ |
 | 12 | 300290399 | DİL | min@2024 | 260.48978 | yks2024_puan_tablo4.xlsx satır 3946, sütun I | 260.48978 | ✓ |
 | 12 | 300290399 | DİL | max@2024 | 373.52331 | yks2024_puan_tablo4.xlsx satır 3946, sütun J | 373.52331 | ✓ |
-| 12 | 300290399 | DİL | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 12 | 300290399 | DİL | yilSirasi@2024 | 96776 | yks2025_kilavuz_tablo4.xls satır 13809, sütun L | 96776 | ✓ |
 | 13 | 109790471 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 1997, sütun F | TYT | ✓ |
 | 13 | 109790471 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 1669, sütun C | 2 | ✓ |
 | 13 | 109790471 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 1669, sütun I | [] | ✓ |
@@ -295,7 +295,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 13 | 109790471 | TYT | yer@2024 | 26 | yks2024_puan_tablo3.xlsx satır 1961, sütun H | 26 | ✓ |
 | 13 | 109790471 | TYT | min@2024 | 278.20848 | yks2024_puan_tablo3.xlsx satır 1961, sütun I | 278.20848 | ✓ |
 | 13 | 109790471 | TYT | max@2024 | 382.96132 | yks2024_puan_tablo3.xlsx satır 1961, sütun J | 382.96132 | ✓ |
-| 13 | 109790471 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 13 | 109790471 | TYT | yilSirasi@2024 | 1190182 | yks2025_kilavuz_tablo3.xls satır 1682, sütun K | 1190182 | ✓ |
 | 14 | 300710619 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 4284, sütun F | SAY | ✓ |
 | 14 | 300710619 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 13883, sütun C | 4 | ✓ |
 | 14 | 300710619 | SAY | kosul | [18, 19, 21, 64] | yks2026_kilavuz_tablo4.xls satır 13883, sütun J | [18, 19, 21, 64] | ✓ |
@@ -316,7 +316,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 14 | 300710619 | SAY | yer@2024 | 25 | yks2024_puan_tablo4.xlsx satır 4134, sütun H | 25 | ✓ |
 | 14 | 300710619 | SAY | min@2024 | 197.38712 | yks2024_puan_tablo4.xlsx satır 4134, sütun I | 197.38712 | ✓ |
 | 14 | 300710619 | SAY | max@2024 | 246.97374 | yks2024_puan_tablo4.xlsx satır 4134, sütun J | 246.97374 | ✓ |
-| 14 | 300710619 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 14 | 300710619 | SAY | yilSirasi@2024 | 1141023 | yks2025_kilavuz_tablo4.xls satır 13991, sütun L | 1141023 | ✓ |
 | 15 | 112151086 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 8596, sütun F | TYT | ✓ |
 | 15 | 112151086 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 6180, sütun C | 2 | ✓ |
 | 15 | 112151086 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 6180, sütun I | [] | ✓ |
@@ -337,7 +337,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 15 | 112151086 | TYT | yer@2024 | 72 | yks2024_puan_tablo3.xlsx satır 8805, sütun H | 72 | ✓ |
 | 15 | 112151086 | TYT | min@2024 | 251.70761 | yks2024_puan_tablo3.xlsx satır 8805, sütun I | 251.70761 | ✓ |
 | 15 | 112151086 | TYT | max@2024 | 295.98744 | yks2024_puan_tablo3.xlsx satır 8805, sütun J | 295.98744 | ✓ |
-| 15 | 112151086 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 15 | 112151086 | TYT | yilSirasi@2024 | 1623032 | yks2025_kilavuz_tablo3.xls satır 6260, sütun K | 1623032 | ✓ |
 | 16 | 202351103 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 3949, sütun F | TYT | ✓ |
 | 16 | 202351103 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 7655, sütun C | 2 | ✓ |
 | 16 | 202351103 | TYT | kosul | [18, 21, 64] | yks2026_kilavuz_tablo3.xls satır 7655, sütun I | [18, 21, 64] | ✓ |
@@ -358,7 +358,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 16 | 202351103 | TYT | yer@2024 | 5 | yks2024_puan_tablo3.xlsx satır 3846, sütun H | 5 | ✓ |
 | 16 | 202351103 | TYT | min@2024 | 310.15527 | yks2024_puan_tablo3.xlsx satır 3846, sütun I | 310.15527 | ✓ |
 | 16 | 202351103 | TYT | max@2024 | 314.52242 | yks2024_puan_tablo3.xlsx satır 3846, sütun J | 314.52242 | ✓ |
-| 16 | 202351103 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 16 | 202351103 | TYT | yilSirasi@2024 | 759879 | yks2025_kilavuz_tablo3.xls satır 7744, sütun K | 759879 | ✓ |
 | 17 | 206550806 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 8869, sütun F | TYT | ✓ |
 | 17 | 206550806 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 10005, sütun C | 2 | ✓ |
 | 17 | 206550806 | TYT | kosul | [18, 21, 64] | yks2026_kilavuz_tablo3.xls satır 10005, sütun I | [18, 21, 64] | ✓ |
@@ -379,7 +379,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 17 | 206550806 | TYT | yer@2024 | 38 | yks2024_puan_tablo3.xlsx satır 9119, sütun H | 38 | ✓ |
 | 17 | 206550806 | TYT | min@2024 | 204.52132 | yks2024_puan_tablo3.xlsx satır 9119, sütun I | 204.52132 | ✓ |
 | 17 | 206550806 | TYT | max@2024 | 278.44521 | yks2024_puan_tablo3.xlsx satır 9119, sütun J | 278.44521 | ✓ |
-| 17 | 206550806 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 17 | 206550806 | TYT | yilSirasi@2024 | 2469110 | yks2025_kilavuz_tablo3.xls satır 10075, sütun K | 2469110 | ✓ |
 | 18 | 112370764 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 8098, sütun F | SAY | ✓ |
 | 18 | 112370764 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 4855, sütun C | 4 | ✓ |
 | 18 | 112370764 | SAY | kosul | [144] | yks2026_kilavuz_tablo4.xls satır 4855, sütun J | [144] | ✓ |
@@ -400,7 +400,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 18 | 112370764 | SAY | yer@2024 | 75 | yks2024_puan_tablo4.xlsx satır 7758, sütun H | 75 | ✓ |
 | 18 | 112370764 | SAY | min@2024 | 369.24673 | yks2024_puan_tablo4.xlsx satır 7758, sütun I | 369.24673 | ✓ |
 | 18 | 112370764 | SAY | max@2024 | 410.12066 | yks2024_puan_tablo4.xlsx satır 7758, sütun J | 410.12066 | ✓ |
-| 18 | 112370764 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 18 | 112370764 | SAY | yilSirasi@2024 | 119058 | yks2025_kilavuz_tablo4.xls satır 4822, sütun L | 119058 | ✓ |
 | 19 | 204090118 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 6623, sütun F | TYT | ✓ |
 | 19 | 204090118 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 9606, sütun C | 2 | ✓ |
 | 19 | 204090118 | TYT | kosul | [18, 64] | yks2026_kilavuz_tablo3.xls satır 9606, sütun I | [18, 64] | ✓ |
@@ -421,7 +421,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 19 | 204090118 | TYT | yer@2024 | 34 | yks2024_puan_tablo3.xlsx satır 6848, sütun H | 34 | ✓ |
 | 19 | 204090118 | TYT | min@2024 | 211.24826 | yks2024_puan_tablo3.xlsx satır 6848, sütun I | 211.24826 | ✓ |
 | 19 | 204090118 | TYT | max@2024 | 289.83762 | yks2024_puan_tablo3.xlsx satır 6848, sütun J | 289.83762 | ✓ |
-| 19 | 204090118 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 19 | 204090118 | TYT | yilSirasi@2024 | 2355397 | yks2025_kilavuz_tablo3.xls satır 9678, sütun K | 2355397 | ✓ |
 | 20 | 109710693 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 2535, sütun F | SAY | ✓ |
 | 20 | 109710693 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 1986, sütun C | 4 | ✓ |
 | 20 | 109710693 | SAY | kosul | [144] | yks2026_kilavuz_tablo4.xls satır 1986, sütun J | [144] | ✓ |
@@ -442,7 +442,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 20 | 109710693 | SAY | yer@2024 | 90 | yks2024_puan_tablo4.xlsx satır 2419, sütun H | 90 | ✓ |
 | 20 | 109710693 | SAY | min@2024 | 439.9917 | yks2024_puan_tablo4.xlsx satır 2419, sütun I | 439.9917 | ✓ |
 | 20 | 109710693 | SAY | max@2024 | 470.72486 | yks2024_puan_tablo4.xlsx satır 2419, sütun J | 470.72486 | ✓ |
-| 20 | 109710693 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 20 | 109710693 | SAY | yilSirasi@2024 | 46116 | yks2025_kilavuz_tablo4.xls satır 1967, sütun L | 46116 | ✓ |
 | 21 | 102690208 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 8215, sütun F | TYT | ✓ |
 | 21 | 102690208 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 5771, sütun C | 2 | ✓ |
 | 21 | 102690208 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 5771, sütun I | [] | ✓ |
@@ -463,7 +463,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 21 | 102690208 | TYT | yer@2024 | 51 | yks2024_puan_tablo3.xlsx satır 8430, sütun H | 51 | ✓ |
 | 21 | 102690208 | TYT | min@2024 | 248.45552 | yks2024_puan_tablo3.xlsx satır 8430, sütun I | 248.45552 | ✓ |
 | 21 | 102690208 | TYT | max@2024 | 327.04916 | yks2024_puan_tablo3.xlsx satır 8430, sütun J | 327.04916 | ✓ |
-| 21 | 102690208 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 21 | 102690208 | TYT | yilSirasi@2024 | 1679591 | yks2025_kilavuz_tablo3.xls satır 5849, sütun K | 1679591 | ✓ |
 | 22 | 101050572 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 525, sütun F | TYT | ✓ |
 | 22 | 101050572 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 508, sütun C | 2 | ✓ |
 | 22 | 101050572 | TYT | kosul | [13] | yks2026_kilavuz_tablo3.xls satır 508, sütun I | [13] | ✓ |
@@ -484,7 +484,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 22 | 101050572 | TYT | yer@2024 | 5124 | yks2024_puan_tablo3.xlsx satır 543, sütun H | 5124 | ✓ |
 | 22 | 101050572 | TYT | min@2024 | 250.71767 | yks2024_puan_tablo3.xlsx satır 543, sütun I | 250.71767 | ✓ |
 | 22 | 101050572 | TYT | max@2024 | 417.7948 | yks2024_puan_tablo3.xlsx satır 543, sütun J | 417.7948 | ✓ |
-| 22 | 101050572 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 22 | 101050572 | TYT | yilSirasi@2024 | 1640177 | yks2025_kilavuz_tablo3.xls satır 514, sütun K | 1640177 | ✓ |
 | 23 | 202790524 | EA | pt | EA | yks2026_puan_tablo4.xlsx satır 5939, sütun F | EA | ✓ |
 | 23 | 202790524 | EA | sure | 4 | yks2026_kilavuz_tablo4.xls satır 10669, sütun C | 4 | ✓ |
 | 23 | 202790524 | EA | kosul | [18, 21, 64] | yks2026_kilavuz_tablo4.xls satır 10669, sütun J | [18, 21, 64] | ✓ |
@@ -505,7 +505,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 23 | 202790524 | EA | yer@2024 | 8 | yks2024_puan_tablo4.xlsx satır 5705, sütun H | 8 | ✓ |
 | 23 | 202790524 | EA | min@2024 | 315.73118 | yks2024_puan_tablo4.xlsx satır 5705, sütun I | 315.73118 | ✓ |
 | 23 | 202790524 | EA | max@2024 | 320.2302 | yks2024_puan_tablo4.xlsx satır 5705, sütun J | 320.2302 | ✓ |
-| 23 | 202790524 | EA | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 23 | 202790524 | EA | yilSirasi@2024 | 256371 | yks2025_kilavuz_tablo4.xls satır 10702, sütun L | 256371 | ✓ |
 | 24 | 300290431 | EA | pt | EA | yks2026_puan_tablo4.xlsx satır 4146, sütun F | EA | ✓ |
 | 24 | 300290431 | EA | sure | 4 | yks2026_kilavuz_tablo4.xls satır 13724, sütun C | 4 | ✓ |
 | 24 | 300290431 | EA | kosul | [1, 18, 19, 21, 64, 150] | yks2026_kilavuz_tablo4.xls satır 13724, sütun J | [1, 18, 19, 21, 64, 150] | ✓ |
@@ -526,7 +526,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 24 | 300290431 | EA | yer@2024 | 0 | yks2024_puan_tablo4.xlsx satır 3976, sütun H | 0 | ✓ |
 | 24 | 300290431 | EA | min@2024 | null | yks2024_puan_tablo4.xlsx satır 3976, sütun I | null | ✓ |
 | 24 | 300290431 | EA | max@2024 | null | yks2024_puan_tablo4.xlsx satır 3976, sütun J | null | ✓ |
-| 24 | 300290431 | EA | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 24 | 300290431 | EA | yilSirasi@2024 | null | yks2025_kilavuz_tablo4.xls satır 13835, sütun L | null | ✓ |
 | 25 | 202710941 | EA | pt | EA | yks2026_puan_tablo4.xlsx satır 5875, sütun F | EA | ✓ |
 | 25 | 202710941 | EA | sure | 4 | yks2026_kilavuz_tablo4.xls satır 10603, sütun C | 4 | ✓ |
 | 25 | 202710941 | EA | kosul | [18, 21, 22, 23, 24, 64] | yks2026_kilavuz_tablo4.xls satır 10603, sütun J | [18, 21, 22, 23, 24, 64] | ✓ |
@@ -547,7 +547,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 25 | 202710941 | EA | yer@2024 | 10 | yks2024_puan_tablo4.xlsx satır 5641, sütun H | 10 | ✓ |
 | 25 | 202710941 | EA | min@2024 | 358.27834 | yks2024_puan_tablo4.xlsx satır 5641, sütun I | 358.27834 | ✓ |
 | 25 | 202710941 | EA | max@2024 | 374.59531 | yks2024_puan_tablo4.xlsx satır 5641, sütun J | 374.59531 | ✓ |
-| 25 | 202710941 | EA | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 25 | 202710941 | EA | yilSirasi@2024 | 104985 | yks2025_kilavuz_tablo4.xls satır 10636, sütun L | 104985 | ✓ |
 | 26 | 107390252 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 2441, sütun F | SAY | ✓ |
 | 26 | 107390252 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 1871, sütun C | 4 | ✓ |
 | 26 | 107390252 | SAY | kosul | [144] | yks2026_kilavuz_tablo4.xls satır 1871, sütun J | [144] | ✓ |
@@ -568,7 +568,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 26 | 107390252 | SAY | yer@2024 | 36 | yks2024_puan_tablo4.xlsx satır 2329, sütun H | 36 | ✓ |
 | 26 | 107390252 | SAY | min@2024 | 316.66582 | yks2024_puan_tablo4.xlsx satır 2329, sütun I | 316.66582 | ✓ |
 | 26 | 107390252 | SAY | max@2024 | 337.89087 | yks2024_puan_tablo4.xlsx satır 2329, sütun J | 337.89087 | ✓ |
-| 26 | 107390252 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 26 | 107390252 | SAY | yilSirasi@2024 | 216896 | yks2025_kilavuz_tablo4.xls satır 1852, sütun L | 216896 | ✓ |
 | 27 | 110210039 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 11631, sütun F | SAY | ✓ |
 | 27 | 110210039 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 7671, sütun C | 4 | ✓ |
 | 27 | 110210039 | SAY | kosul | [1, 150, 151] | yks2026_kilavuz_tablo4.xls satır 7671, sütun J | [1, 150, 151] | ✓ |
@@ -589,7 +589,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 27 | 110210039 | SAY | yer@2024 | 8 | yks2024_puan_tablo4.xlsx satır 11203, sütun H | 8 | ✓ |
 | 27 | 110210039 | SAY | min@2024 | 290.57533 | yks2024_puan_tablo4.xlsx satır 11203, sütun I | 290.57533 | ✓ |
 | 27 | 110210039 | SAY | max@2024 | 308.8251 | yks2024_puan_tablo4.xlsx satır 11203, sütun J | 308.8251 | ✓ |
-| 27 | 110210039 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 27 | 110210039 | SAY | yilSirasi@2024 | null | yks2025_kilavuz_tablo4.xls satır 7648, sütun L | null | ✓ |
 | 28 | 204610653 | EA | pt | EA | yks2026_puan_tablo4.xlsx satır 9677, sütun F | EA | ✓ |
 | 28 | 204610653 | EA | sure | 4 | yks2026_kilavuz_tablo4.xls satır 12595, sütun C | 4 | ✓ |
 | 28 | 204610653 | EA | kosul | [18, 21, 64] | yks2026_kilavuz_tablo4.xls satır 12595, sütun J | [18, 21, 64] | ✓ |
@@ -626,7 +626,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 29 | 110251142 | TYT | yer@2024 | 60 | yks2024_puan_tablo3.xlsx satır 9197, sütun H | 60 | ✓ |
 | 29 | 110251142 | TYT | min@2024 | 360.04465 | yks2024_puan_tablo3.xlsx satır 9197, sütun I | 360.04465 | ✓ |
 | 29 | 110251142 | TYT | max@2024 | 460.66354 | yks2024_puan_tablo3.xlsx satır 9197, sütun J | 460.66354 | ✓ |
-| 29 | 110251142 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 29 | 110251142 | TYT | yilSirasi@2024 | 353637 | yks2025_kilavuz_tablo3.xls satır 6476, sütun K | 353637 | ✓ |
 | 30 | 203090127 | DİL | pt | DİL | yks2026_puan_tablo4.xlsx satır 6062, sütun F | DİL | ✓ |
 | 30 | 203090127 | DİL | sure | 4 | yks2026_kilavuz_tablo4.xls satır 10805, sütun C | 4 | ✓ |
 | 30 | 203090127 | DİL | kosul | [1, 18, 21, 22, 23, 24, 64, 150, 160] | yks2026_kilavuz_tablo4.xls satır 10805, sütun J | [1, 18, 21, 22, 23, 24, 64, 150, 160] | ✓ |
@@ -647,7 +647,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 30 | 203090127 | DİL | yer@2024 | 38 | yks2024_puan_tablo4.xlsx satır 5836, sütun H | 38 | ✓ |
 | 30 | 203090127 | DİL | min@2024 | 305.55313 | yks2024_puan_tablo4.xlsx satır 5836, sütun I | 305.55313 | ✓ |
 | 30 | 203090127 | DİL | max@2024 | 419.27816 | yks2024_puan_tablo4.xlsx satır 5836, sütun J | 419.27816 | ✓ |
-| 30 | 203090127 | DİL | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 30 | 203090127 | DİL | yilSirasi@2024 | 69956 | yks2025_kilavuz_tablo4.xls satır 10857, sütun L | 69956 | ✓ |
 | 31 | 202390815 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 3956, sütun F | TYT | ✓ |
 | 31 | 202390815 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 7664, sütun C | 2 | ✓ |
 | 31 | 202390815 | TYT | kosul | [18, 21, 64] | yks2026_kilavuz_tablo3.xls satır 7664, sütun I | [18, 21, 64] | ✓ |
@@ -668,7 +668,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 31 | 202390815 | TYT | yer@2024 | 19 | yks2024_puan_tablo3.xlsx satır 3849, sütun H | 19 | ✓ |
 | 31 | 202390815 | TYT | min@2024 | 198.15484 | yks2024_puan_tablo3.xlsx satır 3849, sütun I | 198.15484 | ✓ |
 | 31 | 202390815 | TYT | max@2024 | 302.34375 | yks2024_puan_tablo3.xlsx satır 3849, sütun J | 302.34375 | ✓ |
-| 31 | 202390815 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 31 | 202390815 | TYT | yilSirasi@2024 | 2565880 | yks2025_kilavuz_tablo3.xls satır 7754, sütun K | 2565880 | ✓ |
 | 32 | 210500388 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 5688, sütun F | TYT | ✓ |
 | 32 | 210500388 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 9374, sütun C | 2 | ✓ |
 | 32 | 210500388 | TYT | kosul | [21, 64] | yks2026_kilavuz_tablo3.xls satır 9374, sütun I | [21, 64] | ✓ |
@@ -700,7 +700,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 33 | 204790574 | SAY | yer@2024 | 10 | yks2024_puan_tablo4.xlsx satır 6375, sütun H | 10 | ✓ |
 | 33 | 204790574 | SAY | min@2024 | 357.07543 | yks2024_puan_tablo4.xlsx satır 6375, sütun I | 357.07543 | ✓ |
 | 33 | 204790574 | SAY | max@2024 | 385.15299 | yks2024_puan_tablo4.xlsx satır 6375, sütun J | 385.15299 | ✓ |
-| 33 | 204790574 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 33 | 204790574 | SAY | yilSirasi@2024 | 136590 | yks2025_kilavuz_tablo4.xls satır 11415, sütun L | 136590 | ✓ |
 | 34 | 108570613 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 7659, sütun F | TYT | ✓ |
 | 34 | 108570613 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 5210, sütun C | 2 | ✓ |
 | 34 | 108570613 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 5210, sütun I | [] | ✓ |
@@ -721,7 +721,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 34 | 108570613 | TYT | yer@2024 | 31 | yks2024_puan_tablo3.xlsx satır 7854, sütun H | 31 | ✓ |
 | 34 | 108570613 | TYT | min@2024 | 247.63989 | yks2024_puan_tablo3.xlsx satır 7854, sütun I | 247.63989 | ✓ |
 | 34 | 108570613 | TYT | max@2024 | 319.72004 | yks2024_puan_tablo3.xlsx satır 7854, sütun J | 319.72004 | ✓ |
-| 34 | 108570613 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 34 | 108570613 | TYT | yilSirasi@2024 | 1693893 | yks2025_kilavuz_tablo3.xls satır 5261, sütun K | 1693893 | ✓ |
 | 35 | 103050203 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 2325, sütun F | TYT | ✓ |
 | 35 | 103050203 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 2004, sütun C | 2 | ✓ |
 | 35 | 103050203 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 2004, sütun I | [] | ✓ |
@@ -742,7 +742,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 35 | 103050203 | TYT | yer@2024 | 31 | yks2024_puan_tablo3.xlsx satır 2286, sütun H | 31 | ✓ |
 | 35 | 103050203 | TYT | min@2024 | 236.43037 | yks2024_puan_tablo3.xlsx satır 2286, sütun I | 236.43037 | ✓ |
 | 35 | 103050203 | TYT | max@2024 | 294.74599 | yks2024_puan_tablo3.xlsx satır 2286, sütun J | 294.74599 | ✓ |
-| 35 | 103050203 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 35 | 103050203 | TYT | yilSirasi@2024 | 1893675 | yks2025_kilavuz_tablo3.xls satır 2021, sütun K | 1893675 | ✓ |
 | 36 | 300590396 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 8942, sütun F | TYT | ✓ |
 | 36 | 300590396 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 10373, sütun C | 2 | ✓ |
 | 36 | 300590396 | TYT | kosul | [18, 19, 21, 64] | yks2026_kilavuz_tablo3.xls satır 10373, sütun I | [18, 19, 21, 64] | ✓ |
@@ -763,7 +763,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 36 | 300590396 | TYT | yer@2024 | 14 | yks2024_puan_tablo3.xlsx satır 9205, sütun H | 14 | ✓ |
 | 36 | 300590396 | TYT | min@2024 | 205.61301 | yks2024_puan_tablo3.xlsx satır 9205, sütun I | 205.61301 | ✓ |
 | 36 | 300590396 | TYT | max@2024 | 238.59083 | yks2024_puan_tablo3.xlsx satır 9205, sütun J | 238.59083 | ✓ |
-| 36 | 300590396 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 36 | 300590396 | TYT | yilSirasi@2024 | 2451557 | yks2025_kilavuz_tablo3.xls satır 10447, sütun K | 2451557 | ✓ |
 | 37 | 104810353 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 4371, sütun F | SAY | ✓ |
 | 37 | 104810353 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 3438, sütun C | 4 | ✓ |
 | 37 | 104810353 | SAY | kosul | [] | yks2026_kilavuz_tablo4.xls satır 3438, sütun J | [] | ✓ |
@@ -784,7 +784,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 37 | 104810353 | SAY | yer@2024 | 75 | yks2024_puan_tablo4.xlsx satır 4219, sütun H | 75 | ✓ |
 | 37 | 104810353 | SAY | min@2024 | 417.55179 | yks2024_puan_tablo4.xlsx satır 4219, sütun I | 417.55179 | ✓ |
 | 37 | 104810353 | SAY | max@2024 | 471.77116 | yks2024_puan_tablo4.xlsx satır 4219, sütun J | 471.77116 | ✓ |
-| 37 | 104810353 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 37 | 104810353 | SAY | yilSirasi@2024 | 65220 | yks2025_kilavuz_tablo4.xls satır 3412, sütun L | 65220 | ✓ |
 | 38 | 102890084 | EA | pt | EA | yks2026_puan_tablo4.xlsx satır 2763, sütun F | EA | ✓ |
 | 38 | 102890084 | EA | sure | 4 | yks2026_kilavuz_tablo4.xls satır 2185, sütun C | 4 | ✓ |
 | 38 | 102890084 | EA | kosul | [] | yks2026_kilavuz_tablo4.xls satır 2185, sütun J | [] | ✓ |
@@ -805,7 +805,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 38 | 102890084 | EA | yer@2024 | 36 | yks2024_puan_tablo4.xlsx satır 2642, sütun H | 36 | ✓ |
 | 38 | 102890084 | EA | min@2024 | 231.62559 | yks2024_puan_tablo4.xlsx satır 2642, sütun I | 231.62559 | ✓ |
 | 38 | 102890084 | EA | max@2024 | 281.40935 | yks2024_puan_tablo4.xlsx satır 2642, sütun J | 281.40935 | ✓ |
-| 38 | 102890084 | EA | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 38 | 102890084 | EA | yilSirasi@2024 | 1081021 | yks2025_kilavuz_tablo4.xls satır 2158, sütun L | 1081021 | ✓ |
 | 39 | 105150286 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 3636, sütun F | TYT | ✓ |
 | 39 | 105150286 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 3042, sütun C | 2 | ✓ |
 | 39 | 105150286 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 3042, sütun I | [] | ✓ |
@@ -826,7 +826,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 39 | 105150286 | TYT | yer@2024 | 61 | yks2024_puan_tablo3.xlsx satır 3506, sütun H | 61 | ✓ |
 | 39 | 105150286 | TYT | min@2024 | 288.8745 | yks2024_puan_tablo3.xlsx satır 3506, sütun I | 288.8745 | ✓ |
 | 39 | 105150286 | TYT | max@2024 | 361.54006 | yks2024_puan_tablo3.xlsx satır 3506, sütun J | 361.54006 | ✓ |
-| 39 | 105150286 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 39 | 105150286 | TYT | yilSirasi@2024 | 1032945 | yks2025_kilavuz_tablo3.xls satır 3074, sütun K | 1032945 | ✓ |
 | 40 | 202791159 | DİL | pt | DİL | yks2026_puan_tablo4.xlsx satır 5862, sütun F | DİL | ✓ |
 | 40 | 202791159 | DİL | sure | 4 | yks2026_kilavuz_tablo4.xls satır 10592, sütun C | 4 | ✓ |
 | 40 | 202791159 | DİL | kosul | [18, 21, 22, 23, 24, 64] | yks2026_kilavuz_tablo4.xls satır 10592, sütun J | [18, 21, 22, 23, 24, 64] | ✓ |
@@ -863,7 +863,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 41 | 300750036 | TYT | yer@2024 | 5 | yks2024_puan_tablo3.xlsx satır 3099, sütun H | 5 | ✓ |
 | 41 | 300750036 | TYT | min@2024 | 300.67304 | yks2024_puan_tablo3.xlsx satır 3099, sütun I | 300.67304 | ✓ |
 | 41 | 300750036 | TYT | max@2024 | 348.6136 | yks2024_puan_tablo3.xlsx satır 3099, sütun J | 348.6136 | ✓ |
-| 41 | 300750036 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 41 | 300750036 | TYT | yilSirasi@2024 | 874032 | yks2025_kilavuz_tablo3.xls satır 10298, sütun K | 874032 | ✓ |
 | 42 | 102090069 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 2150, sütun F | SAY | ✓ |
 | 42 | 102090069 | SAY | sure | 5 | yks2026_kilavuz_tablo4.xls satır 1595, sütun C | 5 | ✓ |
 | 42 | 102090069 | SAY | kosul | [147] | yks2026_kilavuz_tablo4.xls satır 1595, sütun J | [147] | ✓ |
@@ -884,7 +884,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 42 | 102090069 | SAY | yer@2024 | 60 | yks2024_puan_tablo4.xlsx satır 2050, sütun H | 60 | ✓ |
 | 42 | 102090069 | SAY | min@2024 | 441.48287 | yks2024_puan_tablo4.xlsx satır 2050, sütun I | 441.48287 | ✓ |
 | 42 | 102090069 | SAY | max@2024 | 481.65045 | yks2024_puan_tablo4.xlsx satır 2050, sütun J | 481.65045 | ✓ |
-| 42 | 102090069 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 42 | 102090069 | SAY | yilSirasi@2024 | 44914 | yks2025_kilavuz_tablo4.xls satır 1574, sütun L | 44914 | ✓ |
 | 43 | 106870376 | SÖZ | pt | SÖZ | yks2026_puan_tablo4.xlsx satır 8357, sütun F | SÖZ | ✓ |
 | 43 | 106870376 | SÖZ | sure | 4 | yks2026_kilavuz_tablo4.xls satır 5068, sütun C | 4 | ✓ |
 | 43 | 106870376 | SÖZ | kosul | [1, 150, 151] | yks2026_kilavuz_tablo4.xls satır 5068, sütun J | [1, 150, 151] | ✓ |
@@ -905,7 +905,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 43 | 106870376 | SÖZ | yer@2024 | 40 | yks2024_puan_tablo4.xlsx satır 8015, sütun H | 40 | ✓ |
 | 43 | 106870376 | SÖZ | min@2024 | 425.45696 | yks2024_puan_tablo4.xlsx satır 8015, sütun I | 425.45696 | ✓ |
 | 43 | 106870376 | SÖZ | max@2024 | 455.1594 | yks2024_puan_tablo4.xlsx satır 8015, sütun J | 455.1594 | ✓ |
-| 43 | 106870376 | SÖZ | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 43 | 106870376 | SÖZ | yilSirasi@2024 | 11077 | yks2025_kilavuz_tablo4.xls satır 5033, sütun L | 11077 | ✓ |
 | 44 | 110750157 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 3882, sütun F | TYT | ✓ |
 | 44 | 110750157 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 3293, sütun C | 2 | ✓ |
 | 44 | 110750157 | TYT | kosul | [] | yks2026_kilavuz_tablo3.xls satır 3293, sütun I | [] | ✓ |
@@ -926,7 +926,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 44 | 110750157 | TYT | yer@2024 | 62 | yks2024_puan_tablo3.xlsx satır 3761, sütun H | 62 | ✓ |
 | 44 | 110750157 | TYT | min@2024 | 293.25801 | yks2024_puan_tablo3.xlsx satır 3761, sütun I | 293.25801 | ✓ |
 | 44 | 110750157 | TYT | max@2024 | 362.73193 | yks2024_puan_tablo3.xlsx satır 3761, sütun J | 362.73193 | ✓ |
-| 44 | 110750157 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 44 | 110750157 | TYT | yilSirasi@2024 | 972052 | yks2025_kilavuz_tablo3.xls satır 3321, sütun K | 972052 | ✓ |
 | 45 | 108210965 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 9737, sütun F | SAY | ✓ |
 | 45 | 108210965 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 6194, sütun C | 4 | ✓ |
 | 45 | 108210965 | SAY | kosul | [143] | yks2026_kilavuz_tablo4.xls satır 6194, sütun J | [143] | ✓ |
@@ -947,7 +947,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 45 | 108210965 | SAY | yer@2024 | 61 | yks2024_puan_tablo4.xlsx satır 9350, sütun H | 61 | ✓ |
 | 45 | 108210965 | SAY | min@2024 | 334.86116 | yks2024_puan_tablo4.xlsx satır 9350, sütun I | 334.86116 | ✓ |
 | 45 | 108210965 | SAY | max@2024 | 390.64524 | yks2024_puan_tablo4.xlsx satır 9350, sütun J | 390.64524 | ✓ |
-| 45 | 108210965 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 45 | 108210965 | SAY | yilSirasi@2024 | 175575 | yks2025_kilavuz_tablo4.xls satır 6165, sütun L | 175575 | ✓ |
 | 46 | 207590758 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 5673, sütun F | SAY | ✓ |
 | 46 | 207590758 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 10383, sütun C | 4 | ✓ |
 | 46 | 207590758 | SAY | kosul | [18, 21, 64] | yks2026_kilavuz_tablo4.xls satır 10383, sütun J | [18, 21, 64] | ✓ |
@@ -984,7 +984,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 47 | 103110548 | SAY | yer@2024 | 57 | yks2024_puan_tablo4.xlsx satır 3143, sütun H | 57 | ✓ |
 | 47 | 103110548 | SAY | min@2024 | 318.61131 | yks2024_puan_tablo4.xlsx satır 3143, sütun I | 318.61131 | ✓ |
 | 47 | 103110548 | SAY | max@2024 | 354.87093 | yks2024_puan_tablo4.xlsx satır 3143, sütun J | 354.87093 | ✓ |
-| 47 | 103110548 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 47 | 103110548 | SAY | yilSirasi@2024 | 211942 | yks2025_kilavuz_tablo4.xls satır 2440, sütun L | 211942 | ✓ |
 | 48 | 202790522 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 5937, sütun F | SAY | ✓ |
 | 48 | 202790522 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 10667, sütun C | 4 | ✓ |
 | 48 | 202790522 | SAY | kosul | [18, 21, 22, 23, 24, 64] | yks2026_kilavuz_tablo4.xls satır 10667, sütun J | [18, 21, 22, 23, 24, 64] | ✓ |
@@ -1005,7 +1005,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 48 | 202790522 | SAY | yer@2024 | 5 | yks2024_puan_tablo4.xlsx satır 5703, sütun H | 5 | ✓ |
 | 48 | 202790522 | SAY | min@2024 | 306.95119 | yks2024_puan_tablo4.xlsx satır 5703, sütun I | 306.95119 | ✓ |
 | 48 | 202790522 | SAY | max@2024 | 313.35337 | yks2024_puan_tablo4.xlsx satır 5703, sütun J | 313.35337 | ✓ |
-| 48 | 202790522 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 48 | 202790522 | SAY | yilSirasi@2024 | 243522 | yks2025_kilavuz_tablo4.xls satır 10700, sütun L | 243522 | ✓ |
 | 49 | 300950025 | TYT | pt | TYT | yks2026_puan_tablo3.xlsx satır 6225, sütun F | TYT | ✓ |
 | 49 | 300950025 | TYT | sure | 2 | yks2026_kilavuz_tablo3.xls satır 10258, sütun C | 2 | ✓ |
 | 49 | 300950025 | TYT | kosul | [18, 19, 21, 64] | yks2026_kilavuz_tablo3.xls satır 10258, sütun I | [18, 19, 21, 64] | ✓ |
@@ -1026,7 +1026,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 49 | 300950025 | TYT | yer@2024 | 10 | yks2024_puan_tablo3.xlsx satır 6451, sütun H | 10 | ✓ |
 | 49 | 300950025 | TYT | min@2024 | 299.04454 | yks2024_puan_tablo3.xlsx satır 6451, sütun I | 299.04454 | ✓ |
 | 49 | 300950025 | TYT | max@2024 | 307.38945 | yks2024_puan_tablo3.xlsx satır 6451, sütun J | 307.38945 | ✓ |
-| 49 | 300950025 | TYT | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 49 | 300950025 | TYT | yilSirasi@2024 | 894937 | yks2025_kilavuz_tablo3.xls satır 10337, sütun K | 894937 | ✓ |
 | 50 | 112110098 | SAY | pt | SAY | yks2026_puan_tablo4.xlsx satır 11073, sütun F | SAY | ✓ |
 | 50 | 112110098 | SAY | sure | 4 | yks2026_kilavuz_tablo4.xls satır 7422, sütun C | 4 | ✓ |
 | 50 | 112110098 | SAY | kosul | [1, 150, 151] | yks2026_kilavuz_tablo4.xls satır 7422, sütun J | [1, 150, 151] | ✓ |
@@ -1047,7 +1047,7 @@ Tohum 20261221 (mulberry32), 21493 kayıt arasından tekrarsız 50 seçim. Her k
 | 50 | 112110098 | SAY | yer@2024 | 21 | yks2024_puan_tablo4.xlsx satır 10616, sütun H | 21 | ✓ |
 | 50 | 112110098 | SAY | min@2024 | 344.02641 | yks2024_puan_tablo4.xlsx satır 10616, sütun I | 344.02641 | ✓ |
 | 50 | 112110098 | SAY | max@2024 | 428.59555 | yks2024_puan_tablo4.xlsx satır 10616, sütun J | 428.59555 | ✓ |
-| 50 | 112110098 | SAY | yilSirasi@2024 | null | yks2025_kilavuz tablosu yok → null | null | ✓ |
+| 50 | 112110098 | SAY | yilSirasi@2024 | 158310 | yks2025_kilavuz_tablo4.xls satır 7402, sütun L | 158310 | ✓ |
 
 50 kayıtta 1010 alan, 1010 eşleşme, 0 fark.
 

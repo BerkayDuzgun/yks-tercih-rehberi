@@ -7,6 +7,7 @@
 | `yks2026/2025/2024_puan_tablo3.xlsx` | Ön lisans yerleştirme sonuçları | Genel kontenjan, yerleşen, en küçük ve en büyük puan |
 | `yks2026/2025/2024_puan_tablo4.xlsx` | Lisans yerleştirme sonuçları | Aynı |
 | `yks2026_kilavuz_tablo3.xls`, `tablo4.xls` | 2026 tercih kılavuzu | Süre, koşul numaraları, **2025** başarı sırası |
+| `yks2025_kilavuz_tablo3.xls`, `tablo4.xls` | 2025 tercih kılavuzu | **2024** başarı sırası (2024 yıl satırına); sütunlar başlık metniyle bulunur (2025'te ek depremzede kontenjanı sütunu var) |
 | `yks2026_kilavuz.pdf` | 2026 tercih kılavuzu | Koşul metinleri |
 | `sb/` | ÖSYM 2026-YKS Sayısal Bilgiler (21.07.2026): https://cdn.osym.gov.tr/pdfdokuman/2026/YKS/SB/sayisal_ykdd21072026.pdf | Test soru sayıları, ortalama ve standart sapmalar, kitapçık ve iptal edilen soru sayıları (s.3–11), sınav puanı (s.12) ve yerleştirme puanı (s.13) yığınsal dağılımları (puan hesaplama sayfası) |
 | `sb/` | ÖSYM 2026-YKS Yerleştirme Sonuçlarına İlişkin Sayısal Bilgiler: https://cdn.osym.gov.tr/2026-yks-yerlestirme-sonuclarina-liskin-sayisal-bilgiler-bxo4wg-18092428.pdf | Arşiv; şu anda hiçbir alan bu dosyadan okunmuyor |
@@ -22,8 +23,8 @@
 ## Bilinen sınırlar
 
 - ÖSYM'nin 2026 puan tablolarında başarı sırası yoktur; uygulama 2025 sırasını yılını belirterek gösterir.
-- 2024 başarı sırası eksiktir. İsteğe bağlı `yks2025_kilavuz_tablo3.xls` ve `tablo4.xls` dosyaları eklenirse otomatik işlenir.
-- Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (son derlemede 2025: 6, 2024: 42 kayıt).
+- 2024 başarı sırası 2025 kılavuzundan gelir: 2024 kaydı bağlanan 18.138 programın 16.430'unda vardır (kalanlarda kılavuzda sıra boş, ör. kontenjanı dolmayanlar).
+- Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (son derlemede 2025: 6, 2024: 30 kayıt; 2025 kılavuzundaki taban puanı aynıysa ad yazımı farkına rağmen bağlanır).
 - Şehir, üniversitenin merkezidir; yerleşke farklı olabilir. ÖSYM tablosunda il ayrı sütun değildir: üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Adında il geçmeyen iki üniversite elle eşlenir: Gebze Teknik Üniversitesi → Kocaeli, Türk-Japon Bilim ve Teknoloji Üniversitesi → İstanbul.
 - Ücret durumu ve öğretim dili program adındaki ibareden okunur. İbaresi olmayan devlet programları "Ücretsiz" sayılır.
 - Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.
