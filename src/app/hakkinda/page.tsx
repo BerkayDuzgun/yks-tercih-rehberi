@@ -1,9 +1,14 @@
 import { PUAN_YILI, PUAN_YILLARI, SIRA_YILI } from "@/lib/data";
-import { pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Hakkında ve veri kaynakları – Bölüm Yolu", "Bölüm Yolu'nun amacı, kullandığı ÖSYM verileri ve güncelleme yöntemi.", "/hakkinda/");
+import { JsonLd } from "@/components/Acilis";
+import { KOK, SITE, VERI_GUNCELLEME, pageMeta } from "@/lib/site";
+export const metadata = pageMeta("Hakkında ve veri kaynakları – Üniversite Yolu", "Üniversite Yolu'nun amacı, kullandığı ÖSYM verileri ve güncelleme yöntemi.", "/hakkinda/");
 export default function Sayfa() {
-  return <article className="yazi"><p className="ust">Künye</p><h1>Hakkında</h1>
-    <p>Bölüm Yolu, üniversite adaylarının kalabalık kılavuz tablolarında kaybolmadan kendi sıralamalarına uygun programları bulması için hazırlandı. Üyelik istemez; listen yalnızca senin cihazında durur.</p>
+  const ld = { "@context": "https://schema.org", "@type": "Dataset", name: `YKS ${PUAN_YILLARI[0]}–${PUAN_YILI} taban puanları, kontenjanları ve başarı sıraları`,
+    description: "ÖSYM yerleştirme sonuçları ve tercih kılavuzlarından derlenen, programa göre taban puanı, kontenjan, yerleşen sayısı ve başarı sırası (genel kontenjan).",
+    url: `${KOK}/hakkinda/`, inLanguage: "tr", temporalCoverage: `${PUAN_YILLARI[0]}/${PUAN_YILI}`, spatialCoverage: "Türkiye", dateModified: VERI_GUNCELLEME, isAccessibleForFree: true,
+    creator: { "@type": "Organization", name: SITE.name, url: `${KOK}/` }, isBasedOn: "https://www.osym.gov.tr" };
+  return <article className="yazi"><JsonLd veri={ld} /><p className="ust">Künye</p><h1>Hakkında</h1>
+    <p>Üniversite Yolu, üniversite adaylarının kalabalık kılavuz tablolarında kaybolmadan kendi sıralamalarına uygun programları bulması için hazırlandı. Üyelik istemez; listen yalnızca senin cihazında durur.</p>
     <h2>Veriler nereden geliyor?</h2>
     <ul><li>{PUAN_YILLARI.slice(0, -1).join(", ")} ve {PUAN_YILI} puan ve kontenjanları: ÖSYM yerleştirme sonuçları, Tablo 3 ve Tablo 4.</li>
       <li>{SIRA_YILI - 1} başarı sıraları: ÖSYM {SIRA_YILI} tercih kılavuzu, Tablo 3 ve Tablo 4.</li>

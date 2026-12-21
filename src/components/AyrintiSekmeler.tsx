@@ -3,6 +3,8 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import {
   OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, geride, kosullar, olasilik, programlar, puan, sade, sayi, type Program, yeniEtiketi, yenidenAcildi } from "@/lib/data";
 import { yilda } from "@/lib/bicim";
+import { SITE } from "@/lib/site";
+import { bolumAdi, slug } from "@/lib/slug";
 import { useSiralar } from "@/lib/store";
 import { DurumAdi, seritSinifi } from "./AyrintiDurum";
 import { TabanGrafigi } from "./AyrintiGrafik";
@@ -56,6 +58,10 @@ function Genel({ p }: { p: Program }) {
             <dt className="ust">{a}</dt><dd className={`mt-0.5 font-medium ${r ? "rakam" : ""}`}>{b}</dd>
           </div>))}
       </dl>
+      <p className="yazdirma mt-4 flex flex-wrap gap-2">
+        <a className="btn-sade" href={`${SITE.base}/universite/${slug(p.uni)}/`}>Üniversitenin tüm programları</a>
+        <a className="btn-sade" href={`${SITE.base}/bolum/${slug(bolumAdi(p.ad))}/`}>Bölümü tüm üniversitelerde gör</a>
+      </p>
     </>
   );
 }

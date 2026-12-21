@@ -1,4 +1,4 @@
-# Bölüm Yolu – YKS Tercih Rehberi
+# Üniversite Yolu – YKS Tercih Rehberi
 
 Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil öncelikli statik web uygulaması. Sunucu, veritabanı veya ücretli API gerektirmez.
 
@@ -11,11 +11,13 @@ Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil
 - Yazdırma/PDF: logo, tarih, adayın sırası ve ÖSYM kılavuzu düzeninde numaralı tercih tablosu (yalnızca yazdırmada)
 - Veriler yalnızca genel kontenjandır (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil)
 - En fazla 3 programı karşılaştırma, özel koşul metinleri, 2024–2026 geçmişi
-- Koyu görünüm, PWA bildirimi, site haritası ve yapısal veri
+- Koyu görünüm, site haritası ve yapısal veri
+- Statik açılış sayfaları: `/universite/[ad]/` ve `/bolum/[ad]/` (`src/lib/acilis.ts`, veri derlemede `public/data`'dan okunur)
+- Çevrimdışı çalışan, telefona yüklenebilen uygulama (PWA)
 
 ## Marka ve görünüm
 
-- **Ad:** Bölüm Yolu. Logo `src/components/BrandLogo.tsx` içinde elle yazılmış SVG: yükselen üç basamak, basamaklardan oyulmuş ok gövdesi ve vermilyon ok başı.
+- **Ad:** Üniversite Yolu. Logo `src/components/BrandLogo.tsx` içinde elle yazılmış SVG: aralarında yukarı açılan bir yol bırakan iki eğik yüz (kobalt ve vermilyon). Simge ve paylaşım görselleri: `public/simge`, `public/og.png`.
 - **Palet** (`src/app/globals.css`): kâğıt zemin `#F9F8F6`, mürekkep metin `#121212`, çizgi `#E2DFD9`, tek vurgu vermilyon `#D9480F`. Güvenli / Hedef / Sürpriz renkleri yalnızca durum etiketlerinde kullanılır. Koyu görünüm aynı tokenlarla çalışır.
 - **Yazı:** Archivo (başlık ve metin), JetBrains Mono (kod, sıra, puan, kontenjan; `.rakam` sınıfı, `tabular-nums`).
 - **Düzen:** Hiyerarşi tipografi, 1 px çizgi ve boşlukla kurulur; köşe yarıçapı 4 px, gölge ve gradyan yok.
@@ -47,13 +49,20 @@ Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şun
 
 1. `scripts/sources.json`: ÖSYM dosya adresleri her yıl değişir, yenileri yazılır.
 2. `scripts/parse_and_build.py` içindeki `YEARS`.
-3. `src/lib/data.ts` içindeki `PUAN_YILI` ve `SIRA_YILI`, ayrıca rehber metinlerindeki yıl ve kurallar.
+3. `src/lib/site.ts` içindeki `VERI_GUNCELLEME` (site haritası `lastmod`), ayrıca rehber metinlerindeki yıl ve kurallar. Puan ve sıra yılları `src/lib/yillar.json`'dan kendiliğinden gelir.
 
 ÖSYM sunucusu otomatik indirmeyi engellerse script durur, elle indirilecek adresi ve dosya adını yazar. Kaynakların ayrıntısı: [DATA_SOURCES.md](DATA_SOURCES.md).
 
 ## Ortam değişkenleri
 
 `.env.example` dosyasını `.env.local` olarak kopyalayın. Yayından önce `NEXT_PUBLIC_SITE_URL` mutlaka tanımlanmalıdır; canonical ve site haritası adresleri buna göre üretilir.
+
+## Arama motorları ve uygulama
+
+- 3'ten az programı olan bölüm ve üniversite sayfaları açılır ama `noindex` taşır ve site haritasına girmez.
+- Bir açılış sayfasında en çok 180 satır bulunur (HTML ≤ 150 KB); kalanına sayfadaki arama bağlantısından ulaşılır.
+- `public/sw.js` elle yazılmıştır. Davranışı değişirse `SURUM` artırılır. Sayfalar önce ağdan, veri dosyaları içerik sürümlü adresle (`?v=`) önbellekten gelir. Farklı sürümler karışmaz, çünkü veri dosyaları birbirine sıra numarasıyla bağlıdır. Reklam betiği önbelleğe girmez.
+- Uygulama bildirimi: `src/app/manifest.ts`. Google Play için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanır.
 
 ## Reklam (Google AdSense)
 
@@ -66,7 +75,7 @@ Kimlik tanımlı değilse sitede hiçbir reklam alanı oluşmaz. Ayrıntılı ku
 | `NEXT_PUBLIC_ADSENSE_SLOT_LISTE`, `_SONUC`, `_YAN`, `_ICERIK` | Yer başına reklam birimi |
 | `NEXT_PUBLIC_REKLAM_ONIZLEME=1` | Kimlik olmadan kesikli “Reklam alanı” kutularıyla yerleşimi gösterir |
 
-Yerler: sonuç listesinde 6. karttan sonra ve her 12 kartta bir (en çok 3, tablo görünümünde yok), sonuç listesinin ve puan hesabının altında, ≥1280 px'te filtrelerin altında yapışkan 300×600, rehberde (SSS) bölümler arasında en çok 2. Reklam betiği yalnızca çerez bandında “Kabul et” seçilince ve ilk alan görünür olunca yüklenir; “Reddet” seçilirse alan hiç çizilmez.
+Yerler: sonuç listesinde 6. karttan sonra ve her 12 kartta bir (en çok 3, tablo görünümünde yok), sonuç listesinin ve puan hesabının altında, ≥1280 px'te filtrelerin altında yapışkan 300×600, rehberde (SSS) bölümler arasında en çok 2, üniversite ve bölüm sayfalarında ilk tablodan sonra 1. Reklam betiği yalnızca çerez bandında “Kabul et” seçilince ve ilk alan görünür olunca yüklenir; “Reddet” seçilirse alan hiç çizilmez.
 
 **Otomatik reklamlar kapalı tutulmalı.** AdSense panelinde Otomatik reklamlar (özellikle mobil sabit/anchor ve tam ekran/vignette) açılırsa kullanımı engeller; yalnızca yukarıdaki reklam birimlerini kullanın.
 

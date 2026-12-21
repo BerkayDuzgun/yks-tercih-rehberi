@@ -26,11 +26,17 @@ interface Ortak { yil: number; siraYili: number; universiteler: [string, string,
 export const sade = (s: string) =>
   s.replace(/[İIı]/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+/**
+ * Veri dosyasının sürümlü adresi. Dosyalar birbirine sıra numarasıyla bağlıdır (say.json → ortak.json);
+ * sürüm (<html data-veri>) tarayıcı ve service worker önbelleğinde eski ile yeninin karışmasını önler.
+ */
+export const veriAdresi = (ad: string) => `${SITE.base}/data/${ad}.json?v=${document.documentElement.dataset.veri ?? ""}`;
+
 const bellek = new Map<string, Promise<unknown>>();
 function json<T>(ad: string): Promise<T> {
   let p = bellek.get(ad) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`${SITE.base}/data/${ad}.json`).then((r) => {
+    p = fetch(veriAdresi(ad)).then((r) => {
       if (!r.ok) throw new Error(`${ad} yüklenemedi (${r.status})`);
       return r.json() as Promise<T>;
     });

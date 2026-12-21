@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AltCubuk, CerezBandi, UstCubuk } from "@/components/Kabuk";
 import { PUAN_YILI } from "@/lib/data";
+import { SwKayit } from "@/components/SwKayit";
 import { SITE } from "@/lib/site";
+import { VERI_SURUMU } from "@/lib/veriSurumu";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin", "latin-ext"], variable: "--font-archivo", display: "swap" });
@@ -12,21 +14,21 @@ const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: `Bölüm Yolu – ${PUAN_YILI} taban puanları ve tercih rehberi`,
+  title: `Üniversite Yolu – ${PUAN_YILI} taban puanları ve tercih rehberi`,
   description: "Başarı sıralamana göre YKS programlarını filtrele, 24'lük tercih listeni hazırla.",
-  manifest: `${SITE.base}/manifest.json`,
-  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/icon-192.svg` },
+  applicationName: SITE.name, appleWebApp: { title: "Üni. Yolu", capable: true, statusBarStyle: "default" }, formatDetection: { telephone: false },
+  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: { url: `${SITE.base}/simge/apple-180.png`, sizes: "180x180" } },
   // AdSense site doğrulaması: yalnızca yayıncı kimliği tanımlıyken
   ...(SITE.adClient ? { other: { "google-adsense-account": SITE.adClient } } : {}),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F9F8F6" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
 
-const TEMA = `try{var t=JSON.parse(localStorage.getItem("yks:tema"));if(t==="koyu"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.tema="koyu"}catch(e){}`;
-const ALT = [["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
+const TEMA = `try{var t=JSON.parse(localStorage.getItem("yks:tema"));if(t==="koyu"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.tema="koyu"}catch(e){}try{var o=JSON.parse(localStorage.getItem("yks:cerez"));if(o&&o!=="bekliyor")document.documentElement.dataset.onay=o}catch(e){}`;
+const ALT = [["/universite/", "Üniversiteler"], ["/bolum/", "Bölümler"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr" className={`${archivo.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="tr" data-veri={VERI_SURUMU} className={`${archivo.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: TEMA }} /></head>
       <body className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] font-sans md:pb-0">
         <a href="#icerik" className="yazdirma fixed -top-24 left-2 z-50 inline-flex min-h-11 items-center rounded-kose border border-metin bg-kart px-4 font-semibold focus:top-2">İçeriğe geç</a>
@@ -34,11 +36,11 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
         <main id="icerik" tabIndex={-1}>{children}</main>
         <footer className="yazdirma mt-8 border-t border-cizgi px-4 py-6 text-sm text-soluk">
           <div className="mx-auto max-w-6xl">
-            <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">{a}</Link>)}</nav>
-            <p className="mt-2 max-w-2xl">Bölüm Yolu bağımsız bir rehberdir; ÖSYM veya YÖK ile bağı yoktur. Tercihler yalnızca ÖSYM&apos;nin resmî sistemi üzerinden yapılır.</p>
+            <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">{a}</Link>)}</nav>
+            <p className="mt-2 max-w-2xl">Üniversite Yolu bağımsız bir rehberdir; ÖSYM veya YÖK ile bağı yoktur. Tercihler yalnızca ÖSYM&apos;nin resmî sistemi üzerinden yapılır.</p>
           </div>
         </footer>
-        <AltCubuk /><CerezBandi />
+        <AltCubuk /><CerezBandi /><SwKayit />
       </body>
     </html>
   );

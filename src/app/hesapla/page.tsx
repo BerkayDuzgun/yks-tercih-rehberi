@@ -4,8 +4,8 @@ import { Hesaplayici } from "@/components/Hesaplayici";
 import { PUAN_YILI } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta(
-  "Puan ve sıralama hesaplama – Bölüm Yolu",
-  `YKS puanından yaklaşık başarı sıranı ÖSYM ${PUAN_YILI}-YKS Sayısal Bilgiler dağılımıyla hesapla, OBP katkısını ekle, denemelerini takip et ve sıranla programlara geç.`,
+  "Puan ve sıralama hesaplama – Üniversite Yolu",
+  `YKS netinden veya puanından yaklaşık başarı sıranı ÖSYM ${PUAN_YILI}-YKS Sayısal Bilgiler verisiyle hesapla, OBP katkısını ekle, denemelerini takip et.`,
   "/hesapla/",
 );
 export default function Sayfa() {

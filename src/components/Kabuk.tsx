@@ -33,7 +33,7 @@ export function UstCubuk() {
   return (
     <header className="bant yazdirma bg-bant text-bant-metin">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Bölüm Yolu ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
+        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Üniversite Yolu ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
         <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a]:text-bant-soluk [&_a:hover]:text-white [&_a[aria-current=page]]:text-white [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-white [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
           <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/hesapla/")}>Puan hesapla</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim<span className="rakam rounded-sm bg-white/15 px-1.5 py-0.5 text-xs text-white">{n}/{TERCIH_SINIRI}</span></Link>
           <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" {...git("/sss/")}>Rehber</Link>
@@ -67,10 +67,12 @@ export function AltCubuk() {
 }
 
 export function CerezBandi() {
+  // Bant HTML'in içinde gelir (geç çizilip en büyük içerik ölçümünü geciktirmesin); daha önce yanıtlayanlarda
+  // baştan gizlidir: yerleşimdeki satır içi betik <html data-onay> yazar (globals.css)
   const onay = useOnay(), hazir = useHazir();
-  if (!hazir || onay !== "bekliyor") return null;
+  if (hazir && onay !== "bekliyor") return null;
   return (
-    <div role="region" aria-label="Çerez bilgilendirmesi" className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart p-3 md:bottom-4">
+    <div role="region" aria-label="Çerez bilgilendirmesi" data-cerez-bandi className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart p-3 md:bottom-4">
       <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {REKLAM ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
         <Link className="inline-flex min-h-11 items-center underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
       <div className="mt-2 flex gap-2">{REKLAM

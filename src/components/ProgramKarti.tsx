@@ -97,7 +97,7 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
         <span className="min-w-0">
           <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <button type="button" onClick={ac} aria-label={`${p.ad}, ${p.uni} ayrıntıları`}
-              className="-my-2.5 inline-flex min-h-11 items-center text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--odak)]">
+              className="-my-2.5 inline-flex min-h-11 min-w-11 items-center text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--odak)]">
               <span className="text-[17px] leading-snug font-bold decoration-vurgu decoration-2 underline-offset-4 group-hover:underline">{p.ad}</span>
             </button>
             <OlasilikRozeti program={p} sira={sira} />

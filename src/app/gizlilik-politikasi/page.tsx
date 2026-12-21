@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { REKLAM, YASAL_GUNCELLEME, pageMeta } from "@/lib/site";
-export const metadata = pageMeta("Gizlilik politikası – Bölüm Yolu", "Bölüm Yolu'nda hangi bilgiler cihazında saklanır, hangileri üçüncü taraflarla paylaşılır.", "/gizlilik-politikasi/");
+export const metadata = pageMeta("Gizlilik politikası – Üniversite Yolu", "Üniversite Yolu'nda hangi bilgiler cihazında saklanır, hangileri üçüncü taraflarla paylaşılır.", "/gizlilik-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><p className="ust">Yasal</p><h1>Gizlilik politikası</h1>
-    <p>Bölüm Yolu üyelik, ad, T.C. kimlik numarası veya telefon istemez. Sıralaman ve tercih listen sunucularımıza gönderilmez.</p>
+    <p>Üniversite Yolu üyelik, ad, T.C. kimlik numarası veya telefon istemez. Sıralaman ve tercih listen sunucularımıza gönderilmez.</p>
     <h2>Cihazında saklanan bilgiler</h2>
     <ul><li>Girdiğin başarı sıralaması ve seçtiğin puan türü</li><li>Tercih ve karşılaştırma listelerin</li><li>Görünüm ve çerez tercihin</li></ul>
     <p>Bunlar tarayıcının yerel depolama alanında tutulur. Tarayıcı verilerini temizlediğinde silinir. Ortak bilgisayarda işin bitince site verilerini temizlemeni öneririz.</p>
     <h2>Veri sorumlusu</h2>
-    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu Bölüm Yolu&apos;nun yöneticisidir. Sıralaman ve listelerin yalnızca kendi cihazında durur; biz bunlara erişemeyiz.</p>
+    <p>6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu Üniversite Yolu&apos;nun yöneticisidir. Sıralaman ve listelerin yalnızca kendi cihazında durur; biz bunlara erişemeyiz.</p>
     <h2>Barındırma kayıtları</h2>
     <p>Siteyi barındıran hizmet, güvenlik ve hata takibi için IP adresi ve tarayıcı türü gibi standart erişim kayıtları tutabilir. Bu kayıtlar sitenin güvenliğini sağlamak amacıyla, meşru menfaate dayanarak işlenir.</p>
     <h2>Bize yazdığında</h2>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { OLASILIK, type PuanTuru } from "@/lib/data";
 import { Sayac } from "./Sayac";
 
@@ -12,7 +13,7 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><i aria-hidden className={`size-2 ${renk}`} /><Sayac n={n} className="text-white" /> {ad}</span>
   );
   return (
-    <div className="bant yazdirma bg-bant-derin text-bant-soluk">
+    <div style={{ "--bant-yan": "var(--bant-derin)" } as CSSProperties} className="bant yazdirma bg-bant-derin text-bant-soluk">
       <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
         {yukleniyor ? <span>Programlar yükleniyor…</span>
           : sira ? <>

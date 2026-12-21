@@ -164,8 +164,8 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
         {([["akilli", "Bana uygun"], ["elle", "Elle gir"], ["tumu", "Tümü"]] as const).map(([v, ad]) => (
           <button key={v} type="button" className="hap" aria-pressed={f.aralik === v} onClick={() => guncelle({ aralik: v })}>{ad}</button>))}
         {f.aralik === "elle" && <div className="mt-1 grid w-full grid-cols-2 gap-3">
-          <label className="text-sm">En iyi sıra<input className="alan rakam mt-1" inputMode="numeric" placeholder="50.000" value={f.enAz} onChange={(e) => guncelle({ enAz: e.target.value })} /></label>
-          <label className="text-sm">En son sıra<input className="alan rakam mt-1" inputMode="numeric" placeholder="120.000" value={f.enCok} onChange={(e) => guncelle({ enCok: e.target.value })} /></label>
+          <label className="text-sm">En iyi sıra<input className="alan rakam mt-1" inputMode="numeric" enterKeyHint="done" placeholder="50.000" value={f.enAz} onChange={(e) => guncelle({ enAz: e.target.value })} /></label>
+          <label className="text-sm">En son sıra<input className="alan rakam mt-1" inputMode="numeric" enterKeyHint="done" placeholder="120.000" value={f.enCok} onChange={(e) => guncelle({ enCok: e.target.value })} /></label>
         </div>}
       </Bolum>
       <div className="border-t border-cizgi pt-3 pb-5">
@@ -342,7 +342,7 @@ export function Kesif() {
           </div>
           <label className="block bg-bant px-4 pb-2 text-xs font-semibold text-bant-soluk md:p-0">Başarı sıralaman ({pt})
             <input className="rakam mt-1 block h-14 w-full rounded-kose border-0 bg-white px-3 text-[2rem] leading-none font-semibold text-[#121212] placeholder:text-[1.25rem] placeholder:font-normal placeholder:text-[#5f5b54]"
-              inputMode="numeric" autoComplete="off" placeholder="Örn. 85.000"
+              inputMode="numeric" enterKeyHint="done" autoComplete="off" placeholder="Örn. 85.000"
               value={sira ? sayi(sira) : ""} onChange={(e) => { siraYaz(pt, rakam(e.target.value)); guncelle({ aralik: "akilli" }); }} />
           </label>
           {/* Mobilde kaydırırken arama, sonuç sayısı ve etkin filtreler elde kalır */}
@@ -390,9 +390,9 @@ export function Kesif() {
               <p aria-live="polite" className="text-sm">{veri ? <><b className="rakam text-2xl font-semibold">{sayi(sonuc.length)}</b> program</> : hata ? "" : "Yükleniyor…"}</p>
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>
             </div>
-            <div className="flex items-center gap-2">
-              <label className="text-sm"><span className="sr-only">Sıralama ölçütü</span>
-                <select className="min-h-11 max-w-[11rem] rounded-kose border border-cizgi-alan bg-kart px-2 text-sm sm:max-w-none" value={d.sirala}
+            <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+              <label className="min-w-0 flex-1 text-sm"><span className="sr-only">Sıralama ölçütü</span>
+                <select className="min-h-11 w-full rounded-kose border border-cizgi-alan bg-kart px-2 text-base sm:w-auto" value={d.sirala}
                   onChange={(e) => { const k = e.target.value as Sirala; siraSec(k, dogalYon(k)); }}>
                   {SIRALAMA_OLCUTLERI.map((k) => <option key={k} value={k} disabled={k === "durum" && !sira}>{OLCUT_ADI[k]}{k === "durum" && !sira ? " (önce sıranı yaz)" : ""}</option>)}
                 </select>
