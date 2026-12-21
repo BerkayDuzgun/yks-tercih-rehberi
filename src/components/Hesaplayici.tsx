@@ -34,6 +34,8 @@ const PT_ANAHTAR: Record<PuanTuru, string> = { TYT: "tyt", SAY: "say", EA: "ea",
 type Mod = "puan" | "net";
 type PuanCinsi = "yer" | "ham";
 type Oturum = "tyt" | "ayt" | "ydt";
+type AytAlan = "hepsi" | "SAY" | "EA" | "SÖZ";
+const AYT_ALANLARI: [AytAlan, string][] = [["hepsi", "Tüm testler"], ["SAY", "Sayısal"], ["EA", "Eşit ağırlık"], ["SÖZ", "Sözel"]];
 interface Durum {
   mod: Mod; pt: PuanTuru; puanlar: Partial<Record<PuanTuru, string>>; cins: PuanCinsi; dip: string; once: boolean;
   dy: Record<string, [number, number]>; dil: string; hedef: string;
@@ -129,6 +131,8 @@ export function Hesaplayici() {
   const g = (x: Partial<Durum>) => setD((o) => ({ ...o, ...x }));
   const [kopya, setKopya] = useState(false);
   const [oturum, setOturum] = useState<Oturum>("tyt");
+  // AYT kitapçığında yalnızca seçilen alanın testleri (girilmiş değer varsa test gizlenmez)
+  const [alan, setAlan] = useState<AytAlan>("hepsi");
   const denemeler = useDenemeler();
   const liste = useListe();
   const { harita } = useKayitlar(liste);
@@ -321,6 +325,9 @@ export function Hesaplayici() {
                 ileri={<a className="btn-sade lg:hidden" href="#sonuc-baslik">Sonucu gör ↓</a>} />
             </div>
             <NetPaneli o={oturumlar[1]!} acik={oturum === "ayt"} v={v} d={d} g={g} netler={netler} grup={grup} toplam={toplamNet(oturumlar[1]!.bolumler)}
+              goster={(k) => alan === "hepsi" || TESTLER[alan].includes(k) || (d.dy[k] ?? [0, 0]).some((x) => x > 0)}
+              ek={<div role="group" aria-label="AYT alanın" className="flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold">Alanın:</span>
+                {AYT_ALANLARI.map(([x, ad]) => <button key={x} type="button" className="hap" aria-pressed={alan === x} onClick={() => setAlan(x)}>{ad}</button>)}</div>}
               ileri={<button className="btn-sade lg:hidden" onClick={() => sonrakiOturum("ydt")}>YDT netlerine geç →</button>} />
           </div>
           {!v.agirlik && (
@@ -543,9 +550,9 @@ function AraDeger({ v, netler, grup, dil, pt }: { v: HesapVerisi; netler: Record
 }
 
 /** Bir oturumun net girişi: kitapçık başlığı, testler, ara toplam. Mobilde yalnızca seçili oturum görünür, masaüstünde hepsi. */
-function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri }: {
+function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri, goster = () => true }: {
   o: { id: Oturum; ad: string; bolumler: Bolum[] }; acik: boolean; v: HesapVerisi; d: Durum; g: (x: Partial<Durum>) => void;
-  netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; toplam: number; ek?: ReactNode; ileri?: ReactNode;
+  netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; toplam: number; ek?: ReactNode; ileri?: ReactNode; goster?: (k: string) => boolean;
 }) {
   const baslik = `net-${o.id}`;
   const tasan = o.bolumler.filter((b) => bolumTasiyor(b, d.dy));
@@ -558,12 +565,14 @@ function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri }: {
         <table className="w-full min-w-[18rem] border-collapse text-left text-sm">
           <thead><tr className="border-b border-cizgi text-xs text-soluk"><th scope="col" className="py-2 pr-2 font-medium">Test</th><th scope="col" className="w-[4.5rem] text-right font-medium">Doğru</th><th scope="col" className="w-[4.5rem] text-right font-medium">Yanlış</th><th scope="col" className="w-16 pr-1 text-right font-medium">Net</th></tr></thead>
           {o.bolumler.map((b) => {
+            const gorunen = b.testler.filter(goster);
+            if (!gorunen.length) return null;
             const cok = b.testler.length > 1;
             return (
               <tbody key={b.ad} data-bolum={b.ad} className="border-b border-cizgi">
                 {cok && <tr><th scope="rowgroup" colSpan={4} className="pt-3 pb-1 text-left text-xs font-semibold">
                   {b.ad.replace(/^AYT /, "")} <span className="font-normal text-soluk" data-kitapcik>{kitapcikEtiketi(b, v.yil)}</span></th></tr>}
-                {b.testler.map((k) => {
+                {gorunen.map((k) => {
                   const t = v.testler[k]; if (!t) return null;
                   const sinir = t.soru + b.iptal, [a, y] = d.dy[k] ?? [0, 0], n = netler[k];
                   const deg = (i: 0 | 1, s: string) => {

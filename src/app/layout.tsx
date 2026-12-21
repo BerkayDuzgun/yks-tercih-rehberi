@@ -24,7 +24,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F9F8F6" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
 
 const TEMA = `try{var t=JSON.parse(localStorage.getItem("yks:tema"));if(t==="koyu"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.tema="koyu"}catch(e){}try{var o=JSON.parse(localStorage.getItem("yks:cerez"));if(o&&o!=="bekliyor")document.documentElement.dataset.onay=o}catch(e){}`;
-const ALT = [["/universite/", "Üniversiteler"], ["/bolum/", "Bölümler"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
+const ALT = [["/universite/", "Üniversiteler"], ["/bolum/", "Bölümler"], ["/il/", "Şehirler"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
+
+/** Kardeş siteler: sabit https alan adları (aynı ekibin KPSS ve LGS rehberleri) */
+const KARDES = [["https://kadroyolu.com.tr", "Kadro Yolu", "KPSS tercih rehberi"], ["https://liseyolu.com.tr", "Lise Yolu", "LGS lise rehberi"]] as const;
 
 export default function Yerlesim({ children }: { children: ReactNode }) {
   return (
@@ -37,6 +40,7 @@ export default function Yerlesim({ children }: { children: ReactNode }) {
         <footer className="yazdirma mt-8 border-t border-cizgi px-4 py-6 text-sm text-soluk">
           <div className="mx-auto max-w-6xl">
             <nav aria-label="Alt bilgi" className="flex flex-wrap gap-x-5">{ALT.map(([h, a]) => <Link key={h} href={h} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">{a}</Link>)}</nav>
+            <nav aria-label="Diğer rehberler" className="mt-2 flex flex-wrap items-center gap-x-5"><span>Diğer rehberler:</span>{KARDES.map(([h, a, t]) => <a key={h} href={h} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{a}<span className="sr-only"> ({t})</span></a>)}</nav>
             <p className="mt-2 max-w-2xl">Üniversite Yolu bağımsız bir rehberdir; ÖSYM veya YÖK ile bağı yoktur. Tercihler yalnızca ÖSYM&apos;nin resmî sistemi üzerinden yapılır.</p>
           </div>
         </footer>

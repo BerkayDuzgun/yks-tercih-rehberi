@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { aciklamaSec, baslikSec, dizine, gruplar, ozet, turler, yakinBolumler } from "@/lib/acilis";
+import { aciklamaSec, baslikSec, bolumIlleri, dizine, gruplar, ozet, turler, yakinBolumler } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -13,7 +13,7 @@ const bul = async (params: P["params"]) => { const { slug } = await params; retu
 
 export async function generateMetadata({ params }: P) {
   const g = await bul(params), o = ozet(g.kayitlar), t = turler(g.kayitlar);
-  return { ...pageMeta(baslikSec(g.ad), aciklamaSec(`${g.ad} (${t.map(([x]) => x).join(", ")}): ${sayi(o.program)} programın ${PUAN_YILI} taban puanı, kontenjanı ve ${SIRA_YILI} başarı sırası.`,
+  return { ...pageMeta(baslikSec(g.ad), aciklamaSec(`${g.ad} (${t.map(([x]) => x).join(", ")}): ${sayi(o.program)} programın ${PUAN_YILI} taban puanı, kontenjanı ve ${SIRA_YILI} başarı sıralaması.`,
     ...(t.length === 1 && o.enIyi && o.enGenis ? [`Sıralar ${sayi(o.enIyi.sira)} – ${sayi(o.enGenis.sira)} arasında.`] : [])), `/bolum/${g.slug}/`), ...(dizine(g) ? {} : { robots: { index: false, follow: true } }) };
 }
 
@@ -23,7 +23,7 @@ export default async function Sayfa({ params }: P) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-4">
       <Kirinti yol={[["Bölümler", "/bolum/"], [g.ad, `/bolum/${g.slug}/`]]} />
-      <h1 className="mt-4 text-3xl font-extrabold">{g.ad} {PUAN_YILI} taban puanları ve başarı sıraları</h1>
+      <h1 className="mt-4 text-3xl font-extrabold">{g.ad} taban puanları {PUAN_YILI} ve başarı sıralaması</h1>
       <p className="mt-3 max-w-3xl">
         {PUAN_YILI} YKS yerleştirmesinde {g.ad} için {sayi(uni)} üniversitede {sayi(o.program)} program ve toplam {sayi(o.kontenjan)} genel kontenjan vardı. Öğretim süresi {sure.join(" veya ")} yıl.
         {o.dolmayan > 0 && <> {sayi(o.dolmayan)} programın kontenjanı dolmadı.</>}
@@ -39,6 +39,7 @@ export default async function Sayfa({ params }: P) {
           {i === 0 && <AdSlot yer="icerik" />}
         </section>))}
       <TabloNotu />
+      <BaglantiListesi baslik={`Şehirlere göre ${g.ad}`} aciklama="En az üç üniversitede okutulduğu şehirler" ogeler={bolumIlleri(g).map(([il, x]) => [`${il.ad} (${x.kayitlar.length})`, `/il/${il.slug}/${g.slug}/`])} />
       <BaglantiListesi baslik="Yakın sıradaki bölümler" aciklama={`${SIRA_YILI} başarı sıralarının ortancası bu bölüme en yakın olanlar`} ogeler={yakinBolumler(g).map((x) => [x.ad, `/bolum/${x.slug}/`])} />
     </div>
   );

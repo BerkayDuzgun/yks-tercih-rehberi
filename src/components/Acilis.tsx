@@ -23,12 +23,12 @@ export function Kirinti({ yol }: { yol: [ad: string, adres: string][] }) {
 
 const SUTUN = ["Kod", `Kontenjan ${PUAN_YILI}`, `Taban ${PUAN_YILI}`, `Taban ${PUAN_YILI - 1}`, `Taban ${PUAN_YILI - 2}`, `Sıra ${SIRA_YILI}`, `Sıra ${SIRA_YILI - 1}`];
 /** Dar ekranda satırlar karta döner; sütun adları CSS değişkeninden okunur (globals.css .tp) */
-export function ProgramTablosu({ k: hepsi, toplam, sayfa, baslik, ara }: { k: Kayit[]; toplam: number; sayfa: "universite" | "bolum"; baslik: string; /** aramadaki tam liste */ ara: string }) {
-  const k = pay(hepsi, toplam);
+export function ProgramTablosu({ k: hepsi, toplam, sayfa, baslik, ara, sinir }: { k: Kayit[]; toplam: number; sayfa: "universite" | "bolum" | "il"; baslik: string; /** aramadaki tam liste */ ara: string; sinir?: number }) {
+  const k = pay(hepsi, toplam, sinir);
   return (<>
     <table className="tp" style={Object.fromEntries(SUTUN.map((s, i) => [`--s${i + 1}`, `"${s}"`])) as CSSProperties}>
       <caption className="sr-only">{baslik}</caption>
-      <thead><tr><th scope="col">{sayfa === "universite" ? "Program" : "Üniversite"}</th>{SUTUN.map((s) => <th key={s} scope="col">{s}</th>)}</tr></thead>
+      <thead><tr><th scope="col">{sayfa === "bolum" ? "Üniversite" : "Program"}</th>{SUTUN.map((s) => <th key={s} scope="col">{s}</th>)}</tr></thead>
       <tbody dangerouslySetInnerHTML={{ __html: satirlar(k, sayfa) }} />
     </table>
     {k.length < hepsi.length && <p className="mt-3 text-sm" data-kesildi>Başarı sırasına göre ilk {sayi(k.length)} program gösteriliyor. <Link prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={ara}>{sayi(hepsi.length)} programın tümünü aramada aç</Link></p>}</>

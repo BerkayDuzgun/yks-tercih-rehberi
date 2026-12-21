@@ -1,7 +1,7 @@
 "use client";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X } from "lucide-react";
 import Link from "next/link";
-import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
 import { SIRALAMA_OLCUTLERI, dizinHazirla, dogalYon, sirala, sozcukler, type Sirala, type Yon } from "@/lib/arama";
 import { ayrintiAc, ayrintiKodu } from "@/lib/ayrintiUrl";
@@ -194,6 +194,13 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
 /** Çip girişi: 200 ms belirme; hareket azaltılmışsa geçiş yok */
 const GIRIS = "motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out starting:opacity-0 starting:translate-y-1";
 
+/** Telefonda "Tamam/Ara" tuşu: klavye kapanır, sonuç listesinin başı görünür (filtre ve hızlı seçimler arada kalıyordu) */
+const sonucaGit = (e: KeyboardEvent<HTMLInputElement>) => {
+  if (e.key !== "Enter" || !matchMedia("(max-width: 767px)").matches) return;
+  e.currentTarget.blur();
+  document.getElementById("sonuclar")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
+
 export function Kesif() {
   const pt = usePuanTuru(), siralar = useSiralar(), sira = siralar[pt] ?? null, listeK = useListe(), kiyas = useKiyas();
   const [gelen, setGelen] = useState<{ pt: PuanTuru; veri: Program[] } | null>(null);
@@ -242,12 +249,8 @@ export function Kesif() {
   }, []);
 
   const veri = gelen?.pt === pt ? gelen.veri : null;
-  // Yazım hatası dizini veri gelince boşta kurulur; arama tepkisi 50 ms altında kalır
-  useEffect(() => {
-    if (!veri) return;
-    const t = setTimeout(() => dizinHazirla(veri), 300);
-    return () => clearTimeout(t);
-  }, [veri]);
+  // Yazım hatası dizini arama kutusuna girilince kurulur: açılışta ana iş parçacığını meşgul etmez, ilk tuştan önce hazırdır
+  const dizinKur = () => { if (veri) setTimeout(() => dizinHazirla(veri), 0); };
 
   // Adresten gelen ama bu veride olmayan seçimleri (bozuk/eski bağlantı) bir kez temizle
   const temizlendi = useRef(false);
@@ -343,7 +346,7 @@ export function Kesif() {
           <label className="block bg-bant px-4 pb-2 text-xs font-semibold text-bant-soluk md:p-0">Başarı sıralaman ({pt})
             <input className="rakam mt-1 block h-14 w-full rounded-kose border-0 bg-white px-3 text-[2rem] leading-none font-semibold text-[#121212] placeholder:text-[1.25rem] placeholder:font-normal placeholder:text-[#5f5b54]"
               inputMode="numeric" enterKeyHint="done" autoComplete="off" placeholder="Örn. 85.000"
-              value={sira ? sayi(sira) : ""} onChange={(e) => { siraYaz(pt, rakam(e.target.value)); guncelle({ aralik: "akilli" }); }} />
+              value={sira ? sayi(sira) : ""} onKeyDown={sonucaGit} onChange={(e) => { siraYaz(pt, rakam(e.target.value)); guncelle({ aralik: "akilli" }); }} />
           </label>
           {/* Mobilde kaydırırken arama, sonuç sayısı ve etkin filtreler elde kalır */}
           <div className="sticky top-0 z-20 bg-bant px-4 pt-1 pb-2 md:static md:p-0">
@@ -352,7 +355,7 @@ export function Kesif() {
                 <Search size={18} aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#5f5b54]" />
                 <input ref={aramaRef} className="block h-12 w-full rounded-kose border-0 bg-white pl-10 text-base font-normal text-[#121212] placeholder:text-[#5f5b54] md:h-14 md:pr-12"
                   type="search" enterKeyHint="search" autoComplete="off"
-                  placeholder="bilgisayar ankara, odtü ceng, tıp…" value={f.q} onChange={(e) => guncelle({ q: e.target.value })} />
+                  placeholder="bilgisayar ankara, odtü ceng, tıp…" onKeyDown={sonucaGit} onFocus={dizinKur} value={f.q} onChange={(e) => guncelle({ q: e.target.value })} />
                 <kbd aria-hidden className="rakam pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-kose border border-[#8c877e] px-1.5 text-xs font-normal text-[#5f5b54] md:block">/</kbd>
               </span>
             </label>
@@ -385,7 +388,7 @@ export function Kesif() {
           <div className="relative -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
             {hizli.map(([ad, secili, yap]) => <button key={ad} className="hap" aria-pressed={secili} onClick={yap}>{ad}</button>)}
           </div>
-          <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-metin pb-3">
+          <div id="sonuclar" className="flex scroll-mt-32 flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-metin pb-3 md:scroll-mt-4">
             <div className="min-w-0">
               <p aria-live="polite" className="text-sm">{veri ? <><b className="rakam text-2xl font-semibold">{sayi(sonuc.length)}</b> program</> : hata ? "" : "Yükleniyor…"}</p>
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>

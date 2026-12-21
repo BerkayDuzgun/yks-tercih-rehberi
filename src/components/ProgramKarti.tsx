@@ -125,9 +125,9 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
             {listede ? "Listende" : "Listeye ekle"}
           </button>
           <button className={`btn-sade flex-1 sm:flex-none ${kiyasta ? "border-vurgu text-vurgu-metin" : ""}`} aria-pressed={kiyasta}
-            aria-label={kiyasta ? "Karşılaştırmadan çıkar" : undefined} disabled={!kiyasta && kiyasDolu}
+            aria-label={kiyasta ? "Karşılaştırmadan çıkar" : "Karşılaştırmaya ekle"} disabled={!kiyasta && kiyasDolu}
             title={!kiyasta && kiyasDolu ? `En fazla ${KIYAS_SINIRI} program` : undefined} onClick={() => kiyasDegistir(p)}>
-            {kiyasta ? "Karşılaştırmada" : "Karşılaştırmaya ekle"}
+            {kiyasta ? "Karşılaştırmada" : "Karşılaştır"}
           </button>
         </div>
       </div>

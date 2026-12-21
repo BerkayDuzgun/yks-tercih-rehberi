@@ -28,7 +28,7 @@ export function Karsilastirma() {
   if (!kiyas.length) return (
     <div className="mt-6 border-t border-cizgi pt-6">
       <h2 className="text-lg font-bold">Karşılaştırılacak program seçmedin</h2>
-      <p className="mt-2 mb-5 max-w-prose text-soluk">Program satırlarındaki “Karşılaştırmaya ekle” düğmesiyle en fazla <span className="rakam">{KIYAS_SINIRI}</span> program seçebilirsin.</p>
+      <p className="mt-2 mb-5 max-w-prose text-soluk">Program satırlarındaki “Karşılaştır” düğmesiyle en fazla <span className="rakam">{KIYAS_SINIRI}</span> program seçebilirsin.</p>
       <Link href="/" className="btn-ana">Program ara</Link>
     </div>);
   if (hata) return <p role="alert" className="mt-6 border-l-2 border-vurgu pl-3">Program bilgileri yüklenemedi; sayfayı yenile.</p>;

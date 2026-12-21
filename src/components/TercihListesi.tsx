@@ -92,16 +92,6 @@ export function TercihListesi() {
             {liste.length > bilinen && <span className="text-soluk"><span className="rakam">{liste.length - bilinen}</span> programda değerlendirme yok</span>}</p>
         </div>}
 
-        {harita && <section aria-labelledby="denge-baslik" className="mt-6 border-y border-cizgi py-4">
-          <h2 id="denge-baslik" className="ust">Listenin dengesi</h2>
-          {notlar.length ? <ul className="mt-3 grid gap-4">
-            {notlar.map((n) => (
-              <li key={n.kod + (n.puanTuru ?? "")} className={`border-l-2 pl-3 ${n.derece === "uyari" ? "border-vurgu" : "border-cizgi-alan"}`}>
-                <p className="leading-snug font-semibold">{n.baslik}</p>
-                <p className="mt-1 max-w-prose text-sm text-soluk">{n.metin}{n.puanTuru && <> <Link className="inline-flex min-h-11 items-center font-medium text-metin underline decoration-vurgu decoration-2 underline-offset-4" href={`/?pt=${encodeURIComponent(n.puanTuru)}`}>{n.puanTuru} sıranı gir</Link></>}</p>
-              </li>))}
-          </ul> : <p className="mt-2 max-w-prose text-sm">Belirgin bir denge sorunu görünmüyor. Yine de her satıra gerçekten gitmek isteyeceğin bir program yaz.</p>}
-        </section>}
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button className="btn-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />PDF / Yazdır</button>
@@ -138,6 +128,16 @@ export function TercihListesi() {
               </li>);
           })}
         </ol>
+        {harita && <section aria-labelledby="denge-baslik" className="mt-6 border-y border-cizgi py-4">
+          <h2 id="denge-baslik" className="ust">Listenin dengesi</h2>
+          {notlar.length ? <ul className="mt-3 grid gap-4">
+            {notlar.map((n) => (
+              <li key={n.kod + (n.puanTuru ?? "")} className={`border-l-2 pl-3 ${n.derece === "uyari" ? "border-vurgu" : "border-cizgi-alan"}`}>
+                <p className="leading-snug font-semibold">{n.baslik}</p>
+                <p className="mt-1 max-w-prose text-sm text-soluk">{n.metin}{n.puanTuru && <> <Link className="inline-flex min-h-11 items-center font-medium text-metin underline decoration-vurgu decoration-2 underline-offset-4" href={`/?pt=${encodeURIComponent(n.puanTuru)}`}>{n.puanTuru} sıranı gir</Link></>}</p>
+              </li>))}
+          </ul> : <p className="mt-2 max-w-prose text-sm">Belirgin bir denge sorunu görünmüyor. Yine de her satıra gerçekten gitmek isteyeceğin bir program yaz.</p>}
+        </section>}
         <p className="mt-4 text-sm text-soluk">Bu bir taslaktır. Resmî tercihini yalnızca ÖSYM Aday İşlemleri Sistemi üzerinden yapabilirsin.</p>
       </div>
       <TercihYazdirma liste={liste} harita={harita} siralar={siralar} />

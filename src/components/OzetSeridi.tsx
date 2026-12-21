@@ -14,17 +14,17 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
   );
   return (
     <div style={{ "--bant-yan": "var(--bant-derin)" } as CSSProperties} className="bant yazdirma bg-bant-derin text-bant-soluk">
-      <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
+      <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
         {yukleniyor ? <span>Programlar yükleniyor…</span>
           : sira ? <>
             <span className="whitespace-nowrap">Sıralamanla <Sayac n={ozet.toplam} className="text-white" /> program</span>
-            <span aria-hidden>·</span>{parca(ozet.guvenli, "güvenli", "bg-[#7cc191]")}
-            <span aria-hidden>·</span>{parca(ozet.hedef, "hedef", "bg-[#c9d3f5]")}
-            <span aria-hidden>·</span>{parca(ozet.surpriz, OLASILIK.surpriz.ad.toLocaleLowerCase("tr"), "bg-[#f58a5c]")}
+            {parca(ozet.guvenli, "güvenli", "bg-[#7cc191]")}
+            {parca(ozet.hedef, "hedef", "bg-[#c9d3f5]")}
+            {parca(ozet.surpriz, OLASILIK.surpriz.ad.toLocaleLowerCase("tr"), "bg-[#f58a5c]")}
           </>
           : <>
             <span className="whitespace-nowrap"><Sayac n={ozet.toplam} className="text-white" /> {pt} programı</span>
-            <span aria-hidden>·</span><span>Sıralamanı yaz; güvenli, hedef ve iddialı olanları sayalım.</span>
+            <span>Sıralamanı yaz; güvenli, hedef ve iddialı olanları sayalım.</span>
           </>}
       </div>
     </div>

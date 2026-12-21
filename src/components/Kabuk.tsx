@@ -72,12 +72,12 @@ export function CerezBandi() {
   const onay = useOnay(), hazir = useHazir();
   if (hazir && onay !== "bekliyor") return null;
   return (
-    <div role="region" aria-label="Çerez bilgilendirmesi" data-cerez-bandi className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart p-3 md:bottom-4">
-      <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {REKLAM ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
+    <div role="region" aria-label="Çerez bilgilendirmesi" data-cerez-bandi className={`yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart px-3 py-1.5 md:bottom-4 ${REKLAM ? "" : "flex items-center gap-3"}`}>
+      <p className="min-w-0 flex-1 text-sm leading-snug">{REKLAM ? "Listen ve ayarların bu cihazda saklanır. Reklam çerezleri yalnızca onayınla çalışır." : "Listen bu cihazda kalır; takip çerezi yok."}{" "}
         <Link className="inline-flex min-h-11 items-center underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
-      <div className="mt-2 flex gap-2">{REKLAM
+      <div className={REKLAM ? "mt-1 mb-1.5 flex gap-2" : "shrink-0"}>{REKLAM
         ? <><button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Reddet</button><button className="btn-sade flex-1" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
-        : <button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Anladım</button>}</div>
+        : <button className="btn-sade" onClick={() => yaz("cerez", "gerekli")}>Anladım</button>}</div>
     </div>
   );
 }
