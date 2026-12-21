@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { agirlikliStandart, netDegerleri, ptAgirliklari, standartPuan, bolumleriKur, bolumTasiyor, hamPuan, hedefeNet, kitapcikNeti, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
+import { agirlikliStandart, hamAraligi, siraAraligi, netDegerleri, ptAgirliklari, standartPuan, bolumleriKur, bolumTasiyor, hamPuan, hedefeNet, kitapcikNeti, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
 
 const H = JSON.parse(readFileSync(new URL("../public/data/hesap.json", import.meta.url), "utf8"));
 const Y = H.yerlestirmeDagilim, S = H.sinavDagilim;
@@ -136,4 +136,22 @@ test("kılavuz ağırlıkları (Tablo 1C/1E): her puan türünde toplam %100, A-
   assert.ok("ydt_alm" in ptAgirliklari(H, "DİL", "ydt_alm") && !("ydt" in ptAgirliklari(H, "DİL", "ydt_alm")));
   assert.equal(agirlikliStandart({}, H.testler, null), null);
   assert.equal(H.standartGrup ?? "sonSinif", "sonSinif");
+});
+
+test("tahmini ölçek: koordinatör örneği, aralık ve tam net", { skip: !H.agirlikAralik?.SAY && "ölçek aralığı yok" }, () => {
+  const n = { tyt_tr: 30, tyt_sos: 12, tyt_mat: 25, tyt_fen: 10, ayt_mat: 20, ayt_fiz: 6, ayt_kim: 6, ayt_biy: 6, ayt_edb: 15, ayt_tar1: 6, ayt_cog1: 4 };
+  const bekle = { TYT: [362.1, 360.5, 363.8], SAY: [324.7, 320.5, 328.8], EA: [343.9, 340.8, 346.8] };
+  for (const [pt, [o, a, u]] of Object.entries(bekle)) {
+    const r = hamAraligi(n, H.testler, H.agirlikAralik[pt], H.standartGrup);
+    assert.equal(Math.round(hamPuan(n, H.testler, H.agirlik[pt], H.standartGrup) * 10) / 10, o, pt);
+    assert.deepEqual(r.map((x) => Math.round(x * 10) / 10), [a, u], pt);
+    const tam = Object.fromEntries(Object.keys(H.agirlik[pt].katsayi).map((k) => [k, H.testler[k].soru]));
+    assert.ok(Math.abs(hamPuan(tam, H.testler, H.agirlik[pt], H.standartGrup) - 500) < 0.5, pt + " tam net 500");
+  }
+  // sıra aralığı orta tahmini ve iki ucun sıralarını kapsar
+  const r = hamAraligi(n, H.testler, H.agirlikAralik.SAY, H.standartGrup), o = hamPuan(n, H.testler, H.agirlik.SAY, H.standartGrup);
+  const s = siraAraligi(S.SAY, o, r);
+  for (const p of [o, ...r]) { const x = puandanSira(S.SAY, p); assert.ok(s.alt <= x.alt && s.ust >= x.ust); }
+  assert.ok(s.alt <= s.tahmin && s.tahmin <= s.ust && !s.kesin);
+  assert.equal(hamAraligi(n, H.testler, null), null);
 });

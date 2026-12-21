@@ -8,7 +8,7 @@ import { BrandLogo } from "./BrandLogo";
 import { SERIT } from "./ProgramKarti";
 import { puan as puanBicim, sayi, tarih } from "@/lib/bicim";
 import {
-  SAPMA_NOTU, agirlikliStandart, netDegerleri, ptAgirliklari, standartPuan, bolumTasiyor, bolumleriKur, hamPuan, hedefeNet, kitapcikNeti, obp, obpKatkisi, puandanSira, siradanPuan,
+  SAPMA_NOTU, agirlikliStandart, netDegerleri, ptAgirliklari, standartPuan, bolumTasiyor, bolumleriKur, hamAraligi, hamPuan, siraAraligi, hedefeNet, kitapcikNeti, obp, obpKatkisi, puandanSira, siradanPuan,
   standartGrubu, yerlestirmePuani, type Bolum, type HesapVerisi, type SiraTahmini, type StandartGrup,
 } from "@/lib/hesap";
 import { SITE } from "@/lib/site";
@@ -102,12 +102,25 @@ const netYaz = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits:
 
 function SiraYazisi({ s }: { s: SiraTahmini }) {
   if (s.disarida === "ustte") return <>ilk <span className="rakam">{sayi(s.ust)}</span> içinde</>;
-  if (s.disarida === "altta") return <><span className="rakam">{sayi(s.tahmin)}</span> ve sonrası</>;
+  if (s.disarida === "altta") return <><span className="rakam">{sayi(s.alt)}</span> ve sonrası</>;
   if (s.kesin) return <span className="rakam">{sayi(s.tahmin)}</span>;
   return <>≈ <span className="rakam">{sayi(s.tahmin)}</span> <span className="block text-xs font-medium text-soluk sm:inline">(<span className="rakam">{sayi(s.alt)}–{sayi(s.ust)}</span>)</span></>;
 }
 
-interface Sonuc { ham: number | null; yer: number | null; sira: SiraTahmini | null; dagilim: "yerleştirme" | "sınav" }
+interface Sonuc {
+  ham: number | null; yer: number | null; sira: SiraTahmini | null; dagilim: "yerleştirme" | "sınav";
+  /** Ölçek tahminiyse ham ve yerleştirme puanının aralığı [küçük, büyük] */ hamAralik?: [number, number] | null; yerAralik?: [number, number] | null;
+  tahmini?: boolean;
+}
+
+/** Tahmini puan: "≈ 324,7 (320,5–328,8)"; kesin puan olduğu gibi */
+function PuanYazisi({ p, aralik, veri }: { p: number | null; aralik?: [number, number] | null; veri: "ham" | "yer" }) {
+  const oz = { [`data-${veri}`]: "" };
+  if (p == null || !aralik) return <span className="rakam" {...oz}>{puanBicim(p)}</span>;
+  // Tahminde iki ondalık sahte kesinlik olur: bir ondalık
+  const b1 = (x: number) => x.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return <>≈ <span className="rakam" {...oz}>{b1(p)}</span> <span className="whitespace-nowrap text-xs font-normal text-soluk" data-aralik={veri}>(<span className="rakam">{b1(aralik[0])}–{b1(aralik[1])}</span>)</span></>;
+}
 
 export function Hesaplayici() {
   const { v, hata } = useHesapVerisi();
@@ -146,7 +159,7 @@ export function Hesaplayici() {
     for (const pt of PUAN_TURLERI) {
       r[pt] = null;
       if (!v) continue;
-      let ham: number | null = null, yer: number | null = null;
+      let ham: number | null = null, yer: number | null = null, hamAralik: [number, number] | null = null;
       if (d.mod === "puan") {
         const p = sayiOku(d.puanlar[pt]);
         if (p == null || p < 100 || p > 600) continue;
@@ -156,16 +169,24 @@ export function Hesaplayici() {
         if (!a) continue;
         const anahtar = Object.keys(a.katsayi);
         if (anahtar.some((k) => netler[k] === null)) continue;
-        ham = hamPuan(Object.fromEntries(anahtar.map((k) => [k, netler[k]?.net ?? 0])), v.testler, a, grup);
+        // Hiç doğru/yanlış girilmeden 0 netin puanını sonuç diye gösterme
+        if (!anahtar.some((k) => { const x = d.dy[k]; return !!x && (x[0] > 0 || x[1] > 0); })) continue;
+        const n = Object.fromEntries(anahtar.map((k) => [k, netler[k]?.net ?? 0]));
+        ham = hamPuan(n, v.testler, a, grup);
         if (ham == null) continue;
         yer = yerle(ham);
+        hamAralik = hamAraligi(n, v.testler, v.agirlikAralik?.[pt], grup);
       }
-      const sira = yer != null ? puandanSira(v.yerlestirmeDagilim[pt], yer) : ham != null ? puandanSira(v.sinavDagilim[pt], ham) : null;
-      r[pt] = { ham, yer, sira, dagilim: yer != null ? "yerleştirme" : "sınav" };
+      const yerAralik = hamAralik && yer != null ? hamAralik.map((x) => yerle(x)!) as [number, number] : null;
+      const [dag, orta, uc] = yer != null ? [v.yerlestirmeDagilim[pt], yer, yerAralik] : [v.sinavDagilim[pt], ham, hamAralik];
+      const sira = orta == null ? null : uc ? siraAraligi(dag, orta, uc) : puandanSira(dag, orta);
+      r[pt] = { ham, yer, sira, dagilim: yer != null ? "yerleştirme" : "sınav", hamAralik, yerAralik, tahmini: !!hamAralik || (d.mod === "net" && v.olcek?.[pt]?.yontem === "tahmin") };
     }
     return r;
-  }, [v, d.mod, d.puanlar, d.cins, diploma, diplomaHatali, d.once, netler, grup]);
+  }, [v, d.mod, d.puanlar, d.cins, diploma, diplomaHatali, d.once, netler, grup, d.dy]);
 
+  const olcekTahmini = !!v && SONUC_SIRASI.some((x) => v.olcek?.[x]?.yontem === "tahmin");
+  const olcekYok = v?.agirlik ? SONUC_SIRASI.filter((x) => v.agirlikYuzde?.[x] && !v.agirlik?.[x]) : [];
   // Programlar, hedef ve deneme için seçili puan türü: seçilen türde sonuç yoksa ilk sonuçlu tür
   const pt: PuanTuru = sonuclar[d.pt]?.sira ? d.pt : SONUC_SIRASI.find((x) => sonuclar[x]?.sira) ?? d.pt;
   const sonuc = sonuclar[pt];
@@ -323,14 +344,14 @@ export function Hesaplayici() {
                     <li key={x} data-pt={x}>
                       <button type="button" aria-pressed={secili} disabled={!s?.sira} onClick={() => g({ pt: x })}
                         className={`grid w-full grid-cols-[3.5rem_1fr] items-baseline gap-x-3 border-l-4 px-3 py-3 text-left sm:grid-cols-[4rem_8rem_8rem_1fr] ${secili ? "border-hedef bg-marka-zemin" : "border-transparent enabled:hover:bg-marka-zemin"}`}>
-                        <span className="row-span-2 text-base font-extrabold sm:row-span-1">{x}</span>
+                        <span className="row-span-2 text-base font-extrabold sm:row-span-1">{x}{s?.tahmini && <span className="mt-0.5 block w-fit rounded-full border border-cizgi px-1.5 text-[10px] font-semibold text-soluk" data-tahmin title="Ölçek resmî dağılımdan tahmin edildi">tahmin</span>}</span>
                         <span className="text-xl font-bold sm:order-1" data-sira={s?.sira?.tahmin ?? ""}>
                           <span className="sr-only">başarı sırası </span>{s?.sira ? <SiraYazisi s={s.sira} /> : "—"}</span>
                         <span className="text-xs text-soluk sm:contents">
                           {/* Yerleştirme puanı girildiyse mobilde boş "Ham —" gösterme */}
-                          <span className={`sm:inline sm:text-base sm:text-metin ${s && s.ham == null ? "hidden" : ""}`}><span className="sm:sr-only">Ham </span><span className="rakam" data-ham>{puanBicim(s?.ham ?? null)}</span></span>
-                          <span className={`sm:hidden ${s && s.ham == null ? "hidden" : ""}`}> · </span>
-                          <span className="sm:text-base sm:text-metin"><span className="sm:sr-only">Yerleştirme </span><span className="rakam" data-yer>{puanBicim(s?.yer ?? null)}</span></span>
+                          <span className={`sm:inline sm:text-base sm:text-metin ${s && s.ham == null ? "hidden" : ""}`}><span className="sm:sr-only">Ham </span><PuanYazisi p={s?.ham ?? null} aralik={s?.hamAralik} veri="ham" /></span>
+                          <span className={`sm:hidden ${s && (s.ham == null || s.yer == null) ? "hidden" : ""}`}> · </span>
+                          <span className={`sm:text-base sm:text-metin ${s && s.yer == null && s.ham != null ? "max-sm:hidden" : ""}`}><span className="sm:sr-only">Yerleştirme </span><PuanYazisi p={s?.yer ?? null} aralik={s?.yerAralik} veri="yer" /></span>
                         </span>
                       </button>
                     </li>);
@@ -338,12 +359,13 @@ export function Hesaplayici() {
               </ul>
             </div>
             <p className="mt-2 text-xs text-soluk">
-              Ham: {d.mod === "puan" ? (d.cins === "ham" ? "senin girdiğin" : "yerleştirme puanı girdiğin için ayrıca gösterilmez") : "netlerinden, ÖSYM ağırlıklarıyla"} ·
+              Ham: {d.mod === "puan" ? (d.cins === "ham" ? "senin girdiğin" : "yerleştirme puanı girdiğin için ayrıca gösterilmez") : olcekTahmini ? "netlerinden; kılavuz ağırlıkları ve resmî sayılardan tahmin edilen 100–500 ölçeğiyle (≈ orta değer, parantezde aralık)" : "netlerinden, ÖSYM ağırlıklarıyla"} ·
               Yerleştirme: {d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : `ham puan + OBP × 0,12 (ÖSYM ${PUAN_YILI}-YKS Kılavuzu)`} ·
               Sıra: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler, {sonuc?.dagilim ?? "yerleştirme"} puanı dağılımı.
               {sonucSayisi > 1 && <> Bir satıra basınca aşağıdaki programlar, hedef ve deneme o puan türüne geçer.</>}
             </p>
             {sonucSayisi === 0 && v && <p className="mt-2 text-sm">{d.mod === "puan" ? "Sonucu görmek için yukarıya en az bir puan gir." : v.agirlik ? "Netlerini girince sonuç burada görünür." : "Netten puana hesap resmî ağırlıklar gelince açılacak."}</p>}
+            {d.mod === "net" && v && olcekYok.length > 0 && <p className="mt-2 text-sm" data-olcek-yok>{olcekYok.join(" ve ")} için resmî verilerden güvenilir ölçek kurulamadı; bu {olcekYok.length > 1 ? "türlerde" : "türde"} netten puan gösterilmiyor. Puanını biliyorsan <button className="font-semibold underline underline-offset-4" onClick={() => g({ mod: "puan" })}>Puanımı biliyorum</button> ile sıranı görebilirsin.</p>}
             {sonuc?.dagilim === "sınav" && sira && <p className="mt-2 text-sm text-soluk">Diploma notu girmediğin için sıra OBP katılmamış sınav puanı dağılımından hesaplandı; diploma notunu eklersen yerleştirme sırasına geçer.</p>}
             <p className="mt-2 text-sm text-soluk">{SAPMA_NOTU} Program sıraları {SIRA_YILI} yılına aittir; kıyas yön göstericidir.</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -381,9 +403,9 @@ export function Hesaplayici() {
                     ? <>{hedefPt} puanın tabanın <b className="rakam">{puanBicim(hedefBenim - hedefPuan)}</b> puan üstünde.</>
                     : <>Tabana <b className="rakam">{puanBicim(hedefPuan - hedefBenim)}</b> puan eksiğin var{v && hedefProgram.sira ? <> (o yılın sırasıyla yaklaşık <b className="rakam">{puanBicim(siradanPuan(v.yerlestirmeDagilim[hedefPt], hedefProgram.sira))}</b> yerleştirme puanına denk).</> : "."}</>}</p>)}
                 {d.mod === "net" && (hedefAgirlik
-                  ? oneriler.length ? <ul className="mt-2 list-disc pl-5">{oneriler.map((o, i) => <li key={i}>{Object.keys(o.artis).length
-                      ? Object.entries(o.artis).map(([k, x]) => `${v!.testler[k]!.ad} +${x.toLocaleString("tr-TR")} net`).join(" ve ") : "Mevcut netlerin yetiyor"} <span className="text-soluk">(≈ <span className="rakam">{puanBicim(o.yeniPuan)}</span>)</span></li>)}</ul>
-                    : <p className="mt-2 text-soluk">Kalan soru sayısıyla tek ya da iki testte kapatılabilecek bir seçenek bulunamadı.</p>
+                  ? oneriler.length ? <><ul className="mt-2 list-disc pl-5">{oneriler.map((o, i) => <li key={i}>{Object.keys(o.artis).length
+                      ? Object.entries(o.artis).map(([k, x]) => `${v!.testler[k]!.ad} +${x.toLocaleString("tr-TR")} net`).join(", ").replace(/, ([^,]*)$/, " ve $1") : "Mevcut netlerin yetiyor"} <span className="text-soluk">(≈ <span className="rakam">{puanBicim(o.yeniPuan)}</span>)</span></li>)}</ul>{hedefSonuc?.tahmini && <p className="mt-1 text-xs text-soluk">Öneriler tahmini ölçeğin orta değeriyle hesaplandı.</p>}</>
+                    : <p className="mt-2 text-soluk">Kalan soru sayısıyla bu farkı kapatan bir seçenek yok: tüm testlerde tam net bile yetmiyor.</p>
                   : <p className="mt-2 text-soluk">“Hangi testte kaç net?” önerisi resmî ağırlıklar gelince açılacak.</p>)}
               </div>)}
           </section>
@@ -396,7 +418,7 @@ export function Hesaplayici() {
               <li>Net = doğru − yanlış ÷ 4 (dört yanlış bir doğruyu götürür). İptal edilen sorular hesaba girmez: net, testin geçerli soru sayısını aşamaz; bir kitapçıkta doğru ve yanlış toplamı kitapçıktaki soru sayısını aşamaz.</li>
               <li>Standart puan (SP) = 50 + 10 × (net − ortalama) ÷ standart sapma. Ortalama ve standart sapmalar son sınıf adaylarına göredir ({v?.kaynak ?? "ÖSYM Sayısal Bilgiler"}).</li>
               <li>Ağırlıklı standart puan (A-SAY, A-EA …) = her testin SP&apos;si × puan türündeki yüzde ağırlığı, toplamı ({v?.agirlikKaynak ?? `ÖSYM ${PUAN_YILI}-YKS Kılavuzu`}). ÖSYM bu ara değeri, o puan türünde en küçüğü 100, en büyüğü 500 olacak biçimde doğrusal dönüştürür.
-                <b> 100–500 dönüşüm sabitleri ÖSYM tarafından yayımlanmıyor; gerçek sonuç belgeleriyle ölçekleniyor.</b> {v?.agirlik ? "Ölçek eklendi; netten puan hesabı açık." : "Ölçek henüz eklenmedi; bu yüzden netten puan değil, yalnızca ağırlıklı standart puan gösteriliyor."}
+                <b> 100–500 dönüşüm sabitleri ÖSYM tarafından yayımlanmıyor; gerçek sonuç belgeleriyle ölçekleniyor.</b> {!v?.agirlik ? "Ölçek henüz eklenmedi; bu yüzden netten puan değil, yalnızca ağırlıklı standart puan gösteriliyor." : !olcekTahmini ? "Ölçek gerçek sonuç belgeleriyle kuruldu." : <OlcekDayanak v={v} />}
                 {v?.agirlikYuzde && <AgirlikTablosu v={v} dil={d.dil} />}</li>
               <li>OBP = diploma notu × 5. Yerleştirme puanına OBP × 0,12 eklenir (ÖSYM {PUAN_YILI}-YKS Kılavuzu); geçen yıl bir programa yerleştiysen katsayı yarıya iner, OBP × 0,06 ({PUAN_YILI} tercih kılavuzu s.3, madde 1.3).</li>
               <li>Sıra: ÖSYM&apos;nin yayımladığı yığınsal dağılım tablosunda (“bu puan ve üstünde kaç aday var”) puanının düştüğü 20 puanlık dilim bulunur; dilim içinde aday sayısı doğrusal ve log-doğrusal olarak tahmin edilir; aralık bu iki tahminin %5 genişletilmiş uçlarıdır. Resmî tablonun eşiklerinden biri çıkarılarak yapılan sınamada gerçek sıra 200 denemenin 198'inde bu aralıkta kaldı.</li>
@@ -452,6 +474,19 @@ function SiradanPuan({ v }: { v: HesapVerisi }) {
 }
 
 const AD_KISA: Record<string, string> = { ydt: "YDT" };
+const s1 = (x: number | undefined) => (x == null ? "—" : x.toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+/** Tahmini ölçeğin dayanakları: puan = a × (ağırlıklı standart puan) + b */
+function OlcekDayanak({ v }: { v: HesapVerisi }) {
+  const turler = SONUC_SIRASI.filter((x) => v.olcek?.[x]?.yontem === "tahmin");
+  const yok = SONUC_SIRASI.filter((x) => v.agirlikYuzde?.[x] && !v.agirlik?.[x]);
+  return (
+    <span className="mt-1 block" data-olcek-dayanak>
+      ÖSYM bu sabitleri yayımlamaz; gerçek sonuç belgesi gelirse kesinleşir. O zamana kadar {turler.join(", ")} için ölçek ÖSYM {v.yil}-YKS Sayısal Bilgiler&apos;deki resmî sayılardan tahmin edildi (puan = a × ağırlıklı standart puan + b):
+      <span className="mt-1 block">1) Tam net 500 eder: her puan türünde 500 alan aday var. 2) Ortalama aday, yığınsal dağılımdan çıkan ortalama puanı alır ({turler.map((x) => `${x} ${s1(v.olcek![x]!.dayanak?.ortalamaPuan)}`).join(", ")}). 3) Sınama: 0 net en küçük puan olan 100&apos;e yakın düşmeli ({turler.map((x) => `${x} ${s1(v.olcek![x]!.dayanak?.sifirPuan)}`).join(", ")}).</span>
+      <span className="mt-1 block">Bu yüzden netten puan “≈ orta değer (alt–üst)” diye ve “tahmin” etiketiyle gösterilir; sıra aralığın iki ucundan hesaplanıp genişletilir. “Hedefe kaç net” orta değeri kullanır.{yok.length > 0 && <> {yok.join(" ve ")} için üç dayanak tutarlı çıkmadı; güvenilir ölçek kurulamadığından netten puan gösterilmiyor.</>}</span>
+    </span>
+  );
+}
 /** Kılavuz Tablo 1C/1E yüzde ağırlıkları: satır test, sütun puan türü */
 function AgirlikTablosu({ v, dil }: { v: HesapVerisi; dil: string }) {
   const turler = SONUC_SIRASI.filter((x) => v.agirlikYuzde?.[x]);

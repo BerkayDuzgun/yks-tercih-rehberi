@@ -1,7 +1,7 @@
 # Veri doğrulaması (bağımsız ikinci ayrıştırıcı)
 
 - **Tarih:** 2026-12-21
-- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 8.5 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
+- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 9.4 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
 - **Program verisi:** 21493 kayıt, karşılaştırılan sayısal alan **404890**, fark **0**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (42986 metin alanı).
 - **Koşul metinleri:** kosullar.json'daki 194 metnin 194'i kılavuz PDF'inden okunan metinle harf harf aynı (yalnızca boşluk, satır sonu ve tırnak biçimi yok sayıldı; sayfa numarası ve tekrarlanan üst başlık ayıklandı).
 - **Kimlik alanları:** üniversite adı 21493, üniversite türü 21493, fakülte/yüksekokul 21493 kayıtta ham sütunla (büyük harf, tr) birebir. Şehir ham dosyada ayrı sütun değildir; üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Addan çıkmayan ve elle eşlenen: GEBZE TEKNİK ÜNİVERSİTESİ → Kocaeli; TÜRK-JAPON BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ → İstanbul (scripts/parse_and_build.py CITY_FIX; üniversitelerin merkez illeri).

@@ -21,8 +21,16 @@ export interface HesapVerisi {
   /** Kılavuz Tablo 1C/1E: puan türü → test → yüzde ağırlık (DİL'de "ydt" seçilen dile karşılık gelir) */
   agirlikYuzde?: Partial<Record<HesapPuanTuru, Record<string, number>>>;
   agirlikKaynak?: string;
+  /** Ölçek kesin değilse ağırlığın iki ucu (alt, üst): aynı hesapla iki puan verir. Gerçek belgeyle kalibre edilince yok. */
+  agirlikAralik?: Partial<Record<HesapPuanTuru, [Agirlik, Agirlik]>>;
+  /** 100–500 ölçeği P = a·A + b ve dayanakları; yontem "tahmin" ise sonuç tahmindir */
+  olcek?: Partial<Record<HesapPuanTuru, Olcek>>;
   /** Oturumdaki test kitapçıkları: kitapçıktaki soru, geçerli soru, iptal edilen soru (SB doğru cevap grafiklerinden) */
   bolumler?: Bolum[];
+}
+export interface Olcek {
+  a: number; b: number; aralik?: [[number, number], [number, number]]; yontem?: string;
+  dayanak?: { ortalamaPuan?: number; tamA?: number; sifirPuan?: number; [k: string]: unknown };
 }
 export interface Bolum { ad: string; kitapcik: number; gecerli: number; iptal: number; testler: string[] }
 
@@ -154,6 +162,21 @@ export function hamPuan(netler: Record<string, number>, testler: Record<string, 
   return p;
 }
 
+/** Ağırlık aralığının iki ucuyla ham puan aralığı [küçük, büyük]; aralık yoksa null */
+export function hamAraligi(netler: Record<string, number>, testler: Record<string, TestBilgisi>, uclar: [Agirlik, Agirlik] | null | undefined,
+  grup: StandartGrup = "sonSinif"): [number, number] | null {
+  if (!uclar) return null;
+  const x = hamPuan(netler, testler, uclar[0], grup), y = hamPuan(netler, testler, uclar[1], grup);
+  return x == null || y == null ? null : [Math.min(x, y), Math.max(x, y)];
+}
+
+/** Puan aralığının iki ucundan gelen sıraları ortadaki tahminle birleştirir: aralık her üçünü de kapsar. */
+export function siraAraligi(d: Dagilim, orta: number, uclar: [number, number]): SiraTahmini | null {
+  const m = puandanSira(d, orta), a = puandanSira(d, uclar[1]), b = puandanSira(d, uclar[0]);
+  if (!m || !a || !b) return m;
+  return { ...m, alt: Math.min(m.alt, a.alt, b.alt), ust: Math.max(m.ust, a.ust, b.ust), kesin: false };
+}
+
 export interface NetOnerisi { artis: Record<string, number>; yeniPuan: number }
 /**
  * "Hedefe kaç net?": mevcut netlerle hedef puan arasındaki farkı kapatan birkaç somut seçenek.
@@ -180,6 +203,15 @@ export function hedefeNet(netler: Record<string, number>, hedef: number, testler
     const x = aday[i]!, y = aday[j]!, v = verim(x) + verim(y);
     const g1 = yukari((fark / v)), g2 = g1; // eşit net artışı
     if (g1 <= kalan(x) && g2 <= kalan(y)) sonuc.push({ artis: { [x]: g1, [y]: g2 }, yeniPuan: puanla({ [x]: g1, [y]: g2 }) });
+  }
+  // Tek ya da iki test yetmiyorsa: tüm testlerde kalan sorunun aynı oranı (0,25 adım), ikiye bölerek en küçük oran
+  if (!sonuc.some((s) => s.yeniPuan >= hedef - 1e-9)) {
+    const dagit = (r: number) => Object.fromEntries(aday.map((k) => [k, Math.min(kalan(k), yukari(kalan(k) * r))]).filter(([, x]) => (x as number) > 0));
+    if (puanla(dagit(1)) >= hedef - 1e-9) {
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (puanla(dagit(m)) >= hedef - 1e-9) hi = m; else lo = m; }
+      const artis = dagit(hi); sonuc.push({ artis, yeniPuan: puanla(artis) });
+    }
   }
   return sonuc.filter((s) => s.yeniPuan >= hedef - 1e-9)
     .sort((p, q) => Object.values(p.artis).reduce((s, v) => s + v, 0) - Object.values(q.artis).reduce((s, v) => s + v, 0))
