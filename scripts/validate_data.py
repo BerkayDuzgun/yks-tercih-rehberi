@@ -77,6 +77,12 @@ check(all(len(v) >= 15 and [x[1] for x in v] == sorted(x[1] for x in v) for k in
       "hesap.json: yığınsal dağılımlar monoton")
 check(dict(h["sinavDagilim"]["TYT"])[300] == 417_935 and dict(h["yerlestirmeDagilim"]["SAY"])[450] == 63_669,
       "hesap.json: ÖSYM tablosundan iki nokta birebir")
+ay = h.get("agirlikYuzde") or {}
+check(sorted(ay) == sorted(["TYT", "SAY", "EA", "SÖZ", "DİL"]) and all(abs(sum(v.values()) - 100) < 1e-9 for v in ay.values())
+      and ay["SAY"]["ayt_mat"] == 30 and ay["TYT"]["tyt_tr"] == 33 and ay["SÖZ"]["ayt_fel"] == 9,
+      "hesap.json: kılavuz Tablo 1C/1E ağırlıkları (her puan türünde toplam %100)")
+check(h.get("agirlik") is None or all(pt in h.get("olcek", {}) for pt in h["agirlik"]),
+      "hesap.json: net→puan yalnızca gerçek sonuç belgesiyle ölçeklenmiş puan türlerinde açık")
 bol = {b["ad"]: b for b in h["bolumler"]}
 check(len(bol) == 8 and sorted(x for b in bol.values() for x in b["testler"]) == sorted(k for k in h["testler"] if not k.startswith("ydt"))
       and bol["AYT Matematik"]["kitapcik"] == 40 and bol["AYT Matematik"]["iptal"] == 1 and bol["TYT Türkçe"]["iptal"] == 0,

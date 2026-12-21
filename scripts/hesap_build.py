@@ -16,6 +16,9 @@ import fitz
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SB = ROOT / "data/raw/sb/yks2026_sayisal_bilgiler.pdf"
+KILAVUZ = ROOT / "data/raw/sb/yks2026_basvuru_kilavuzu.pdf"
+# Gerçek ÖSYM sonuç belgelerinden alınan (net → ham puan) örnekleri; yoksa ölçek bilinmez ve net→puan kapalı kalır
+KALIBRASYON = ROOT / "data/raw/sb/kalibrasyon.json"
 OUT = ROOT / "public/data/hesap.json"
 TURLER = ["TYT", "SAY", "SÖZ", "EA", "DİL"]
 TESTLER = {  # PDF'teki ad → kısa kimlik
@@ -98,6 +101,71 @@ def kitapcik(page):
     return seqs[1][-1]
 
 
+TYT4 = ["tyt_tr", "tyt_sos", "tyt_mat", "tyt_fen"]
+TABLO1 = {  # kılavuzdaki satır → sütunların test kimlikleri ("TYT" = A-TYT'deki Tablo 1C oranları)
+    "TYT": TYT4,
+    "SAY": ["TYT", "ayt_mat", "ayt_fiz", "ayt_kim", "ayt_biy"],
+    "EA": ["TYT", "ayt_mat", "ayt_edb", "ayt_tar1", "ayt_cog1"],
+    "SÖZ": ["TYT", "ayt_edb", "ayt_tar1", "ayt_cog1", "ayt_tar2", "ayt_cog2", "ayt_fel", "ayt_dkab"],
+    "DİL": ["TYT", "ydt"],
+}
+
+
+def agirlik_yuzde():
+    """Kılavuz s.47-48 Tablo 1C ve 1E: puan türü başına testlerin yüzde ağırlıkları.
+    Ölçek: standart puanlar (ort. 50, ss 10, son sınıf adaylar) bu ağırlıklarla toplanır, sonra 100-500'e doğrusal dönüştürülür (kılavuz 3.10.1)."""
+    d = fitz.open(KILAVUZ)
+    metin = " ".join(" ".join(d[i].get_text().split()) for i in (50, 51))
+    assert "Tablo 1C" in metin and "Tablo 1E" in metin, "kılavuz sayfaları kaymış"
+    out = {}
+    for pt, keys in TABLO1.items():
+        m = re.search(rf"(?<![\w-]){pt}((?: \d{{1,2}}){{{len(keys)}}})(?!\d)(?= Tablo| Tablo 1D|$| )", metin)
+        assert m, f"{pt} ağırlık satırı bulunamadı"
+        vals = [int(x) for x in m[1].split()]
+        assert sum(vals) == 100, (pt, vals)
+        y = dict(zip(keys, vals))
+        if "TYT" in y:  # TYT payı A-TYT gibi Tablo 1C oranlarıyla dağıtılır
+            pay = y.pop("TYT")
+            tyt = out["TYT"]
+            y = {**{k: pay * tyt[k] / 100 for k in TYT4}, **y}
+        out[pt] = y
+    return out
+
+
+def olcek(yuzde, t):
+    """Gerçek sonuç belgesi örneklerinden 100-500 dönüşümünün a, b sabitleri (her puan türü için en az 2 örnek).
+    Dönüşüm doğrusaldır; 3. örnek varsa artık 0,01 puanı geçmemelidir (yöntemin sınaması)."""
+    if not KALIBRASYON.exists():
+        return {}
+    orn = json.loads(KALIBRASYON.read_text("utf-8"))
+    out = {}
+    for pt, w in yuzde.items():
+        noktalar = []
+        for o in orn:
+            if pt not in o["puan"]:
+                continue
+            netler = dict(o["netler"])
+            if pt == "DİL":
+                netler["ydt"] = netler.get(o.get("ydt", "ydt_ing"), 0)
+            A = 0.0
+            for k, y in w.items():
+                tk = o.get("ydt", "ydt_ing") if k == "ydt" else k
+                n = min(netler.get(k, 0), t[tk]["soru"])
+                A += y / 100 * (50 + 10 * (n - t[tk]["sonSinif"]["ort"]) / t[tk]["sonSinif"]["ss"])
+            noktalar.append((A, o["puan"][pt]))
+        if len(noktalar) < 2:
+            continue
+        n = len(noktalar); mx = sum(a for a, _ in noktalar) / n; my = sum(b for _, b in noktalar) / n
+        sxx = sum((a - mx) ** 2 for a, _ in noktalar)
+        assert sxx > 1, f"{pt}: örnekler birbirine çok yakın"
+        a = sum((x - mx) * (y - my) for x, y in noktalar) / sxx; b = my - a * mx
+        art = max(abs(a * x + b - y) for x, y in noktalar)
+        print(f"ölçek {pt}: a={a:.5f} b={b:.4f} örnek={n} en büyük artık={art:.4f}")
+        assert art < 0.05, f"{pt}: doğrusal dönüşüm örneklere uymuyor (artık {art:.3f}); netler ya da puanlar yanlış girilmiş olabilir"
+        out[pt] = dict(a=a, b=b, ornek=n, artik=round(art, 4))
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     d = fitz.open(SB)
@@ -113,8 +181,18 @@ def main():
     out = dict(
         kaynak="ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)",
         yil=2026, testler=t, bolumler=bolumler, sinavDagilim=sinav, yerlestirmeDagilim=yer,
-        agirlik=None,  # ÖSYM 2026-YKS Kılavuzu gelince doldurulur
+        agirlik=None, standartGrup="sonSinif",
     )
+    if KILAVUZ.exists():
+        y = agirlik_yuzde()
+        out["agirlikYuzde"] = y
+        out["agirlikKaynak"] = "ÖSYM 2026-YKS Kılavuzu, Tablo 1C ve 1E (s.47-48); yöntem 3.10.1 (s.29)"
+        ol = olcek(y, t)
+        if ol:
+            # ham puan = b + Σ a·(w/100)·SP  →  hesap.ts biçimi: sabit + Σ katsayı × standart puan
+            out["agirlik"] = {pt: dict(sabit=o["b"], katsayi={k: o["a"] * v / 100 for k, v in y[pt].items()}) for pt, o in ol.items()}
+            out["olcek"] = ol
+        print("ağırlıklar:", y)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print("testler", len(t), "| sınav dağılımı satır", len(sinav["TYT"]), "| yerleştirme", len(yer["TYT"]))
     print("iptal:", {b["ad"]: b["iptal"] for b in bolumler if b["iptal"]})
