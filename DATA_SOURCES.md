@@ -24,7 +24,7 @@
 - ÖSYM'nin 2026 puan tablolarında başarı sırası yoktur; uygulama 2025 sırasını yılını belirterek gösterir.
 - 2024 başarı sırası eksiktir. İsteğe bağlı `yks2025_kilavuz_tablo3.xls` ve `tablo4.xls` dosyaları eklenirse otomatik işlenir.
 - Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (son derlemede 2025: 6, 2024: 42 kayıt).
-- Şehir, üniversitenin merkezidir; yerleşke farklı olabilir.
+- Şehir, üniversitenin merkezidir; yerleşke farklı olabilir. ÖSYM tablosunda il ayrı sütun değildir: üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Adında il geçmeyen iki üniversite elle eşlenir: Gebze Teknik Üniversitesi → Kocaeli, Türk-Japon Bilim ve Teknoloji Üniversitesi → İstanbul.
 - Ücret durumu ve öğretim dili program adındaki ibareden okunur. İbaresi olmayan devlet programları "Ücretsiz" sayılır.
 - Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.
 - Başarı sırası barajı, programın koşul metnindeki "başarı sırası N bininci" ifadesinden okunur; birden fazlaysa en sıkısı alınır.

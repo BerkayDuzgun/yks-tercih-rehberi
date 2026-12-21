@@ -1,8 +1,10 @@
 # Veri doğrulaması (bağımsız ikinci ayrıştırıcı)
 
 - **Tarih:** 2026-12-21
-- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 8.6 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
+- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 8.2 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
 - **Program verisi:** 21493 kayıt, karşılaştırılan sayısal alan **404830**, fark **0**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (42986 metin alanı).
+- **Koşul metinleri:** kosullar.json'daki 194 metnin 194'i kılavuz PDF'inden okunan metinle harf harf aynı (yalnızca boşluk, satır sonu ve tırnak biçimi yok sayıldı; sayfa numarası ve tekrarlanan üst başlık ayıklandı).
+- **Kimlik alanları:** üniversite adı 21493, üniversite türü 21493, fakülte/yüksekokul 21493 kayıtta ham sütunla (büyük harf, tr) birebir. Şehir ham dosyada ayrı sütun değildir; üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Addan çıkmayan ve elle eşlenen: GEBZE TEKNİK ÜNİVERSİTESİ → Kocaeli; TÜRK-JAPON BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ → İstanbul (scripts/parse_and_build.py CITY_FIX; üniversitelerin merkez illeri).
 - **hesap.json:** karşılaştırılan alan **564**, fark **0**.
 - **Toplam:** 405394 alan, 0 fark.
 - Kayıtlarda kullanılan 194 koşul numarasının 194 tanesinin metni kılavuz PDF'inde bağımsız olarak bulundu; 16 koşulda başarı sırası barajı var (Bk. 143: 250 bin, Bk. 144: 300 bin, Bk. 147: 80 bin, Bk. 148: 100 bin, Bk. 150: 300 bin, Bk. 155: 50 bin, Bk. 162: 100 bin, Bk. 191: 100 bin, Bk. 215: 300 bin, Bk. 216: 225 bin, Bk. 217: 150 bin, Bk. 255: 50 bin, Bk. 307: 130 bin, Bk. 309: 50 bin, Bk. 322: 50 bin, Bk. 349: 40 bin).

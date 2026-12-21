@@ -377,6 +377,9 @@ function puanTablolari(yil) {
       if (s.startsWith("PROGRAM KOD")) bas.kod = c;
       else if (s.startsWith("PUAN TÜR")) bas.pt = c;
       else if (s.startsWith("PROGRAM ADI")) bas.ad = c;
+      else if (s.startsWith("ÜNİVERSİTE TÜR")) bas.tur = c;
+      else if (s.startsWith("ÜNİVERSİTE ADI")) bas.uni = c;
+      else if (s.startsWith("FAKÜLTE")) bas.fak = c;
       else if (c >= g && c < son) {
         if (s === "KONTENJAN") bas.kont = c;
         else if (s === "YERLEŞEN") bas.yer = c;
@@ -391,6 +394,7 @@ function puanTablolari(yil) {
       if (out.has(kod)) throw new Error(`${dosya}: tekrarlayan kod ${kod}`);
       out.set(kod, {
         dosya, satir: rn, sutun: bas, pt: normal(r[bas.pt]), ad: normal(r[bas.ad]),
+        uni: normal(r[bas.uni]), tur: normal(r[bas.tur]), fak: normal(r[bas.fak]),
         kont: sayi(r[bas.kont], true), yer: sayi(r[bas.yer], true), min: sayi(r[bas.min]), max: sayi(r[bas.max]),
       });
     }
@@ -442,6 +446,10 @@ export function kosulBarajlari(yil) {
     else if (icinde && /TABLO[- ]5/.test(bas)) break;
     if (!icinde) continue;
     for (const l of L) {
+      const duz = l.join(" ");
+      if (/^\d{1,3}$/.test(duz)) continue; // sayfa numarası (altlık)
+      if (/YÜKSEKÖĞRETİM\s*PROGRAMLARININ\s*KOŞUL\s*VE\s*AÇIKLAMALARI|KISIM\s*KOŞULLAR/.test(duz.replace(/\s+/g, " "))) { cur = null; continue; } // 1. kısmın sonu: ara notlar koşula eklenmez
+      if (/^TABLO 3 VE TABLO 4.TE YER ALAN/.test(duz.replace(/’/g, "'"))) continue; // her sayfada tekrarlanan üst başlık
       // Satır başı "Bk. N" bazen parçalara bölünür ("Bk" + ". 233", "Bk. 34" + "3"): koşul no en çok 3 hane, başlık kalıbına uyduğu sürece parçaları birleştir
       let k = 0, bas = "";
       while (k < l.length && /^Bk(\s*\.(\s*\d{1,3}\.?)?)?$/.test(bas + l[k])) bas += l[k++];
@@ -452,6 +460,8 @@ export function kosulBarajlari(yil) {
     }
   }
   for (const k of out.values()) {
+    // Son koşul, 1. kısmın kapanış duyurusuyla aynı satır kümesine düşebilir: duyurudan sonrası koşula ait değil
+    k.metin = k.metin.replace(/\s*YÜKSEKÖĞRETİM\s+PROGRAMLARININ\s+KOŞUL\s+VE\s+AÇIKLAMALARI\s+"2\s*KISIM"[\s\S]*$/, " ");
     const m = k.metin.replace(/\s+/g, "").match(/başarısırası(\d+)bininci/);
     k.sinir = m ? +m[1] * 1000 : null;
   }
@@ -555,6 +565,8 @@ async function main() {
     liste?.push(satir);
   };
   const gorulen = new Set(), kullanilanKosul = new Set();
+  const kimlik = { uni: 0, tur: 0, fak: 0, sehir: 0 }, sehirElle = new Map();
+  const TUR_ESLE = { DEVLET: "Devlet", "VAKIF": "Vakıf", KKTC: "KKTC", "YURTDIŞI KAMU": "Yurt Dışı", "YURTDIŞI VAKIF": "Yurt Dışı", "YURTDISI KAMU": "Yurt Dışı", "YURTDISI VAKIF": "Yurt Dışı" };
   for (const [dosya, PT] of Object.entries(DOSYALAR)) {
     const rows = JSON.parse(fs.readFileSync(path.join(PUB, dosya + ".json"), "utf8"));
     for (const r of rows) {
@@ -567,6 +579,19 @@ async function main() {
       kars(kod, PT, "pt", PT, h.pt === PT ? PT : h.pt, yer(h, "pt"), l);
       alanSayisi--; // pt ve ad metin; sayısal alan sayısına katılmaz (ayrıca sayılır)
       kars(kod, PT, "ad", ad === h.ad ? 0 : 1, 0, yer(h, "ad"), null); alanSayisi--;
+      // Üniversite, tür, şehir, fakülte: ortak.json dizinlerinden çözülür, ham sütunla büyük harf (tr) karşılaştırılır
+      {
+        const [uAd, uTur, uSehir] = ortak.universiteler[r[1]], fAd = ortak.fakulteler[r[2]];
+        const UST = (x) => normal(x).toLocaleUpperCase("tr");
+        const hamUni = h.uni.replace(/\s*\(([^)]*)\)\s*$/, ""), parantez = h.uni.match(/\(([^)]*)\)\s*$/)?.[1];
+        kimlik.uni++; if (UST(uAd) !== UST(hamUni)) farklar.push({ kod, pt: PT, alan: "uni", json: uAd, ham: h.uni, kaynak: yer(h, "uni"), ok: false });
+        kimlik.tur++; if (TUR_ESLE[UST(h.tur)] !== uTur) farklar.push({ kod, pt: PT, alan: "tur", json: uTur, ham: h.tur, kaynak: yer(h, "tur"), ok: false });
+        kimlik.fak++; if (UST(fAd) !== UST(h.fak)) farklar.push({ kod, pt: PT, alan: "fak", json: fAd, ham: h.fak, kaynak: yer(h, "fak"), ok: false });
+        // Şehir ham dosyada ayrı sütun değil: üniversite adındaki parantez ya da adın ilk sözcüğü. İkisi de tutmazsa kaynakta il yok (elle eşleme) diye ayrı sayılır.
+        kimlik.sehir++;
+        const adaylar = [parantez, hamUni.split(" ")[0]].filter(Boolean).map(trBuyuk); // "KKTC-LEFKOŞA" = "KKTC – Lefkoşa"
+        if (!adaylar.includes(trBuyuk(uSehir))) sehirElle.set(h.uni, uSehir);
+      }
       if (!g) { farklar.push({ kod, pt: PT, alan: "kılavuz", json: "var", ham: "kılavuz tablosunda yok", ok: false }); continue; }
       kars(kod, PT, "sure", sure, g.sure, `${g.dosya} satır ${g.satir}, sütun ${sutunHarf(g.sutun.sure)}`, l);
       kars(kod, PT, "kosul", kosul, g.kosul, `${g.dosya} satır ${g.satir}, sütun ${sutunHarf(g.sutun.kosul)}`, l);
@@ -597,8 +622,19 @@ async function main() {
   for (const k of eksik) farklar.push({ kod: k, pt: puan[YIL].get(k).pt, alan: "kayıt", json: "yok", ham: `${puan[YIL].get(k).dosya} satır ${puan[YIL].get(k).satir}`, ok: false });
   // Baraj ancak koşul metni okunabildiyse doğrulanmış sayılır
   const metinsiz = [...kullanilanKosul].filter((k) => !kosullar.has(k)).sort((a, b) => a - b);
+  // Koşul metinleri: kosullar.json ile PDF'ten okunan metin, boşluk ve tırnak biçimi dışında birebir
+  const KOSUL_JSON = JSON.parse(fs.readFileSync(path.join(PUB, "kosullar.json"), "utf8"));
+  const kz = (x) => String(x).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, "").toLocaleUpperCase("tr");
+  let kosulMetinEsit = 0;
+  for (const [n, metin] of Object.entries(KOSUL_JSON)) {
+    const p = kosullar.get(+n);
+    if (p && kz(metin) === kz(p.metin)) kosulMetinEsit++;
+    else farklar.push({ kod: `Bk. ${n}`, pt: "", alan: "koşul metni (harf harf)", json: String(metin).slice(0, 60), ham: p ? `s.${p.sayfa}: ${p.metin.slice(0, 60)}` : "PDF'te yok", ok: false });
+  }
   for (const k of metinsiz) farklar.push({ kod: `Bk. ${k}`, pt: "", alan: "koşul metni", json: "kullanılıyor", ham: `yks${YIL}_kilavuz.pdf içinde bulunamadı`, ok: false });
   log(`programlar: ${gorulen.size} kayıt, ${alanSayisi} sayısal alan, ${farklar.length} fark; koşul metni ${kullanilanKosul.size - metinsiz.length}/${kullanilanKosul.size}`);
+  log(`koşul metni harf harf (boşluk ve tırnak biçimi hariç): ${kosulMetinEsit}/${Object.keys(KOSUL_JSON).length}`);
+  log(`kimlik alanları: üniversite ${kimlik.uni}, tür ${kimlik.tur}, fakülte ${kimlik.fak}, şehir ${kimlik.sehir}; ham addan çıkmayan şehir (elle eşleme): ${[...sehirElle].map(([u, s]) => `${u} → ${s}`).join("; ") || "yok"}`);
 
   // ---------- hesap.json
   const H = JSON.parse(fs.readFileSync(path.join(PUB, "hesap.json"), "utf8"));
@@ -657,6 +693,8 @@ async function main() {
     `- **Tarih:** ${TARIH}`,
     `- **Komut:** \`node scripts/dogrula_bagimsiz.mjs\` (Node ${process.versions.node}; bu çalıştırma ${sure} sn). Sıra hata payı testi: \`node --test tests/sira_hata.test.mjs\`.`,
     `- **Program verisi:** ${gorulen.size} kayıt, karşılaştırılan sayısal alan **${alanSayisi}**, fark **${farklar.length}**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (${gorulen.size * 2} metin alanı).`,
+    `- **Koşul metinleri:** kosullar.json'daki ${Object.keys(KOSUL_JSON).length} metnin ${kosulMetinEsit}'i kılavuz PDF'inden okunan metinle harf harf aynı (yalnızca boşluk, satır sonu ve tırnak biçimi yok sayıldı; sayfa numarası ve tekrarlanan üst başlık ayıklandı).`,
+    `- **Kimlik alanları:** üniversite adı ${kimlik.uni}, üniversite türü ${kimlik.tur}, fakülte/yüksekokul ${kimlik.fak} kayıtta ham sütunla (büyük harf, tr) birebir. Şehir ham dosyada ayrı sütun değildir; ${kimlik.sehir - [...sehirElle.keys()].length > 0 ? "üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur" : ""}. Addan çıkmayan ve elle eşlenen: ${[...sehirElle].map(([u, x]) => `${u} → ${x}`).join("; ") || "yok"} (scripts/parse_and_build.py CITY_FIX; üniversitelerin merkez illeri).`,
     `- **hesap.json:** karşılaştırılan alan **${hesapAlan}**, fark **${hesapFark.length}**.`,
     `- **Toplam:** ${alanSayisi + hesapAlan} alan, ${farklar.length + hesapFark.length} fark.`,
     `- Kayıtlarda kullanılan ${kullanilanKosul.size} koşul numarasının ${kullanilanKosul.size - metinsiz.length} tanesinin metni kılavuz PDF'inde bağımsız olarak bulundu; ${[...kosullar.values()].filter((k) => k.sinir).length} koşulda başarı sırası barajı var (${[...kosullar.values()].filter((k) => k.sinir).map((k) => `Bk. ${k.n}: ${k.sinir / 1000} bin`).join(", ")}).`, ``,
