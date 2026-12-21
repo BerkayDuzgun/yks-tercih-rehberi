@@ -82,7 +82,15 @@ check(sorted(ay) == sorted(["TYT", "SAY", "EA", "SÖZ", "DİL"]) and all(abs(sum
       and ay["SAY"]["ayt_mat"] == 30 and ay["TYT"]["tyt_tr"] == 33 and ay["SÖZ"]["ayt_fel"] == 9,
       "hesap.json: kılavuz Tablo 1C/1E ağırlıkları (her puan türünde toplam %100)")
 check(h.get("agirlik") is None or all(pt in h.get("olcek", {}) for pt in h["agirlik"]),
-      "hesap.json: net→puan yalnızca gerçek sonuç belgesiyle ölçeklenmiş puan türlerinde açık")
+      "hesap.json: net→puan yalnızca ölçeği (belge ya da sınanmış tahmin) olan puan türlerinde açık")
+def _p(ag, nets):
+    return ag["sabit"] + sum(w * (50 + 10 * (nets.get(k, 0) - h["testler"][k]["sonSinif"]["ort"]) / h["testler"][k]["sonSinif"]["ss"]) for k, w in ag["katsayi"].items())
+if h.get("agirlik"):
+    tam = {k: v["soru"] for k, v in h["testler"].items()}
+    check(all(abs(_p(ag, tam) - 500) < 0.01 for ag in h["agirlik"].values()), "hesap.json: tam net her açık puan türünde 500 verir")
+    check(all(len(h["agirlikAralik"][pt]) == 2 and _p(h["agirlikAralik"][pt][0], {}) <= _p(h["agirlik"][pt], {}) + 1e-6 <= _p(h["agirlikAralik"][pt][1], {}) + 2e-6
+              for pt in h["agirlik"] if h["olcek"][pt].get("yontem") == "tahmin"), "hesap.json: tahmini ölçeklerde aralık tahmini kapsıyor")
+    check(all(100 <= h["olcek"][pt]["dayanak"].get("sifirPuan", 112) <= 125 for pt in h["agirlik"]), "hesap.json: tahminler üçüncü dayanakla (0 net ≈ en küçük puan) tutarlı")
 bol = {b["ad"]: b for b in h["bolumler"]}
 check(len(bol) == 8 and sorted(x for b in bol.values() for x in b["testler"]) == sorted(k for k in h["testler"] if not k.startswith("ydt"))
       and bol["AYT Matematik"]["kitapcik"] == 40 and bol["AYT Matematik"]["iptal"] == 1 and bol["TYT Türkçe"]["iptal"] == 0,

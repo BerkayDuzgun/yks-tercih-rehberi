@@ -45,7 +45,9 @@ def testler(c):
             vals = []
             while j < len(c) and re.fullmatch(r"[\d.,]+", c[j]):
                 vals.append(c[j]); j += 1
+            n_tum = None
             if len(vals) == 6:
+                n_tum = int(vals[3].replace(".", ""))  # oturumun / dilin geçerli aday sayısı
                 vals = [vals[1], vals[2], vals[4], vals[5]]
             elif len(vals) == 4:
                 vals = [vals[0], vals[1], vals[2], vals[3]]
@@ -54,6 +56,8 @@ def testler(c):
             o1, s1, o2, s2 = map(sayi, vals)
             assert 0 < s1 and 0 < s2, ad
             out[TESTLER[ad]] = dict(ad=ad, soru=int(c[i + 1]), sonSinif=dict(ort=o1, ss=s1), tum=dict(ort=o2, ss=s2))
+            if n_tum:
+                out[TESTLER[ad]]["aday"] = n_tum
             i = j
         else:
             i += 1
@@ -166,6 +170,89 @@ def olcek(yuzde, t):
     return out
 
 
+PAY = 3  # ortalama puanın payı: dilim ortası yaklaşımı ve "puanı hesaplanamayanlar 0 net" varsayımı için ±3 puan
+YDT = ["ydt_alm", "ydt_ara", "ydt_fra", "ydt_ing", "ydt_rus"]
+
+
+def tahmini_olcek(yuzde, t, sinav):
+    """Gerçek sonuç belgesi yokken 100-500 dönüşümünü yalnız resmî sayılardan kestirir (kılavuz 3.10.1: dönüşüm doğrusal).
+
+    İki dayanak:
+      1) Tam puan: her puan türünde 500 alan aday var (s.12 tablosu); bütün testleri tam yapan adayın ağırlıklı puanı 500'e karşılık gelir.
+      2) Ortalama: P = a·A + b doğrusal olduğundan puanı hesaplanan adayların ortalama puanı = a·(ortalama A) + b.
+         Ortalama puan s.12 yığınsal dağılımından (20 puanlık dilimlerin ortası) bulunur. Ortalama A, s.3'teki tüm aday test
+         ortalamalarından; puanı hesaplanamayan (iki testte de 0,5 net altı) adaylar 0 net varsayımıyla çıkarılarak bulunur.
+    Bilinmeyen tek şey AYT/YDT adaylarının TYT ortalamasıdır: tüm adayların ortalaması (alt sınır) ile TYT'nin en iyi N adayının
+    ortalaması (üst sınır) arasında kalır. Tahmin bu aralığın ortası; uçlar "aralik" olarak verilir ve arayüz sonucu aralıkla gösterir."""
+    G = "sonSinif"
+    sp = lambda k, n: 50 + 10 * (n - t[k][G]["ort"]) / t[k][G]["ss"]
+
+    def ortP(pt):
+        d = sinav[pt]; prev = 0; top = 0
+        for x, c in d:
+            top += (x + (0 if x == 500 else 10)) * (c - prev); prev = c
+        return top / d[-1][1], d[-1][1]
+
+    def ustOrt(pt, k):
+        d = sinav[pt]; prev = 0; top = 0; n = 0
+        for x, c in d:
+            m = c - prev; prev = c; al = min(m, k - n)
+            if al <= 0:
+                break
+            top += (x + (0 if x == 500 else 10)) * al; n += al
+        return top / n
+
+    def ortalama(keys, w, nex_sifir, N, Nc, dil=None):
+        """Puanı hesaplanan adayların ortalama ağırlıklı katkısı (keys testleri)."""
+        tum = sum(w[k] / 100 * (sp(k, t[k]["tum"]["ort"]) if k != "ydt" else dil[0]) for k in keys)
+        sifir = sum(w[k] / 100 * (sp(k, 0) if k != "ydt" else dil[1]) for k in keys)
+        return (N * tum - (N - Nc) * sifir) / Nc
+
+    out = {}
+    # TYT
+    wT = yuzde["TYT"]; N = t["tyt_tr"]["aday"]; mP, Nc = ortP("TYT")
+    mA = ortalama(TYT4, wT, True, N, Nc)
+    Af = sum(wT[k] / 100 * sp(k, t[k]["soru"]) for k in TYT4)
+    aT = (500 - mP) / (Af - mA); bT = 500 - aT * Af
+    # TYT'de belirsizlik: ortalama puan ±PAY alınarak aralık
+    ab_T = [[(500 - m) / (Af - mA), 500 - (500 - m) / (Af - mA) * Af] for m in (mP - PAY, mP + PAY)]
+    out["TYT"] = dict(a=aT, b=bT, aralik=ab_T, dayanak=dict(ortalamaPuan=round(mP, 2), ortalamaA=round(mA, 3), tamA=round(Af, 3)))
+    tyt_tum = mA  # puanı hesaplanan tüm TYT adaylarının ortalama A-TYT'si
+    for pt in ("SAY", "EA", "SÖZ", "DİL"):
+        w = yuzde[pt]; mP, Nc = ortP(pt)
+        diger = [k for k in w if k not in TYT4]
+        if pt == "DİL":
+            Ny = sum(t[k]["aday"] for k in YDT)
+            dil_tum = sum(t[k]["aday"] * sp(k, t[k]["tum"]["ort"]) for k in YDT) / Ny
+            dil_sifir = sum(t[k]["aday"] * sp(k, 0) for k in YDT) / Ny
+            diger_ort = ortalama(diger, w, True, Ny, Nc, dil=(dil_tum, dil_sifir))
+            Af_dig = w["ydt"] / 100 * sum(t[k]["aday"] * sp(k, t[k]["soru"]) for k in YDT) / Ny  # dillerin aday ağırlıklı ortalaması
+        else:
+            N = t["ayt_edb"]["aday"]; dil_sifir = 0
+            diger_ort = ortalama(diger, w, True, N, Nc)
+            Af_dig = sum(w[k] / 100 * sp(k, t[k]["soru"]) for k in diger)
+        pay = sum(w[k] for k in TYT4) / 100
+        alt = pay * tyt_tum
+        ust = pay * (ustOrt("TYT", Nc) - bT) / aT
+        Af = sum(w[k] / 100 * sp(k, t[k]["soru"]) for k in TYT4) + Af_dig
+        A0 = sum(w[k] / 100 * sp(k, 0) for k in TYT4) + sum(w[k] / 100 * (sp(k, 0) if k != "ydt" else dil_sifir) for k in diger)
+
+        def ab(tyt, m=mP):
+            a = (500 - m) / (Af - (tyt + diger_ort)); return [a, 500 - a * Af]
+        # Üçüncü dayanak (sınama): hiç neti olmayan adayın puanı en küçük puan olan 100'e yakın olmalı; TYT'de bu 111,7 çıkıyor
+        # ve s.12'de 120 altında yalnız 20 aday var. Aralıktaki TYT payı değerlerinden bu sınamayı geçen (100 ≤ P(0) ≤ 125) olanlar alınır.
+        adaylar = [alt + (ust - alt) * i / 40 for i in range(41)]
+        gecen = [x for x in adaylar if 100 <= ab(x)[0] * A0 + ab(x)[1] <= 125]
+        if not gecen:
+            print(f"tahmini ölçek {pt}: üç dayanak tutarlı değil (P(0) {ab(alt)[0] * A0 + ab(alt)[1]:.1f}…{ab(ust)[0] * A0 + ab(ust)[1]:.1f}); bu puan türü kapalı kalır")
+            continue
+        lo, hi = min(gecen), max(gecen); orta = (lo + hi) / 2
+        out[pt] = dict(a=ab(orta)[0], b=ab(orta)[1], aralik=[ab(hi, mP - PAY), ab(lo, mP + PAY)],
+                       dayanak=dict(ortalamaPuan=round(mP, 2), tytPayAralik=[round(alt, 3), round(ust, 3)], tytPaySecilen=[round(lo, 3), round(hi, 3)],
+                                    tamA=round(Af, 3), sifirPuan=round(ab(orta)[0] * A0 + ab(orta)[1], 1)))
+    return out
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     d = fitz.open(SB)
@@ -188,9 +275,17 @@ def main():
         out["agirlikYuzde"] = y
         out["agirlikKaynak"] = "ÖSYM 2026-YKS Kılavuzu, Tablo 1C ve 1E (s.47-48); yöntem 3.10.1 (s.29)"
         ol = olcek(y, t)
+        tah = tahmini_olcek(y, t, sinav)
+        for pt, o in tah.items():
+            if pt not in ol:  # gerçek belgeyle ölçeklenen türler her zaman önce gelir
+                ol[pt] = dict(o, yontem="tahmin")
+                print(f"tahmini ölçek {pt}: a={o['a']:.4f} b={o['b']:.2f} aralık a {o['aralik'][0][0]:.4f}–{o['aralik'][1][0]:.4f}")
         if ol:
             # ham puan = b + Σ a·(w/100)·SP  →  hesap.ts biçimi: sabit + Σ katsayı × standart puan
             out["agirlik"] = {pt: dict(sabit=o["b"], katsayi={k: o["a"] * v / 100 for k, v in y[pt].items()}) for pt, o in ol.items()}
+            # Aralığın iki ucu da aynı biçimde: arayüz sonucu "≈ X (alt–üst)" gösterir
+            out["agirlikAralik"] = {pt: [dict(sabit=b, katsayi={k: a * v / 100 for k, v in y[pt].items()}) for a, b in o["aralik"]]
+                                    for pt, o in ol.items() if "aralik" in o}
             out["olcek"] = ol
         print("ağırlıklar:", y)
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
