@@ -43,10 +43,10 @@ export function AyrintiSekmeler({ p, gec }: { p: Program; gec: (q: Program) => v
 
 function Genel({ p }: { p: Program }) {
   const bilgi: [string, string, boolean?][] = [["Üniversite", p.uni], ["Fakülte / MYO", p.fak], ["Şehir", p.sehir],
-    ["Üniversite türü", p.tur], ["Puan türü", p.pt], ["ÖSYM kodu", p.kod, true], ["Öğretim süresi", `${p.sure} yıl`],
+    ["Üniversite türü", p.tur], ["Puan türü", p.pt], ["ÖSYM kodu", p.kod, true], ["Öğretim süresi", `${p.sure} yıl (${PUAN_YILI} kılavuzu)`],
     ["Ücret durumu", p.ucret ?? "Program adında belirtilmemiş"], ["Öğretim dili", p.dil ?? "Program adında belirtilmemiş"],
     [`${PUAN_YILI} tavan puanı`, puan(p.son.max), true],
-    ["Başarı sırası barajı", p.baraj ? `İlk ${sayi(p.baraj)}` : "Yok", !!p.baraj]];
+    [`Başarı sırası barajı (${PUAN_YILI} kılavuzu)`, p.baraj ? `İlk ${sayi(p.baraj)}` : "Yok", !!p.baraj]];
   return (
     <>
       <SiraOlcegi p={p} />
@@ -105,7 +105,7 @@ function Gecmis({ p }: { p: Program }) {
           {[...p.yillar, ...(yenidenAcildi(p) && !p.yillar.some((y) => y.yil === SIRA_YILI) ? [SIRA_YILI] : [])]
             .sort((x, z) => (typeof z === "number" ? z : z.yil) - (typeof x === "number" ? x : x.yil)).map((y) => typeof y === "number" ? (
             <tbody key={y} className="border-b border-cizgi">
-              <tr><th scope="row" className="rakam py-2 pr-3 font-semibold">{y}</th><td colSpan={5} className="py-2 text-xs font-semibold text-soluk">Program bu yıl açılmadı (kılavuzda kontenjan yok).</td></tr>
+              <tr><th scope="row" className="rakam py-2 pr-3 font-semibold">{y}</th><td colSpan={5} className="py-2 text-xs font-semibold text-soluk">Program bu yıl açılmadı (ÖSYM yerleştirme sonuçlarında yok).</td></tr>
             </tbody>) : (
             <tbody key={y.yil} className="border-b border-cizgi">
               <tr className="rakam [&>td]:py-2 [&>td]:pr-3 [&>td]:text-right">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { OLASILIK, PUAN_TURLERI, PUAN_YILI, SIRA_YILI, araligi, olasilik, programlar, type Olasilik, type Program, type PuanTuru } from "@/lib/data";
 import { ayrintiAc } from "@/lib/ayrintiUrl";
+import { AdSlot } from "./AdSlot";
 import { BrandLogo } from "./BrandLogo";
 import { SERIT } from "./ProgramKarti";
 import { puan as puanBicim, sayi, tarih } from "@/lib/bicim";
@@ -273,6 +274,7 @@ export function Hesaplayici() {
       </section>
 
       {hata && <p role="alert" className="mx-auto max-w-6xl px-4 pt-6">Hesap verisi yüklenemedi; sayfayı yenile.</p>}
+      {!v && !hata && <p role="status" className="mx-auto max-w-6xl px-4 pt-6 text-sm text-soluk motion-safe:animate-pulse">ÖSYM dağılım tabloları yükleniyor…</p>}
 
       {d.mod === "net" && v && (
         <section aria-labelledby="netler-baslik" className="yazdirma mx-auto max-w-6xl scroll-mt-20 px-4 pt-6">
@@ -337,7 +339,7 @@ export function Hesaplayici() {
             </div>
             <p className="mt-2 text-xs text-soluk">
               Ham: {d.mod === "puan" ? (d.cins === "ham" ? "senin girdiğin" : "yerleştirme puanı girdiğin için ayrıca gösterilmez") : "netlerinden, ÖSYM ağırlıklarıyla"} ·
-              Yerleştirme: {d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : "ham puan + OBP × 0,12 (kılavuz s.15)"} ·
+              Yerleştirme: {d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : "ham puan + OBP × 0,12 (ÖSYM 2026-YKS Kılavuzu)"} ·
               Sıra: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler, {sonuc?.dagilim ?? "yerleştirme"} puanı dağılımı.
               {sonucSayisi > 1 && <> Bir satıra basınca aşağıdaki programlar, hedef ve deneme o puan türüne geçer.</>}
             </p>
@@ -354,6 +356,8 @@ export function Hesaplayici() {
           </section>
 
           {sira && <UygunOnizleme pt={pt} sira={sira.tahmin} u={uygun} adres={programAdresi} git={programlaraGit} />}
+          {/* Hesap sonucunun ve uygun programların altında; giriş alanlarından ve düğmelerden uzak */}
+          {sira && <AdSlot yer="sonuc" className="mt-10" />}
 
           <section aria-labelledby="hedef-baslik" className="mt-10">
             <h2 id="hedef-baslik" className="ust mb-2">Hedefe ne kadar var?</h2>
@@ -382,13 +386,15 @@ export function Hesaplayici() {
               </div>)}
           </section>
 
+          {v && <SiradanPuan v={v} />}
+
           <details className="mt-10 border-t border-cizgi pt-4">
             <summary className="min-h-11 font-semibold">Nasıl hesaplandı?</summary>
             <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
               <li>Net = doğru − yanlış ÷ 4 (dört yanlış bir doğruyu götürür). İptal edilen sorular hesaba girmez: net, testin geçerli soru sayısını aşamaz; bir kitapçıkta doğru ve yanlış toplamı kitapçıktaki soru sayısını aşamaz.</li>
               <li>Ham puan, testlerin standart puanlarının ÖSYM {PUAN_YILI}-YKS Kılavuzu&apos;ndaki puan türü ağırlıklarıyla toplanmasıdır. Standart puan = 50 + 10 × (net − ortalama) ÷ standart sapma; ortalama ve standart sapmalar {v?.kaynak ?? "ÖSYM Sayısal Bilgiler"} belgesinden. {v?.agirlik ? "" : "Ağırlıklar henüz eklenmedi; bu adım şimdilik kapalı."}</li>
-              <li>OBP = diploma notu × 5. Yerleştirme puanına OBP × 0,12 eklenir; geçen yıl bir programa yerleştiysen OBP × 0,06 (kılavuz s.15).</li>
-              <li>Sıra: ÖSYM&apos;nin yayımladığı yığınsal dağılım tablosunda (“bu puan ve üstünde kaç aday var”) puanının düştüğü 20 puanlık dilim bulunur; dilim içinde aday sayısı doğrusal ve log-doğrusal olarak tahmin edilir, ikisi aralığın uçlarıdır.</li>
+              <li>OBP = diploma notu × 5. Yerleştirme puanına OBP × 0,12 eklenir (ÖSYM {PUAN_YILI}-YKS Kılavuzu); geçen yıl bir programa yerleştiysen katsayı yarıya iner, OBP × 0,06 ({PUAN_YILI} tercih kılavuzu s.3, madde 1.3).</li>
+              <li>Sıra: ÖSYM&apos;nin yayımladığı yığınsal dağılım tablosunda (“bu puan ve üstünde kaç aday var”) puanının düştüğü 20 puanlık dilim bulunur; dilim içinde aday sayısı doğrusal ve log-doğrusal olarak tahmin edilir; aralık bu iki tahminin %5 genişletilmiş uçlarıdır. Resmî tablonun eşiklerinden biri çıkarılarak yapılan sınamada gerçek sıra 200 denemenin 198'inde bu aralıkta kaldı.</li>
               <li>Programlarla kıyas: program sayfalarındaki başarı sıraları {SIRA_YILI} yılına aittir (kılavuzda bir önceki yılın sırası yayımlanır).</li>
             </ol>
           </details>
@@ -415,6 +421,28 @@ export function Hesaplayici() {
         </aside>
       </div>
     </>
+  );
+}
+
+/** Ters yön: hedeflenen başarı sırası için her puan türünde yaklaşık yerleştirme puanı (aynı ÖSYM dağılımı) */
+function SiradanPuan({ v }: { v: HesapVerisi }) {
+  const [s, setS] = useState("");
+  const n = Number(s.replace(/\D/g, "")) || null;
+  return (
+    <section aria-labelledby="ters-baslik" className="mt-10">
+      <h2 id="ters-baslik" className="ust mb-2">Hedef sıra için gereken puan</h2>
+      <label className="block max-w-xs text-sm font-semibold">Hedeflediğin başarı sırası
+        <input className="alan rakam mt-1" inputMode="numeric" autoComplete="off" placeholder="Örn. 50.000" value={n ? n.toLocaleString("tr-TR") : ""}
+          onChange={(e) => setS(e.target.value.slice(0, 11))} /></label>
+      {n && <ul className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-kose border border-cizgi bg-cizgi sm:grid-cols-5" data-ters>
+        {SONUC_SIRASI.map((x) => {
+          const d = v.yerlestirmeDagilim[x], p = siradanPuan(d, n), son = d[d.length - 1]!;
+          return <li key={x} className="bg-kart p-3"><span className="block text-xs font-bold">{x}</span>
+            <span className="rakam text-lg font-bold" data-puan={p ?? ""}>{n > son[1] ? <>&lt; {puanBicim(son[0])}</> : <>≈ {puanBicim(p)}</>}</span></li>;
+        })}
+      </ul>}
+      <p className="mt-2 text-xs text-soluk">Yerleştirme puanı (OBP dahil). ÖSYM {v.yil}-YKS Sayısal Bilgiler&apos;deki 20 puanlık dağılımda doğrusal ara değer; dilim içinde birkaç puan sapabilir. Gelecek yılın puan ölçeği farklı olabilir.</p>
+    </section>
   );
 }
 
@@ -520,7 +548,7 @@ function UygunOnizleme({ pt, sira, u, adres, git }: { pt: PuanTuru; sira: number
         : <>
           <p className="text-sm" data-uygun={u.toplam}>Yaklaşık <b className="rakam">{sayi(sira)}</b> sırayla <b className="rakam">{sayi(u.toplam)}</b> program:{" "}
             <b className="rakam text-guvenli">{sayi(u.say.guvenli)}</b> güvenli · <b className="rakam text-hedef">{sayi(u.say.hedef)}</b> hedef · <b className="rakam text-surpriz">{sayi(u.say.surpriz)}</b> iddialı
-            <span className="text-soluk"> ({SIRA_YILI} son sırası <span className="rakam">{sayi(araligi(sira)[0])}–{sayi(araligi(sira)[1])}</span>, barajı geçilenler)</span></p>
+            <span className="text-soluk"> ({SIRA_YILI} son sırası <span className="rakam">{sayi(araligi(sira)[0])}–{sayi(araligi(sira)[1])}</span>, yani senin sıranın %80'i ile %130'u arası; barajı geçilenler)</span></p>
           {u.ornek.length > 0 && <ul className="mt-3 divide-y divide-cizgi border-y border-cizgi">
             {u.ornek.map(({ p, o }) => (
               <li key={p.kod} className={`border-l-4 ${SERIT[o]}`}>

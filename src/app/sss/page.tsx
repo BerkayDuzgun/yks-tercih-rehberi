@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { AdSlot } from "@/components/AdSlot";
 import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta("YKS tercih rehberi ve sık sorulan sorular – Bölüm Yolu", "Kaç tercih yapılır, sıralama mı puan mı önemli, başarı sırası barajları ve ek yerleştirme: YKS tercih döneminin temel soruları.", "/sss/");
 
@@ -27,7 +29,10 @@ export default function Sayfa() {
       <p className="ust">Rehber · 2026 kılavuzu</p>
       <h1>YKS tercih rehberi</h1>
       <p>Tercih döneminde en çok karıştırılan konular. Kurallar ÖSYM&apos;nin 2026 tercih kılavuzuna göre yazıldı; yeni yılın kılavuzu yayımlanınca onu esas al.</p>
-      {SORULAR.map(([q, a]) => <section key={q}><h2>{q}</h2><p>{a}</p></section>)}
+      {SORULAR.map(([q, a], i) => <Fragment key={q}>
+        <section><h2>{q}</h2><p>{a}</p></section>
+        {(i === 4 || i === 9) && <AdSlot yer="icerik" />}
+      </Fragment>)}
     </article>
   );
 }

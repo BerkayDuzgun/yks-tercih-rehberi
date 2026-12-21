@@ -67,7 +67,7 @@ export function obp(diploma: number): number | null {
   return diploma * 5;
 }
 
-/** OBP katkısı (kılavuz s.15): OBP × 0,12; önceki yıl bir programa yerleştiyse OBP × 0,06. */
+/** OBP katkısı (ÖSYM 2026-YKS Kılavuzu): OBP × 0,12; önceki yıl bir programa yerleştiyse katsayı yarıya iner, OBP × 0,06 (2026 tercih kılavuzu s.3, md. 1.3). */
 export function obpKatkisi(o: number, oncekiYilYerlesti = false): number {
   return o * (oncekiYilYerlesti ? 0.06 : 0.12);
 }
@@ -79,6 +79,9 @@ export function yerlestirmePuani(ham: number, diploma: number | null, oncekiYilY
 }
 
 // ---------- Puan → sıra ----------
+
+/** Sıra aralığının göreli genişletme payı (ölçüm: data/DOGRULAMA.md) */
+export const ARALIK_PAYI = 1.05;
 
 export interface SiraTahmini {
   /** En olası sıra (doğrusal ve log-doğrusal tahminin ortası) */ tahmin: number;
@@ -108,7 +111,9 @@ export function puandanSira(d: Dagilim, puan: number): SiraTahmini | null {
     const t = (p1 - puan) / (p1 - p2); // 0 → üst eşik, 1 → alt eşik
     const dogrusal = n1 + t * (n2 - n1);
     const logd = Math.exp(Math.log(Math.max(n1, 1)) + t * (Math.log(Math.max(n2, 1)) - Math.log(Math.max(n1, 1))));
-    const alt = Math.round(Math.min(dogrusal, logd)), ust = Math.round(Math.max(dogrusal, logd));
+    // İki yöntemin uçları %5 genişletilir (dilim sınırlarını aşmadan): 40 puanlık dilimde sınamada kapsama %65 → %99
+    // (tests/sira_hata.test.mjs, data/DOGRULAMA.md). Gerçek sıra yığınsal tablonun iki eşiği arasında olmak zorundadır.
+    const alt = Math.round(Math.max(n1, Math.min(dogrusal, logd) / ARALIK_PAYI)), ust = Math.round(Math.min(n2, Math.max(dogrusal, logd) * ARALIK_PAYI));
     return { tahmin: Math.round((dogrusal + logd) / 2), alt, ust, kesin: false, disarida: null, dilim: [p1, p2] };
   }
   return null;

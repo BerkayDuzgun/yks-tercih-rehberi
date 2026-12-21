@@ -55,6 +55,21 @@ Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şun
 
 `.env.example` dosyasını `.env.local` olarak kopyalayın. Yayından önce `NEXT_PUBLIC_SITE_URL` mutlaka tanımlanmalıdır; canonical ve site haritası adresleri buna göre üretilir.
 
+## Reklam (Google AdSense)
+
+Kimlik tanımlı değilse sitede hiçbir reklam alanı oluşmaz. Ayrıntılı kurallar: `_ortak/REKLAM.md`.
+
+| Değişken | Anlamı |
+|---|---|
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | Yayıncı kimliği (`ca-pub-…`). Tanımlıysa `google-adsense-account` meta etiketi ve `out/ads.txt` üretilir |
+| `NEXT_PUBLIC_ADSENSE_SLOT` | Genel reklam birimi; yerin kendi slotu yoksa kullanılır |
+| `NEXT_PUBLIC_ADSENSE_SLOT_LISTE`, `_SONUC`, `_YAN`, `_ICERIK` | Yer başına reklam birimi |
+| `NEXT_PUBLIC_REKLAM_ONIZLEME=1` | Kimlik olmadan kesikli “Reklam alanı” kutularıyla yerleşimi gösterir |
+
+Yerler: sonuç listesinde 6. karttan sonra ve her 12 kartta bir (en çok 3, tablo görünümünde yok), sonuç listesinin ve puan hesabının altında, ≥1280 px'te filtrelerin altında yapışkan 300×600, rehberde (SSS) bölümler arasında en çok 2. Reklam betiği yalnızca çerez bandında “Kabul et” seçilince ve ilk alan görünür olunca yüklenir; “Reddet” seçilirse alan hiç çizilmez.
+
+**Otomatik reklamlar kapalı tutulmalı.** AdSense panelinde Otomatik reklamlar (özellikle mobil sabit/anchor ve tam ekran/vignette) açılırsa kullanımı engeller; yalnızca yukarıdaki reklam birimlerini kullanın.
+
 ## Yayınlama
 
 - **Vercel:** Depoyu içe aktarın, ortam değişkenlerini ekleyin. Next.js otomatik algılanır.

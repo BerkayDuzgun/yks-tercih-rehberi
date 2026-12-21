@@ -6,7 +6,9 @@ export default function Sayfa() {
     <h2>Gerekli depolama</h2>
     <p>Sıralaman, listelerin ve görünüm tercihin çerez yerine tarayıcının yerel depolamasında “yks:” ön ekiyle saklanır. Sitenin çalışması için gereklidir ve takip amacı taşımaz.</p>
     <h2>Reklam çerezleri</h2>
-    <p>{REKLAM ? "Google AdSense çerezleri yalnızca “Kabul et” seçeneğini kullandığında devreye girer." : "Sitede şu anda reklam veya analiz çerezi bulunmuyor."}</p>
+    {REKLAM
+      ? <p>Google AdSense ve iş ortakları reklam göstermek ve ölçmek için çerez kullanır. Bu çerezler yalnızca çerez bandında “Kabul et”i seçtiğinde devreye girer; “Reddet” dersen reklam betiği hiç yüklenmez ve reklam alanı gösterilmez. Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com">Google reklam ayarlarından</a> kapatabilirsin. Üçüncü taraf satıcılar ve reklam ağları da bu çerezleri kullanabilir.</p>
+      : <p>Sitede şu anda reklam veya analiz çerezi bulunmuyor.</p>}
     <h2>Tercihini değiştirme</h2>
     <p>Kaydedilen tüm bilgileri tarayıcının site ayarlarından silebilirsin. Bu işlem tercih listeni de siler.</p>
     <OnayiSifirla />

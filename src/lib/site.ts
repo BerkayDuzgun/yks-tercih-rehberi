@@ -5,13 +5,23 @@ export const SITE = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   base: (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, ""),
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
-  adClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
-  adSlot: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "",
+  adClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT || process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "",
 };
+/** Reklam yerleri (_ortak/REKLAM.md). Yerin kendi slotu yoksa genel NEXT_PUBLIC_ADSENSE_SLOT kullanılır. */
+export type ReklamYeri = "liste" | "sonuc" | "yan" | "icerik";
+const GENEL_SLOT = process.env.NEXT_PUBLIC_ADSENSE_SLOT || process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID || "";
+export const REKLAM_SLOT: Record<ReklamYeri, string> = {
+  liste: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LISTE || GENEL_SLOT,
+  sonuc: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SONUC || GENEL_SLOT,
+  yan: process.env.NEXT_PUBLIC_ADSENSE_SLOT_YAN || GENEL_SLOT,
+  icerik: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ICERIK || GENEL_SLOT,
+};
+/** Önizleme: kimlik olmadan kesikli "Reklam alanı" kutuları (yerleşimi görmek için) */
+export const REKLAM_ONIZLEME = process.env.NEXT_PUBLIC_REKLAM_ONIZLEME === "1";
 /** Mutlak adreslerin kökü: alan adı + (GitHub Pages için) alt yol */
 export const KOK = SITE.url + SITE.base;
-/** Reklam ancak hem yayıncı hem reklam birimi kimliği tanımlıysa açılır; onay bandı ve yasal metinler de buna bakar */
-export const REKLAM = !!SITE.adClient && !!SITE.adSlot;
+/** Gerçek reklam: yayıncı kimliği ve en az bir yerin slotu tanımlı. Onay bandı ve yasal metinler buna bakar (önizleme reklam değildir). */
+export const REKLAM = !!SITE.adClient && Object.values(REKLAM_SLOT).some(Boolean);
 /** Yasal sayfaların son güncellenme tarihi */
 export const YASAL_GUNCELLEME = "20 Aralık 2026";
 

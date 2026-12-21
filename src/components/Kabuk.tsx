@@ -74,7 +74,7 @@ export function CerezBandi() {
       <p className="text-sm">Listen ve ayarların bu cihazda saklanır. {REKLAM ? "Reklam çerezleri yalnızca onayınla çalışır." : "Takip veya reklam çerezi kullanmıyoruz."}{" "}
         <Link className="inline-flex min-h-11 items-center underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
       <div className="mt-2 flex gap-2">{REKLAM
-        ? <><button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Yalnızca gerekli</button><button className="btn-sade flex-1" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
+        ? <><button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Reddet</button><button className="btn-sade flex-1" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
         : <button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Anladım</button>}</div>
     </div>
   );

@@ -1,13 +1,13 @@
 "use client";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X } from "lucide-react";
 import Link from "next/link";
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
 import { SIRALAMA_OLCUTLERI, dizinHazirla, dogalYon, sirala, sozcukler, type Sirala, type Yon } from "@/lib/arama";
 import { ayrintiAc, ayrintiKodu } from "@/lib/ayrintiUrl";
 import { KIYAS_SINIRI, TERCIH_SINIRI, siraYaz, useKiyas, useListe, usePuanTuru, useSiralar, yaz } from "@/lib/store";
 import { liste, sayiOku, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
-import { AdSlot } from "./AdSlot";
+import { AdSlot, useReklam } from "./AdSlot";
 import { GENEL_KONTENJAN_NOTU } from "./Ayrinti";
 import { BosDurum, type Oneri } from "./BosDurum";
 import { OzetSeridi, type Ozet } from "./OzetSeridi";
@@ -320,6 +320,7 @@ export function Kesif() {
   const listedekiler = useMemo(() => new Set(listeK.map((x) => x.kod)), [listeK]);
   const kiyastakiler = useMemo(() => new Set(kiyas.map((x) => x.kod)), [kiyas]);
   const tablo = d.gorunum === "tablo";
+  const { goster: yanReklam } = useReklam("yan");
 
   return (
     <>
@@ -370,12 +371,16 @@ export function Kesif() {
       </div>
       <OzetSeridi ozet={ozet} sira={sira} pt={pt} yukleniyor={!veri && !hata} />
 
-      <div className="mx-auto max-w-6xl px-4 pb-4 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10 md:pt-6">
-        <aside aria-label="Filtreler" className="hidden md:sticky md:top-4 md:block md:max-h-[calc(100dvh-2rem)] md:self-start md:overflow-y-auto md:overscroll-contain md:border-r md:border-cizgi md:pr-6">
+      {/* ≥1280px'te yan reklam varsa sol sütun 300px olur: filtreler akar, reklam altında yapışkan kalır */}
+      <div className={`mx-auto max-w-6xl px-4 pb-4 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10 md:pt-6 ${yanReklam ? "xl:grid-cols-[300px_minmax(0,1fr)]" : ""}`}>
+        <div className="hidden md:block">
+        <aside aria-label="Filtreler" className={`md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:overflow-y-auto md:overscroll-contain md:border-r md:border-cizgi md:pr-6 ${yanReklam ? "xl:static xl:max-h-none xl:overflow-visible" : ""}`}>
           <div className="mb-1 flex items-center justify-between"><h2 className="text-base font-bold">Filtreler</h2>
             <button className="btn px-2 font-medium underline underline-offset-4" onClick={temizle}>Temizle</button></div>
           <FiltreFormu f={f} guncelle={guncelle} veri={veri ?? []} />
         </aside>
+        <AdSlot yer="yan" className="sticky top-4 mt-8" />
+        </div>
         <section aria-label="Sonuçlar" className="min-w-0 pt-3 md:pt-0">
           <div className="relative -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
             {hizli.map(([ad, secili, yap]) => <button key={ad} className="hap" aria-pressed={secili} onClick={yap}>{ad}</button>)}
@@ -406,7 +411,7 @@ export function Kesif() {
             </div>
           </div>
           {sira && f.aralik === "akilli" && <p className="mt-3 border-l-2 border-vurgu pl-3 text-sm">
-            {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar.{" "}
+            {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan (sıranın %80'i ile %130'u arası) ve barajını geçtiğin programlar.{" "}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
           {/* Pasif "ekle" düğmelerinin nedeni: dokunmatik ekranda title görünmediği için bir kez yazılır */}
           {(listeK.length >= TERCIH_SINIRI || kiyas.length >= KIYAS_SINIRI) && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">
@@ -420,9 +425,13 @@ export function Kesif() {
                 kiyastakiler={kiyastakiler} kiyasDolu={kiyas.length >= KIYAS_SINIRI} /></div>
             : <ul>
               {!veri && !hata && Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden className="h-36 border-b border-cizgi bg-kart/60 motion-safe:animate-pulse" />)}
-              {!tablo && sonuc.slice(0, adet).map((p) => (
-                <ProgramKarti key={p.kod} p={p} sira={sira} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyastakiler.has(p.kod)}
-                  listeDolu={listeK.length >= TERCIH_SINIRI} kiyasDolu={kiyas.length >= KIYAS_SINIRI} />))}
+              {!tablo && sonuc.slice(0, adet).map((p, i) => (
+                <Fragment key={p.kod}>
+                <ProgramKarti p={p} sira={sira} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyastakiler.has(p.kod)}
+                  listeDolu={listeK.length >= TERCIH_SINIRI} kiyasDolu={kiyas.length >= KIYAS_SINIRI} />
+                {/* Araya giren reklam: 6. karttan sonra, sonra her 12 kartta bir, en çok 3; sonraki kart varsa */}
+                {(i === 5 || i === 17 || i === 29) && i < Math.min(adet, sonuc.length) - 1 && <AdSlot yer="liste" />}
+                </Fragment>))}
             </ul>}
           {veri && !sonuc.length && <BosDurum oneriler={oneri} temizle={temizle} />}
           {sonuc.length > adet && <button className="btn-sade mt-6 w-full" onClick={() => setAdet((n) => n + SAYFA)}>Daha fazla yükle (<span className="rakam">{sayi(sonuc.length - adet)}</span> kaldı)</button>}
@@ -431,7 +440,7 @@ export function Kesif() {
           {veri && <p className="mt-4 text-sm text-soluk">
             {sira && <>Güvenli, Hedef ve İddialı etiketleri {SIRA_YILI} verisine dayanır; yerleşme garantisi değildir. </>}
             Kontenjanı dolmayan ve yeni açılan programlar her sıralamada en sondadır. Kartlardaki çizgi taban puanının {PUAN_YILI - 2}–{PUAN_YILI} seyridir: {PUAN_OLCEK_NOTU}</p>}
-          <AdSlot />
+          {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
         </section>
       </div>
 

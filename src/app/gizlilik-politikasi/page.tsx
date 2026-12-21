@@ -15,7 +15,7 @@ export default function Sayfa() {
     <p>E-postayla yazarsan adresin ve mesajın yalnızca sana yanıt vermek için kullanılır ve üçüncü kişilerle paylaşılmaz.</p>
     <h2>Reklam ve analiz</h2>
     {REKLAM
-      ? <p>Onay verirsen Google AdSense reklam göstermek ve ölçmek için çerez kullanabilir. Google ve iş ortakları önceki ziyaretlerine göre reklam sunabilir. Kişiselleştirmeyi <a href="https://adssettings.google.com">Google reklam ayarlarından</a> kapatabilirsin. Onay vermezsen reklam betiği yüklenmez. Reklam hizmeti kullanıldığında veriler Google'ın yurt dışındaki sunucularına aktarılabilir; ayrıntılar için <a href="https://policies.google.com/technologies/partner-sites">Google'ın iş ortağı siteler açıklamasına</a> bakabilirsin.</p>
+      ? <p>Onay verirsen Google AdSense reklam göstermek ve ölçmek için çerez kullanabilir. Google ve iş ortakları önceki ziyaretlerine göre reklam sunabilir. Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam sunmak için çerez kullanır. Kişiselleştirmeyi <a href="https://adssettings.google.com">Google reklam ayarlarından</a> kapatabilirsin. Onay vermezsen reklam betiği yüklenmez. Reklam hizmeti kullanıldığında veriler Google'ın yurt dışındaki sunucularına aktarılabilir; ayrıntılar için <a href="https://policies.google.com/technologies/partner-sites">Google'ın iş ortağı siteler açıklamasına</a> bakabilirsin.</p>
       : <p>Şu anda reklam veya analiz aracı kullanılmıyor. İleride eklenirse bu sayfa güncellenir ve gerekli onay ayrıca istenir.</p>}
     <h2>Paylaşma düğmeleri</h2>
     <p>WhatsApp düğmesine bastığında listenin metni WhatsApp&apos;a aktarılır. Sen basmadıkça hiçbir bilgi gönderilmez.</p>

@@ -40,6 +40,19 @@
   :focus-visible { outline: 2px solid var(--odak); outline-offset: 2px; }
   ::placeholder { color: var(--soluk); opacity: 1; }
   ::selection { background: var(--vurgu); color: #fff; }
+  /* Yerel kontroller: tema elle seçilse de (data-tema) açılan liste, takvim, kaydırma çubuğu temaya uysun */
+  select, option, optgroup { background-color: var(--kart); color: var(--metin); }
+  input, textarea, select { accent-color: var(--marka); }
+  html { scrollbar-color: var(--cizgi-alan) var(--zemin); }
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, select:-webkit-autofill {
+    -webkit-text-fill-color: var(--metin); caret-color: var(--metin);
+    box-shadow: 0 0 0 1000px var(--kart) inset; transition: background-color 9999s;
+  }
+  input::-webkit-calendar-picker-indicator { cursor: pointer; }
+  /* Marka bandındaki her temada beyaz kalan giriş kutuları: koyu temada da açık kontrol ve okunur yer tutucu */
+  input.bg-white { color-scheme: light; }
+  input.bg-white::placeholder { color: #5f5b54; }
+  input.bg-white:-webkit-autofill { -webkit-text-fill-color: #121212; caret-color: #121212; box-shadow: 0 0 0 1000px #fff inset; }
 }
 @layer components {
   /* Düğmeler: dolu mürekkep (birincil) ve çizgili (ikincil); ikisi de ≥44 px */

@@ -15,6 +15,8 @@ export const metadata: Metadata = {
   description: "Başarı sıralamana göre YKS programlarını filtrele, 24'lük tercih listeni hazırla.",
   manifest: `${SITE.base}/manifest.json`,
   icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/icon-192.svg` },
+  // AdSense site doğrulaması: yalnızca yayıncı kimliği tanımlıyken
+  ...(SITE.adClient ? { other: { "google-adsense-account": SITE.adClient } } : {}),
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F9F8F6" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
 
