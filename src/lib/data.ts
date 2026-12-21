@@ -1,4 +1,5 @@
 import { SITE } from "./site";
+import { programIli } from "./il";
 import { yilda } from "./bicim";
 import YILLAR from "./yillar.json";
 export { puan, sayi, tarih } from "./bicim";
@@ -52,8 +53,8 @@ export function programlar(pt: PuanTuru): Promise<Program[]> {
   if (!p) {
     p = Promise.all([json<Ortak>("ortak"), json<Satir[]>(DOSYA[pt])]).then(([o, rows]) =>
       rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj, sira, yeni]) => {
-        const [uni, tur, sehir] = o.universiteler[u]!;
-        const fak = o.fakulteler[f]!;
+        const [uni, tur, merkez] = o.universiteler[u]!;
+        const fak = o.fakulteler[f]!, sehir = programIli(merkez, fak, ad);
         const yillar = y.map(([yil, kont, yer, min, max, sira]) => ({ yil, kont, yer, min, max, sira }));
         return {
           kod, uni, tur, sehir, fak, ad, pt, ucret, dil, sure, kosul, yillar, son: yillar[0]!, baraj, yeni: yeni === true,

@@ -61,7 +61,8 @@ Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şun
 
 - 3'ten az programı olan bölüm ve üniversite sayfaları açılır ama `noindex` taşır ve site haritasına girmez.
 - Bir açılış sayfasında en çok 170 satır bulunur (HTML ≤ 150 KB); kalanına sayfadaki arama bağlantısından ulaşılır.
-- Şehir sayfaları: `/il/<şehir>/` (üniversitenin bulunduğu şehir; özet sayfası, en çok 80 program satırı ve 40 bölüm bağlantısı) ve `/il/<şehir>/<bölüm>/`. Şehir+bölüm sayfası yalnızca o şehirde en az 3 üniversitede toplam en az 5 program varsa üretilir (`src/lib/acilis.ts`, `IL_BOLUM_*`).
+- Programın şehri `src/lib/il.ts`: ÖSYM kaydında fakülte ya da program adı bir ili açıkça yazıyorsa ("Bursa Tıp Fakültesi", "(Ankara)") o il, yazmıyorsa üniversitenin merkezi. Semt ve ilçe adları il sayılmaz; KKTC şehir adları yalnızca adda "KKTC" de geçiyorsa sayılır (Aksaray'ın Güzelyurt ilçesi).
+- Şehir sayfaları: `/il/<şehir>/` (programın şehri; özet sayfası, en çok 80 program satırı ve 40 bölüm bağlantısı) ve `/il/<şehir>/<bölüm>/`. Şehir+bölüm sayfası yalnızca o şehirde en az 3 üniversitede toplam en az 5 program varsa üretilir (`src/lib/acilis.ts`, `IL_BOLUM_*`).
 - `public/sw.js` elle yazılmıştır. Davranışı değişirse `SURUM` artırılır. Sayfalar önce ağdan, veri dosyaları içerik sürümlü adresle (`?v=`) önbellekten gelir. Farklı sürümler karışmaz, çünkü veri dosyaları birbirine sıra numarasıyla bağlıdır. Reklam betiği önbelleğe girmez.
 - Uygulama bildirimi: `src/app/manifest.ts`. Google Play için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanır.
 

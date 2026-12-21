@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { aciklamaSec, baslikSec, bolumIlleri, gruplar, ilBolumleri, ozet, sehirAdi, turler } from "@/lib/acilis";
+import { IL_KURALI, aciklamaSec, baslikSec, bolumIlleri, gruplar, ilBolumleri, ozet, sehirAdi, turler } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -31,6 +31,7 @@ export default async function Sayfa({ params }: P) {
         {PUAN_YILI} YKS yerleştirmesinde {il.ad} şehrindeki {sayi(uni)} üniversitede {b.ad} için {sayi(o.program)} program ve toplam {sayi(o.kontenjan)} genel kontenjan vardı.
         Türkiye genelinde bu bölümün {sayi(tum.kayitlar.length)} programı var.{o.dolmayan > 0 && <> {sayi(o.dolmayan)} programın kontenjanı dolmadı.</>}
       </p>
+      <p className="mt-2 max-w-3xl text-sm text-soluk" data-il-kurali>{IL_KURALI}</p>
       <ul className="mt-2 max-w-3xl list-disc pl-5">{t.map(([pt, x]) => { const p = ozet(x); return p.enIyi && (
         <li key={pt}>{pt}: {SIRA_YILI} verisinde son yerleşenin sırası {sayi(p.enIyi.sira)} ({p.enIyi.uni}){p.enGenis && <> ile {sayi(p.enGenis.sira)} ({p.enGenis.uni}) arasında</>}.</li>); })}</ul>
       <p className="yazdirma mt-4 flex flex-wrap gap-2"><Link prefetch={false} className="btn-ana" href={`/?pt=${encodeURIComponent(t[0]![0])}&sehir=${encodeURIComponent(il.ad)}&q=${encodeURIComponent(b.ad)}`}>Sıralamana göre filtrele</Link>

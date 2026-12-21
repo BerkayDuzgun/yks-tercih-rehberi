@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { IL_BOLUM_BAGLANTI, IL_SATIR, aciklamaSec, baslikSec, dizine, gruplar, ilBolumleri, ozet, sehirAdi, turler, uniSatirlari } from "@/lib/acilis";
+import { IL_BOLUM_BAGLANTI, IL_KURALI, IL_SATIR, aciklamaSec, yerleskeFarki, baslikSec, dizine, gruplar, ilBolumleri, ozet, sehirAdi, turler, uniSatirlari } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: P) {
 
 const UNI_SUTUN = ["Tür", "Program", `Kontenjan ${PUAN_YILI}`];
 export default async function Sayfa({ params }: P) {
-  const g = await bul(params), o = ozet(g.kayitlar), t = turler(g.kayitlar), u = unileri(g), ad = sehirAdi(g.ad), b = ilBolumleri(g);
+  const g = await bul(params), o = ozet(g.kayitlar), t = turler(g.kayitlar), u = unileri(g), ad = sehirAdi(g.ad), b = ilBolumleri(g), yf = yerleskeFarki(g);
   const tur = [...new Set(u.values())].map((x) => `${sayi([...u.values()].filter((v) => v === x).length)} ${x.toLocaleLowerCase("tr")}`).join(", ");
   const diger = gruplar().iller.filter((x) => x !== g && dizine(x)).sort((a, c) => c.kayitlar.length - a.kayitlar.length).slice(0, 12);
   return (
@@ -30,9 +30,12 @@ export default async function Sayfa({ params }: P) {
       <Kirinti yol={[["Şehirler", "/il/"], [g.ad, `/il/${g.slug}/`]]} />
       <h1 className="mt-4 text-3xl font-extrabold">{ad} üniversiteleri taban puanları {PUAN_YILI} ve başarı sıralaması</h1>
       <p className="mt-3 max-w-3xl">
-        Şehir: {g.ad}. {PUAN_YILI} YKS yerleştirmesinde bu şehirdeki {sayi(u.size)} üniversite ve yüksekokul ({tur}) {sayi(o.program)} programa toplam {sayi(o.kontenjan)} genel kontenjan ayırdı.
+        Şehir: {g.ad}. {PUAN_YILI} YKS yerleştirmesinde bu şehirde programı olan {sayi(u.size)} üniversite ve yüksekokul ({tur}) {sayi(o.program)} programa toplam {sayi(o.kontenjan)} genel kontenjan ayırdı.
         {o.dolmayan > 0 && <> {sayi(o.dolmayan)} programın {PUAN_YILI} kontenjanı dolmadı.</>}
       </p>
+      <p className="mt-2 max-w-3xl text-sm text-soluk" data-il-kurali>{IL_KURALI}
+        {yf.gelen.length > 0 && <> Merkezi başka şehirde olup burada programı bulunanlar: {yf.gelen.map((x) => `${x.uni} (merkez ${x.merkez}, ${sayi(x.n)} program)`).join("; ")}.</>}
+        {yf.giden.length > 0 && <> Merkezi burada olup programlarının bir kısmı başka şehirde olanlar: {yf.giden.map((x) => `${x.uni} (${sayi(x.n)} program)`).join("; ")}; bu programlar kendi şehirlerinin sayfasında.</>}</p>
       <ul className="mt-2 max-w-3xl list-disc pl-5">{t.map(([pt, x]) => { const p = ozet(x); return p.enIyi && (
         <li key={pt}>{pt}: {sayi(x.length)} program; {SIRA_YILI} verisinde en iyi sırayla kapanan {p.enIyi.ad}, {p.enIyi.uni} ({sayi(p.enIyi.sira)}. sıra).</li>); })}</ul>
       <p className="yazdirma mt-4 flex flex-wrap gap-2"><Link prefetch={false} className="btn-ana" href={`/?pt=${encodeURIComponent(t[0]![0])}&sehir=${encodeURIComponent(g.ad)}`}>Sıralamana göre filtrele</Link>

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { aciklamaSec, ayniSehir, baslikSec, dizine, gruplar, ozet, sehirAdi, slugSehir, turler } from "@/lib/acilis";
+import { aciklamaSec, ayniSehir, baslikSec, digerIller, dizine, gruplar, ozet, sehirAdi, slugSehir, turler } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -27,6 +27,7 @@ export default async function Sayfa({ params }: P) {
       <p className="mt-3 max-w-3xl">
         {g.ad} ({k.sehir === k.tur ? k.tur : `${k.sehir}, ${k.tur}`}), {PUAN_YILI} YKS yerleştirmesinde {sayi(o.program)} programa toplam {sayi(o.kontenjan)} genel kontenjan ayırdı.
         {o.dolmayan > 0 && <> {sayi(o.dolmayan)} programın {PUAN_YILI} kontenjanı dolmadı.</>}
+        {digerIller(g).length > 0 && <> Fakülte ve program adlarına göre bazı programları başka şehirlerde: {digerIller(g).map(([s, n]) => `${s} ${sayi(n)}`).join(", ")} program.</>}
       </p>
       {/* Sıralar yalnızca aynı puan türü içinde karşılaştırılabilir: tür tür yazılır */}
       <ul className="mt-2 max-w-3xl list-disc pl-5">{t.map(([pt, x]) => { const p = ozet(x); return p.enIyi && (

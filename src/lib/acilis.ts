@@ -7,9 +7,11 @@ import { join } from "node:path";
 import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, dolmadi, type PuanTuru, type Yil } from "./data";
 import { puan, sayi } from "./bicim";
 import { SITE } from "./site";
+import { programIli } from "./il";
 import { bolumAdi, slug } from "./slug";
 
-export interface Kayit { kod: string; uni: string; tur: string; sehir: string; ad: string; bolum: string; ek: string; pt: PuanTuru; sure: number; yillar: Yil[]; sira: number | null; baraj: number | null; yeni: boolean }
+/** sehir: üniversitenin merkezi; il: programın şehri (lib/il.ts) */
+export interface Kayit { kod: string; uni: string; tur: string; sehir: string; il: string; ad: string; bolum: string; ek: string; pt: PuanTuru; sure: number; yillar: Yil[]; sira: number | null; baraj: number | null; yeni: boolean }
 export interface Grup { ad: string; slug: string; kayitlar: Kayit[] }
 const DOSYA: Record<PuanTuru, string> = { TYT: "tyt", SAY: "say", EA: "ea", "SÖZ": "soz", "DİL": "dil" };
 type Satir = [string, number, number, string, string | null, string | null, number, number[], [number, number, number, number | null, number | null, number | null][], number | null, number | null, boolean?];
@@ -18,10 +20,10 @@ const oku = <T,>(ad: string) => JSON.parse(readFileSync(join(process.cwd(), "pub
 let bellek: { uniler: Grup[]; bolumler: Grup[]; iller: Grup[] } | null = null;
 export function gruplar() {
   if (bellek) return bellek;
-  const o = oku<{ universiteler: [string, string, string][] }>("ortak");
-  const hepsi = PUAN_TURLERI.flatMap((pt) => oku<Satir[]>(DOSYA[pt]).map(([kod, u, , ad, , , sure, , y, baraj, sira, yeni]): Kayit => {
+  const o = oku<{ universiteler: [string, string, string][]; fakulteler: string[] }>("ortak");
+  const hepsi = PUAN_TURLERI.flatMap((pt) => oku<Satir[]>(DOSYA[pt]).map(([kod, u, f, ad, , , sure, , y, baraj, sira, yeni]): Kayit => {
     const [uni, tur, sehir] = o.universiteler[u]!, bolum = bolumAdi(ad);
-    return { kod, uni, tur, sehir, ad, bolum, ek: ad.slice(bolum.length).trim(), pt, sure, sira, baraj, yeni: yeni === true,
+    return { kod, uni, tur, sehir, il: programIli(sehir, o.fakulteler[f]!, ad), ad, bolum, ek: ad.slice(bolum.length).trim(), pt, sure, sira, baraj, yeni: yeni === true,
       yillar: y.map(([yil, kont, yer, min, max, s]) => ({ yil, kont, yer, min, max, sira: s })) };
   }));
   const grupla = (al: (k: Kayit) => string): Grup[] => {
@@ -31,7 +33,7 @@ export function gruplar() {
     if (new Set(g.map((x) => x.slug)).size !== g.length) throw new Error("Açılış sayfası adresleri çakışıyor");
     return g;
   };
-  return (bellek = { uniler: grupla((k) => k.uni), bolumler: grupla((k) => k.bolum), iller: grupla((k) => k.sehir) });
+  return (bellek = { uniler: grupla((k) => k.uni), bolumler: grupla((k) => k.bolum), iller: grupla((k) => k.il) });
 }
 export const enSon = (k: Kayit) => k.yillar.find((y) => y.yil === PUAN_YILI);
 const siraya = (a: Kayit, b: Kayit) => (a.sira ?? Infinity) - (b.sira ?? Infinity) || (enSon(b)?.min ?? 0) - (enSon(a)?.min ?? 0) || a.kod.localeCompare(b.kod);
@@ -64,6 +66,17 @@ export const bolumIlleri = (b: Grup) => gruplar().iller.map((il) => [il, ilBolum
   .filter((x): x is readonly [Grup, Grup] => !!x[1]).sort((a, b2) => b2[1].kayitlar.length - a[1].kayitlar.length);
 /** Başlıkta kısa şehir adı: "KKTC – Girne" → "Girne", "Bakü – Azerbaycan" → "Bakü" */
 export const slugSehir = (s: string) => slug(s);
+export const IL_KURALI = "Programlar, ÖSYM kaydında fakülte ya da program adında açıkça yazan ile; yazmıyorsa üniversitenin merkezinin bulunduğu şehre göre sayılır.";
+/** Şehir ile merkez farkı: [üniversite, merkez, bu şehirdeki program] (dışarıdan gelen) ve [üniversite, başka şehirdeki program] (dışarı giden) */
+export function yerleskeFarki(il: Grup) {
+  const gelen = new Map<string, [string, number]>();
+  for (const x of il.kayitlar) if (x.sehir !== il.ad) { const v = gelen.get(x.uni) ?? [x.sehir, 0]; v[1]++; gelen.set(x.uni, v); }
+  const giden = new Map<string, number>();
+  for (const u of gruplar().uniler) for (const x of u.kayitlar) if (x.sehir === il.ad && x.il !== il.ad) giden.set(x.uni, (giden.get(x.uni) ?? 0) + 1);
+  return { gelen: [...gelen].map(([u, [m, n]]) => ({ uni: u, merkez: m, n })), giden: [...giden].map(([uni, n]) => ({ uni, n })) };
+}
+/** Üniversitenin başka şehirlerdeki programları (fakülte/program adına göre): [şehir, adet] */
+export const digerIller = (u: Grup) => [...u.kayitlar.reduce((m, x) => (x.il !== x.sehir ? m.set(x.il, (m.get(x.il) ?? 0) + 1) : m), new Map<string, number>())];
 export const sehirAdi = (s: string) => s.replace(/^KKTC – /, "").replace(/ – .*$/, "");
 
 /** 60 karaktere sığan en açıklayıcı başlık */
@@ -101,7 +114,7 @@ export function satirlar(k: Kayit[], sayfa: "universite" | "bolum" | "il"): stri
     const bol = `<a href=${SITE.base}/bolum/${slug(x.bolum)}/>${kac(x.bolum)}</a>${x.ek ? ` ${kac(x.ek)}` : ""}`;
     const ana = sayfa === "universite" ? bol
       : sayfa === "il" ? `${bol}<br><a href=${SITE.base}/universite/${slug(x.uni)}/>${kac(x.uni)}</a>`
-      : `<a href=${SITE.base}/universite/${slug(x.uni)}/>${kac(x.uni)}</a> ${kac([x.sehir, x.ek].filter(Boolean).join(" "))}`;
+      : `<a href=${SITE.base}/universite/${slug(x.uni)}/>${kac(x.uni)}</a> ${kac([x.il, x.ek].filter(Boolean).join(" "))}`;
     const h = [`<a rel=nofollow href=${SITE.base}/?ayrinti=${x.kod}>${x.kod}</a>`, sayi(son?.kont) + (son && dolmadi(son) ? "*" : ""),
       puan(son?.min), puan(y(PUAN_YILI - 1)?.min), puan(y(PUAN_YILI - 2)?.min), sayi(x.sira), sayi(y(SIRA_YILI - 1)?.sira)];
     return `<tr><th scope=row>${ana}${h.map((v) => `<td>${v}`).join("")}`;
