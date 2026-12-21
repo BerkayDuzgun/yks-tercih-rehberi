@@ -103,7 +103,7 @@ function Eylemler({ p }: { p: Program }) {
     <>
       <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <button className="btn-ana col-span-2 min-h-12 text-base sm:col-span-1" aria-pressed={listede} onClick={liste1}>
-          {listede ? <><Check size={18} aria-hidden />Listede</> : <><Plus size={18} aria-hidden />Listeye ekle</>}</button>
+          {listede ? <><Check size={18} aria-hidden />Listende</> : <><Plus size={18} aria-hidden />Listeye ekle</>}</button>
         <button className="btn-sade col-span-2 sm:col-span-1" aria-pressed={kiyasta} onClick={kiyas1}>
           <ArrowLeftRight size={18} aria-hidden />{kiyasta ? "Karşılaştırmada" : "Karşılaştırmaya ekle"}</button>
         <button className="btn-sade" onClick={kopyala}>

@@ -72,6 +72,10 @@ check(all(len(v) >= 15 and [x[1] for x in v] == sorted(x[1] for x in v) for k in
       "hesap.json: yığınsal dağılımlar monoton")
 check(dict(h["sinavDagilim"]["TYT"])[300] == 417_935 and dict(h["yerlestirmeDagilim"]["SAY"])[450] == 63_669,
       "hesap.json: ÖSYM tablosundan iki nokta birebir")
+bol = {b["ad"]: b for b in h["bolumler"]}
+check(len(bol) == 8 and sorted(x for b in bol.values() for x in b["testler"]) == sorted(k for k in h["testler"] if not k.startswith("ydt"))
+      and bol["AYT Matematik"]["kitapcik"] == 40 and bol["AYT Matematik"]["iptal"] == 1 and bol["TYT Türkçe"]["iptal"] == 0,
+      "hesap.json: kitapçık soru sayıları (AYT Mat 40, 1 iptal) ve test eşlemesi")
 n = 0
 for p in (ROOT / "public/data").glob("*.json"):
     size = p.stat().st_size

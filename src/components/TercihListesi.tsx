@@ -15,13 +15,14 @@ const TURLER: Olasilik[] = ["surpriz", "hedef", "guvenli", "baraj"];
 
 function Etiketler({ p, sira }: { p: Program; sira: number | null }) {
   const o = olasilik(p, sira);
-  const ek = p.yeni ? `${PUAN_YILI}'da yeni açılan` : dolmadi(p.son) ? "Kontenjan dolmadı" : null;
+  // Renkler kart ve ayrıntıyla aynı: yeni açılan vurgu, kontenjan dolmadı turuncu
+  const ek = p.yeni ? { t: `${PUAN_YILI}'da yeni açılan`, c: "text-vurgu-metin" } : dolmadi(p.son) ? { t: "Kontenjan dolmadı", c: "text-surpriz" } : null;
   if (!o && !p.baraj && !ek) return null;
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
       {o && <DurumAdi o={o} />}
       {p.baraj ? <span className="text-soluk">Baraj: ilk <span className="rakam text-metin">{sayi(p.baraj)}</span></span> : null}
-      {ek && <span className="font-semibold text-vurgu-metin">{ek}</span>}
+      {ek && <span className={`font-semibold ${ek.c}`}>{ek.t}</span>}
     </p>
   );
 }

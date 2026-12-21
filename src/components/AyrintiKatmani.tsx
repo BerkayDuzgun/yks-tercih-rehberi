@@ -56,7 +56,7 @@ export function AyrintiKatmani() {
   return (
     <Pencere tur="sayfa" baslik={AYRINTI_BASLIGI} kapat={ayrintiKapat} etiketId={p ? baslikId : undefined}>
       {p ? <AyrintiIcerik key={p.kod} p={p} baslikId={baslikId} gec={(q) => ayrintiAc(q.kod, { degistir: true })} />
-        : gecerli && !s ? <div aria-busy="true" aria-label="Program yükleniyor" className="grid gap-4">
+        : gecerli && !s ? <div role="status" aria-busy="true" aria-label="Program yükleniyor" className="grid gap-4">
             <div className="h-4 w-40 animate-pulse bg-cizgi" /><div className="h-9 w-4/5 animate-pulse bg-cizgi" />
             <div className="h-28 animate-pulse bg-cizgi" /></div>
         : <div>

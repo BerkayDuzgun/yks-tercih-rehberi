@@ -60,7 +60,8 @@ export interface Sozcuk {
 
 /** Sorgudaki her sözcük: kısaltmaysa (odtü, ceng, tıp…) karşılığıyla, değilse metin içinde aranır; gerekirse yazım toleransı */
 export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] {
-  return sade(q).split(/\s+/).filter(Boolean).map((w) => {
+  // Noktalama sözcük ayırır ("odtü," "tıp." "elektrik-elektronik"); % korunur ("%50 indirimli")
+  return sade(q).split(/[^\p{L}\p{N}%]+/u).filter(Boolean).map((w) => {
     const k = kisaltma(w), kt = kisaltmaTesti(w);
     if (kt) return { w, k, duzeltme: [], test: kt };
     const duz = (p: Program) => p.ara.includes(w);

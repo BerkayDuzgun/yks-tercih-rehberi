@@ -1,5 +1,5 @@
 "use client";
-import { LayoutList, Search, Table2, X } from "lucide-react";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
@@ -31,11 +31,22 @@ const VARSAYILAN: Durum = { ...BOS, sirala: "sira", yon: "artan", gorunum: "kart
 const SAYFA = 24;
 const TR = new Intl.Collator("tr");
 const rakam = (s: string) => { const n = Number(s.replace(/\D/g, "").slice(0, 7)); return n > 0 ? n : null; };
+/** "Sıra 50.000–120.000"; ters girilen sınırlar süzgeçle aynı biçimde sıraya konur */
+function elleEtiket(x: number | null, y: number | null) {
+  const [a, b] = x && y ? [Math.min(x, y), Math.max(x, y)] : [x, y];
+  return `Sıra ${a ? sayi(a) : "1"}–${b ? sayi(b) : "…"}`;
+}
 const cevir = <T,>(l: T[], x: T) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
 const secenek = <T extends string>(x: string | null, hepsi: readonly T[], bos: T): T => (hepsi as readonly string[]).includes(x ?? "") ? (x as T) : bos;
 const OLCUT_ADI: Record<Sirala, string> = {
   sira: "Başarı sırasına göre", puan: "Taban puana göre", uni: "Üniversite adına göre", ad: "Program adına göre",
-  sehir: "Şehre göre", tur: "Üniversite türüne göre", kont: "Kontenjana göre", durum: "Duruma göre (güvenliden iddialıya)",
+  sehir: "Şehre göre", tur: "Üniversite türüne göre", kont: "Kontenjana göre", durum: "Duruma göre",
+};
+/** Yönün okunur adı: [artan, azalan] */
+const YON_ADI: Record<Sirala, [string, string]> = {
+  sira: ["iyi sıradan geriye", "geri sıradan iyiye"], puan: ["düşük puandan yükseğe", "yüksek puandan düşüğe"],
+  uni: ["A'dan Z'ye", "Z'den A'ya"], ad: ["A'dan Z'ye", "Z'den A'ya"], sehir: ["A'dan Z'ye", "Z'den A'ya"], tur: ["A'dan Z'ye", "Z'den A'ya"],
+  kont: ["azdan çoğa", "çoktan aza"], durum: ["güvenliden iddialıya", "iddialıdan güvenliye"],
 };
 
 const KOD: UrlKodlayici<Durum> = {
@@ -97,7 +108,9 @@ function kurallar(f: Filtre, sira: number | null, veri: Program[] | null): Kural
   let a: [number, number] | null = null;
   if (f.aralik === "elle") {
     const x = rakam(f.enAz), y = rakam(f.enCok);
-    if (x || y) a = [x ?? 1, y ?? Infinity];
+    // Ters girilmişse (en iyi > en son) sınırlar yer değiştirir: sonuç boş kalmasın
+    if (x && y) a = [Math.min(x, y), Math.max(x, y)];
+    else if (x || y) a = [x ?? 1, y ?? Infinity];
   } else if (f.aralik === "akilli" && sira) a = araligi(sira);
   if (a) {
     const [x, y] = a;
@@ -295,7 +308,7 @@ export function Kesif() {
     ...f.dil.map((x) => kaldirCip(x, `${x} süzgecini kaldır`, () => guncelle({ dil: cevir(f.dil, x) }))),
     ...f.sure.map((x) => kaldirCip(`${x} yıl`, `${x} yıl süzgecini kaldır`, () => guncelle({ sure: cevir(f.sure, x) }))),
     ...(f.aralik === "elle" && (rakam(f.enAz) || rakam(f.enCok))
-      ? [kaldirCip(`Sıra ${rakam(f.enAz) ? sayi(rakam(f.enAz)) : "1"}–${rakam(f.enCok) ? sayi(rakam(f.enCok)) : "…"}`, "Sıra aralığını kaldır", () => guncelle({ aralik: "akilli", enAz: "", enCok: "" }))] : []),
+      ? [kaldirCip(elleEtiket(rakam(f.enAz), rakam(f.enCok)), "Sıra aralığını kaldır", () => guncelle({ aralik: "akilli", enAz: "", enCok: "" }))] : []),
     ...(f.dol !== "goster"
       ? [kaldirCip(f.dol === "gizle" ? "Dolmayan/yeni gizli" : "Yalnızca dolmayan/yeni", "Dolmayan / yeni açılan süzgecini kaldır", () => guncelle({ dol: "goster" }))] : []),
   ];
@@ -305,6 +318,7 @@ export function Kesif() {
   const duzeltmeler = yorum.filter((x) => x.duzeltme.length);
   const ac = (p: Program) => ayrintiAc(p.kod);
   const listedekiler = useMemo(() => new Set(listeK.map((x) => x.kod)), [listeK]);
+  const kiyastakiler = useMemo(() => new Set(kiyas.map((x) => x.kod)), [kiyas]);
   const tablo = d.gorunum === "tablo";
 
   return (
@@ -375,9 +389,13 @@ export function Kesif() {
               <label className="text-sm"><span className="sr-only">Sıralama ölçütü</span>
                 <select className="min-h-11 max-w-[11rem] rounded-kose border border-cizgi-alan bg-kart px-2 text-sm sm:max-w-none" value={d.sirala}
                   onChange={(e) => { const k = e.target.value as Sirala; siraSec(k, dogalYon(k)); }}>
-                  {SIRALAMA_OLCUTLERI.map((k) => <option key={k} value={k}>{OLCUT_ADI[k]}</option>)}
+                  {SIRALAMA_OLCUTLERI.map((k) => <option key={k} value={k} disabled={k === "durum" && !sira}>{OLCUT_ADI[k]}{k === "durum" && !sira ? " (önce sıranı yaz)" : ""}</option>)}
                 </select>
               </label>
+              <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-kose border border-cizgi-alan hover:border-metin"
+                aria-label={`Sıralama yönü: ${YON_ADI[d.sirala][d.yon === "artan" ? 0 : 1]}. Tersine çevir`} title="Sıralama yönünü tersine çevir"
+                onClick={() => siraSec(d.sirala, d.yon === "artan" ? "azalan" : "artan")}>
+                {d.yon === "artan" ? <ArrowUpNarrowWide size={18} aria-hidden /> : <ArrowDownWideNarrow size={18} aria-hidden />}</button>
               <span id={gorunumId} className="sr-only">Görünüm</span>
               <div role="group" aria-labelledby={gorunumId} className="flex overflow-hidden rounded-kose border border-cizgi-alan">
                 {([["kart", "Kart", LayoutList], ["tablo", "Tablo", Table2]] as const).map(([v, ad, Ikon]) => (
@@ -390,15 +408,20 @@ export function Kesif() {
           {sira && f.aralik === "akilli" && <p className="mt-3 border-l-2 border-vurgu pl-3 text-sm">
             {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar.{" "}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
+          {/* Pasif "ekle" düğmelerinin nedeni: dokunmatik ekranda title görünmediği için bir kez yazılır */}
+          {(listeK.length >= TERCIH_SINIRI || kiyas.length >= KIYAS_SINIRI) && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">
+            {listeK.length >= TERCIH_SINIRI && <>Tercih listen dolu (<span className="rakam">{TERCIH_SINIRI}/{TERCIH_SINIRI}</span>); yeni eklemek için <Link className="font-medium text-metin underline underline-offset-4" href="/tercihlerim/">Tercihlerim</Link>&apos;den bir satır çıkar. </>}
+            {kiyas.length >= KIYAS_SINIRI && <>Karşılaştırmada en fazla <span className="rakam">{KIYAS_SINIRI}</span> program olabilir. </>}</p>}
           {hata && !veri && <div role="alert" className="border-b border-cizgi py-6"><p className="mb-3">Program verisi yüklenemedi. Bağlantını kontrol edip yeniden dene.</p>
             <button className="btn-ana" onClick={() => { setHata(false); setDeneme((n) => n + 1); }}>Yeniden dene</button></div>}
           {tablo && veri && sonuc.length > 0
             ? <div className="mt-3"><ProgramTablosu liste={sonuc.slice(0, adet)} sira={sira} olcut={d.sirala} yon={d.yon} sec={siraSec} ac={ac}
-                listedekiler={listedekiler} listeDolu={listeK.length >= TERCIH_SINIRI} /></div>
+                listedekiler={listedekiler} listeDolu={listeK.length >= TERCIH_SINIRI}
+                kiyastakiler={kiyastakiler} kiyasDolu={kiyas.length >= KIYAS_SINIRI} /></div>
             : <ul>
               {!veri && !hata && Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden className="h-36 border-b border-cizgi bg-kart/60 motion-safe:animate-pulse" />)}
               {!tablo && sonuc.slice(0, adet).map((p) => (
-                <ProgramKarti key={p.kod} p={p} sira={sira} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyas.some((x) => x.kod === p.kod)}
+                <ProgramKarti key={p.kod} p={p} sira={sira} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyastakiler.has(p.kod)}
                   listeDolu={listeK.length >= TERCIH_SINIRI} kiyasDolu={kiyas.length >= KIYAS_SINIRI} />))}
             </ul>}
           {veri && !sonuc.length && <BosDurum oneriler={oneri} temizle={temizle} />}

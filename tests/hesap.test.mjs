@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { hamPuan, hedefeNet, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
+import { bolumleriKur, bolumTasiyor, hamPuan, hedefeNet, kitapcikNeti, net, obp, obpKatkisi, puandanSira, siradanPuan, standartGrubu, yerlestirmePuani } from "../src/lib/hesap.ts";
 
 const H = JSON.parse(readFileSync(new URL("../public/data/hesap.json", import.meta.url), "utf8"));
 const Y = H.yerlestirmeDagilim, S = H.sinavDagilim;
@@ -99,4 +99,22 @@ test("ters hesap gerçek kayıtta tutarlı (resmî ağırlık gelince)", { skip:
     const yeni = Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x + (o.artis[k] ?? 0)]));
     assert.ok(yerlestirmePuani(hamPuan(yeni, H.testler, a, g), diploma, false) >= taban - 1e-9);
   }
+});
+
+test("iptal edilen soru: giriş kitapçığa göre, net geçerli soruyla sınırlı (AYT Mat 40 / 39)", () => {
+  const b = bolumleriKur(H), mat = b.find((x) => x.testler.includes("ayt_mat"));
+  assert.equal(mat.kitapcik, 40); assert.equal(mat.gecerli, 39); assert.equal(mat.iptal, 1);
+  assert.equal(H.testler.ayt_mat.soru, 39);
+  assert.deepEqual(kitapcikNeti(40, 0, 39, 1), { net: 39, sinirli: true });
+  assert.deepEqual(kitapcikNeti(38, 2, 39, 1), { net: 37.5, sinirli: false });
+  assert.equal(kitapcikNeti(40, 1, 39, 1), null); // 41 > 40
+  assert.equal(bolumTasiyor(mat, { ayt_mat: [36, 4] }), false);
+  assert.equal(bolumTasiyor(mat, { ayt_mat: [37, 4] }), true);
+  // Çok testli kitapçık: toplam 40'ı geçemez
+  const edb = b.find((x) => x.testler.includes("ayt_edb"));
+  assert.equal(bolumTasiyor(edb, { ayt_edb: [24, 0], ayt_tar1: [10, 0], ayt_cog1: [6, 0] }), false);
+  assert.equal(bolumTasiyor(edb, { ayt_edb: [24, 0], ayt_tar1: [10, 0], ayt_cog1: [6, 1] }), true);
+  // YDT bölümlerde yok: kendi testiyle eklenir
+  assert.ok(b.some((x) => x.testler.length === 1 && x.testler[0] === "ydt_ing" && x.kitapcik === 80));
+  assert.equal(new Set(b.flatMap((x) => x.testler)).size, Object.keys(H.testler).length);
 });

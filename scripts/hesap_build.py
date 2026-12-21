@@ -72,19 +72,52 @@ def dagilim(c):
     return {t: [[r[0], r[k + 1]] for r in rows] for k, t in enumerate(TURLER)}
 
 
+BOLUMLER = [  # sayfa (0 tabanlı) → oturumdaki test kitapçığı ve içindeki testler
+    (3, "TYT Türkçe", ["tyt_tr"]), (4, "TYT Sosyal Bilimler", ["tyt_sos"]),
+    (5, "TYT Temel Matematik", ["tyt_mat"]), (6, "TYT Fen Bilimleri", ["tyt_fen"]),
+    (7, "AYT Türk Dili ve Edebiyatı-Sosyal Bilimler-1", ["ayt_edb", "ayt_tar1", "ayt_cog1"]),
+    (8, "AYT Sosyal Bilimler-2", ["ayt_tar2", "ayt_cog2", "ayt_fel", "ayt_dkab"]),
+    (9, "AYT Matematik", ["ayt_mat"]), (10, "AYT Fen Bilimleri", ["ayt_fiz", "ayt_kim", "ayt_biy"]),
+]
+
+
+def kitapcik(page):
+    """Doğru cevap dağılımı grafiğinin yatay ekseni 0'dan testin soru sayısına kadar gider.
+    Hücre sırası: dikey eksen (0..), yatay eksen (0..), sonra "Aday Oranı (%)"."""
+    c = hucreler(page)
+    son = c.index("Aday Oranı (%)")
+    seqs, cur = [], []
+    for x in c[:son]:
+        if not x.isdigit():
+            continue
+        if x == "0" and cur:
+            seqs.append(cur); cur = []
+        cur.append(int(x))
+    seqs.append(cur)
+    assert len(seqs) == 2, seqs
+    return seqs[1][-1]
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     d = fitz.open(SB)
     t = testler(hucreler(d[2]))
     assert len(t) == len(TESTLER), sorted(set(TESTLER.values()) - t.keys())
+    bolumler = []
+    for sayfa, ad, keys in BOLUMLER:
+        k = kitapcik(d[sayfa])
+        gecerli = sum(t[x]["soru"] for x in keys)
+        assert 0 <= k - gecerli <= 3, (ad, k, gecerli)
+        bolumler.append(dict(ad=ad, kitapcik=k, gecerli=gecerli, iptal=k - gecerli, testler=keys))
     sinav, yer = dagilim(hucreler(d[11])), dagilim(hucreler(d[12]))
     out = dict(
         kaynak="ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)",
-        yil=2026, testler=t, sinavDagilim=sinav, yerlestirmeDagilim=yer,
+        yil=2026, testler=t, bolumler=bolumler, sinavDagilim=sinav, yerlestirmeDagilim=yer,
         agirlik=None,  # ÖSYM 2026-YKS Kılavuzu gelince doldurulur
     )
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print("testler", len(t), "| sınav dağılımı satır", len(sinav["TYT"]), "| yerleştirme", len(yer["TYT"]))
+    print("iptal:", {b["ad"]: b["iptal"] for b in bolumler if b["iptal"]})
     print("TYT 300+:", dict(sinav["TYT"])[300], "SAY 400+:", dict(sinav["SAY"])[400])
 
 

@@ -45,7 +45,7 @@ const sinirla = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x))
 function Mesafe({ program, sira }: { program: Program; sira: number }) {
   const o = olasilik(program, sira);
   if (o === "baraj") return <p className="text-sm text-soluk">Bu program yalnızca ilk <span className="rakam">{sayi(program.baraj)}</span> sıradaki adaylara açık.</p>;
-  if (!o || !program.sira) return null;
+  if (!o || !program.sira) return <p className="text-xs text-soluk">{SIRA_YILI} başarı sırası veride yok; senin sıranla kıyaslanamıyor.</p>;
   const oran = program.sira / sira, yer = sinirla(konum(oran), 2, 98), disarida = oran < ALT || oran > UST;
   const fark = program.sira - sira;
   const ozet = fark === 0 ? "Son yerleşenle aynı sıradasın"
@@ -81,18 +81,25 @@ function Deger({ d, ad }: { d: string; ad: string }) {
   return <span className="md:text-right"><b className="rakam block text-base font-semibold md:text-lg">{d}</b><small className="text-xs text-soluk">{ad}</small></span>;
 }
 
-/** Sonuç listesinde tek satır: sol durum şeridi + çizgiyle ayrılır, kutu ve gölge yok */
+/**
+ * Sonuç listesinde tek satır: sol durum şeridi + çizgiyle ayrılır, kutu ve gölge yok.
+ * Yalnızca başlık bir düğmedir; ::after katmanı satırın tamamını tıklanır yapar. Böylece sıra, taban,
+ * kontenjan ve durum ekran okuyucuda düz metin olarak okunur (düğme içindeki içerik okunmaz).
+ */
 export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, ac }: {
   p: Program; sira: number | null; listede: boolean; kiyasta: boolean; listeDolu: boolean; kiyasDolu: boolean; ac: () => void;
 }) {
   const dol = !p.yeni && dolmadi(p.son);
   const o = olasilik(p, sira);
   return (
-    <li className={`border-b border-l-4 border-cizgi py-5 pl-3 md:pl-5 ${SERIT[o ?? "yok"]}`}>
-      <button onClick={ac} className="group grid w-full gap-x-8 gap-y-3 text-left md:grid-cols-[minmax(0,1fr)_auto]" aria-label={`${p.ad}, ${p.uni} ayrıntıları`}>
+    <li className={`group relative cursor-pointer border-b border-l-4 border-cizgi py-5 pl-3 md:pl-5 ${SERIT[o ?? "yok"]}`}>
+      <div className="grid w-full gap-x-8 gap-y-3 text-left md:grid-cols-[minmax(0,1fr)_auto]">
         <span className="min-w-0">
           <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="text-[17px] leading-snug font-bold decoration-vurgu decoration-2 underline-offset-4 group-hover:underline">{p.ad}</span>
+            <button type="button" onClick={ac} aria-label={`${p.ad}, ${p.uni} ayrıntıları`}
+              className="-my-2.5 inline-flex min-h-11 items-center text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-[var(--odak)]">
+              <span className="text-[17px] leading-snug font-bold decoration-vurgu decoration-2 underline-offset-4 group-hover:underline">{p.ad}</span>
+            </button>
             <OlasilikRozeti program={p} sira={sira} />
           </span>
           <span className="mt-1 block text-sm">{p.uni}</span>
@@ -108,10 +115,11 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
           </span>
           <Sparkline p={p} className="md:justify-self-end" />
         </span>
-      </button>
+      </div>
+      {/* Ölçek tıklamayı satır katmanına geçirir; eylem düğmeleri katmanın üstünde */}
       <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        {sira ? <Mesafe program={p} sira={sira} /> : <span />}
-        <div className="flex w-full gap-2 sm:w-auto">
+        {sira ? <div className="pointer-events-none w-full max-w-sm"><Mesafe program={p} sira={sira} /></div> : <span />}
+        <div className="relative z-10 flex w-full gap-2 sm:w-auto">
           <button className={`flex-1 sm:flex-none ${listede ? "btn-sade border-metin" : "btn-ana"}`} aria-pressed={listede}
             disabled={!listede && listeDolu} title={!listede && listeDolu ? `Liste ${TERCIH_SINIRI} tercihle dolu` : undefined} onClick={() => listeDegistir(p)}>
             {listede ? "Listende" : "Listeye ekle"}

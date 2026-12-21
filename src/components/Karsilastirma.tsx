@@ -7,6 +7,7 @@ import { KIYAS_SINIRI, kiyasDegistir, useKiyas, useSiralar } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
 import { DurumAdi, seritSinifi } from "./AyrintiDurum";
 
+const BELIRTILMEMIS = "Program adında belirtilmemiş";
 /** [ölçüt, değer, sayı mı (mono)] */
 const SATIR: [string, (p: Program) => string, boolean?][] = [
   [`${SIRA_YILI} başarı sırası`, (p) => sayi(p.sira), true],
@@ -16,8 +17,10 @@ const SATIR: [string, (p: Program) => string, boolean?][] = [
   ["Kontenjan durumu", (p) => (p.yeni ? `${PUAN_YILI}'da yeni açılan` : dolmadi(p.son) ? `${PUAN_YILI}'da dolmadı; taban rekabetle oluşmadı` : "Doldu")],
   ["Başarı sırası barajı", (p) => (p.baraj ? `İlk ${sayi(p.baraj)}` : "Yok")],
   ["Fakülte / yüksekokul", (p) => p.fak],
-  ["Şehir", (p) => p.sehir], ["Üniversite türü", (p) => p.tur], ["Ücret durumu", (p) => p.ucret ?? "—"],
-  ["Süre", (p) => `${p.sure} yıl`], ["Puan türü", (p) => p.pt], ["Program kodu", (p) => p.kod, true]];
+  ["Şehir", (p) => p.sehir], ["Üniversite türü", (p) => p.tur],
+  // Ayrıntıdaki "Genel" sekmesiyle aynı terimler ve aynı boş değer açıklaması
+  ["Ücret durumu", (p) => p.ucret ?? BELIRTILMEMIS], ["Öğretim dili", (p) => p.dil ?? BELIRTILMEMIS],
+  ["Öğretim süresi", (p) => `${p.sure} yıl`], ["Puan türü", (p) => p.pt], ["ÖSYM kodu", (p) => p.kod, true]];
 
 export function Karsilastirma() {
   const kiyas = useKiyas(), siralar = useSiralar();
@@ -25,7 +28,7 @@ export function Karsilastirma() {
   if (!kiyas.length) return (
     <div className="mt-6 border-t border-cizgi pt-6">
       <h2 className="text-lg font-bold">Karşılaştırılacak program seçmedin</h2>
-      <p className="mt-2 mb-5 max-w-prose text-soluk">Program satırlarındaki çift oklu düğmeyle en fazla <span className="rakam">{KIYAS_SINIRI}</span> program seçebilirsin.</p>
+      <p className="mt-2 mb-5 max-w-prose text-soluk">Program satırlarındaki “Karşılaştırmaya ekle” düğmesiyle en fazla <span className="rakam">{KIYAS_SINIRI}</span> program seçebilirsin.</p>
       <Link href="/" className="btn-ana">Program ara</Link>
     </div>);
   if (hata) return <p role="alert" className="mt-6 border-l-2 border-vurgu pl-3">Program bilgileri yüklenemedi; sayfayı yenile.</p>;
@@ -36,6 +39,7 @@ export function Karsilastirma() {
   const satir = "grid gap-x-3 sm:table-row";
   return (
     <div className="mt-6 border-t border-metin">
+      {l.length === 1 && <p className="border-b border-cizgi py-3 text-sm text-soluk">Yan yana görmek için <Link className="font-medium text-metin underline decoration-vurgu decoration-2 underline-offset-4" href="/">bir program daha ekle</Link> (en fazla <span className="rakam">{KIYAS_SINIRI}</span>).</p>}
       <table className="block w-full border-collapse text-left sm:table sm:table-fixed">
         <caption className="sr-only">Seçilen programların karşılaştırması</caption>
         <thead className="block sm:table-header-group"><tr className={satir} style={kolon}>
@@ -44,7 +48,7 @@ export function Karsilastirma() {
             const o = p ? olasilik(p, siralar[k.pt] ?? null) : null;
             return (
               <th scope="col" key={k.kod} className="py-4 pr-3 align-top font-normal">
-                <button className="btn-sade mb-3 border-cizgi px-0" aria-label={`${p?.ad ?? k.kod} programını çıkar`} onClick={() => kiyasDegistir(k)}><X size={18} aria-hidden /></button>
+                <button className="btn-sade mb-3 border-cizgi px-0" aria-label={p ? `${p.ad}, ${p.uni}: karşılaştırmadan çıkar` : `${k.kod} kodlu programı karşılaştırmadan çıkar`} onClick={() => kiyasDegistir(k)}><X size={18} aria-hidden /></button>
                 {/* Durum dili: ince sol şerit + etiket metni */}
                 <span className={`block pl-2 ${seritSinifi(o)}`}>
                   {p ? <button className="-my-2.5 inline-flex min-h-11 items-center text-left text-sm leading-snug font-bold underline-offset-4 hover:underline sm:text-base"

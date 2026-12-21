@@ -18,7 +18,32 @@ export interface HesapVerisi {
   agirlik: Partial<Record<HesapPuanTuru, Agirlik>> | null;
   /** Standart puanda kullanılan ortalama/sapma grubu (kılavuzdaki tanıma göre koordinatör yazar) */
   standartGrup?: StandartGrup;
+  /** Oturumdaki test kitapçıkları: kitapçıktaki soru, geçerli soru, iptal edilen soru (SB doğru cevap grafiklerinden) */
+  bolumler?: Bolum[];
 }
+export interface Bolum { ad: string; kitapcik: number; gecerli: number; iptal: number; testler: string[] }
+
+/** Veride bölüm yoksa her test kendi kitapçığıdır (iptal yok). Bölümde olmayan testler (YDT) de böyle eklenir. */
+export function bolumleriKur(v: Pick<HesapVerisi, "testler" | "bolumler">): Bolum[] {
+  const b = [...(v.bolumler ?? [])];
+  const icinde = new Set(b.flatMap((x) => x.testler));
+  for (const [k, t] of Object.entries(v.testler)) if (!icinde.has(k)) b.push({ ad: t.ad, kitapcik: t.soru, gecerli: t.soru, iptal: 0, testler: [k] });
+  return b;
+}
+
+/**
+ * Kitapçık sınırıyla net. Bir testte en fazla (geçerli soru + bölümdeki iptal) cevap girilebilir, çünkü iptalin
+ * hangi alt testte olduğu her zaman bilinmez; net ise ÖSYM hesabındaki gibi geçerli soru sayısını aşamaz.
+ */
+export function kitapcikNeti(dogru: number, yanlis: number, gecerli: number, iptal = 0): { net: number; sinirli: boolean } | null {
+  const n = net(dogru, yanlis, gecerli + iptal);
+  if (n == null) return null;
+  return n > gecerli ? { net: gecerli, sinirli: true } : { net: n, sinirli: false };
+}
+
+/** Bölümdeki tüm testlerin doğru + yanlış toplamı kitapçıktaki soru sayısını aşıyorsa true */
+export const bolumTasiyor = (b: Bolum, dy: Record<string, [number, number] | undefined>) =>
+  b.testler.reduce((s, k) => s + (dy[k]?.[0] ?? 0) + (dy[k]?.[1] ?? 0), 0) > b.kitapcik;
 export type StandartGrup = "sonSinif" | "tum";
 /** Veride standartGrup yoksa ya da tanınmıyorsa son sınıf adayların istatistiği */
 export const standartGrubu = (v: Pick<HesapVerisi, "standartGrup"> | null | undefined): StandartGrup =>

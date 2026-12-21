@@ -1,8 +1,8 @@
 "use client";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown } from "lucide-react";
 import { OLASILIK, PUAN_YILI, SIRA_YILI, olasilik, puan, sayi, type Program } from "@/lib/data";
 import { dogalYon, type Sirala, type Yon } from "@/lib/arama";
-import { TERCIH_SINIRI, listeDegistir } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir } from "@/lib/store";
 import { Etiketler, SERIT } from "./ProgramKarti";
 
 interface Sutun { k: Sirala; ad: string; sayi?: boolean; sinif?: string }
@@ -22,9 +22,9 @@ const SUTUNLAR: Sutun[] = [
  * sayılar sağa hizalı, satıra tıklayınca ayrıntı açılır. Dar ekranda tablo kendi kabında yatay kayar;
  * program sütunu solda sabit kalır.
  */
-export function ProgramTablosu({ liste, sira, olcut, yon, sec, ac, listedekiler, listeDolu }: {
+export function ProgramTablosu({ liste, sira, olcut, yon, sec, ac, listedekiler, listeDolu, kiyastakiler, kiyasDolu }: {
   liste: Program[]; sira: number | null; olcut: Sirala; yon: Yon; sec: (k: Sirala, yon: Yon) => void;
-  ac: (p: Program) => void; listedekiler: Set<string>; listeDolu: boolean;
+  ac: (p: Program) => void; listedekiler: Set<string>; listeDolu: boolean; kiyastakiler: Set<string>; kiyasDolu: boolean;
 }) {
   const tikla = (k: Sirala) => sec(k, k === olcut ? (yon === "artan" ? "azalan" : "artan") : dogalYon(k));
   return (
@@ -46,12 +46,12 @@ export function ProgramTablosu({ liste, sira, olcut, yon, sec, ac, listedekiler,
                 </th>
               );
             })}
-            <th scope="col" className="px-3 py-2 text-xs font-semibold text-soluk"><span className="sr-only">Tercih listesi</span></th>
+            <th scope="col" className="px-3 py-2 text-xs font-semibold text-soluk"><span className="sr-only">Tercih listesi ve karşılaştırma</span></th>
           </tr>
         </thead>
         <tbody>
           {liste.map((p) => {
-            const o = olasilik(p, sira), listede = listedekiler.has(p.kod);
+            const o = olasilik(p, sira), listede = listedekiler.has(p.kod), kiyasta = kiyastakiler.has(p.kod);
             return (
               <tr key={p.kod} onClick={() => ac(p)} className="group cursor-pointer border-b border-cizgi align-top hover:bg-marka-zemin">
                 <td className={`sticky left-0 z-10 border-l-4 bg-kart p-0 group-hover:bg-marka-zemin ${SERIT[o ?? "yok"]}`}>
@@ -71,12 +71,18 @@ export function ProgramTablosu({ liste, sira, olcut, yon, sec, ac, listedekiler,
                   {o ? <span className={`inline-block border-l-4 pl-2 text-xs font-semibold whitespace-nowrap ${SERIT[o]} ${OLASILIK[o].sinif}`}>{OLASILIK[o].ad}</span>
                     : <span className="text-soluk">—</span>}
                 </td>
-                <td className="px-2 py-1 text-right">
+                <td className="px-2 py-1 text-right whitespace-nowrap">
                   <button type="button" aria-pressed={listede} aria-label={`${p.ad}, ${p.uni}: ${listede ? "listeden çıkar" : "tercih listesine ekle"}`}
                     disabled={!listede && listeDolu} title={!listede && listeDolu ? `Liste ${TERCIH_SINIRI} tercihle dolu` : undefined}
                     onClick={(e) => { e.stopPropagation(); listeDegistir(p); }}
                     className={`min-h-11 min-w-11 rounded-kose border px-2 text-xs font-semibold whitespace-nowrap ${listede ? "border-metin" : "border-cizgi-alan hover:border-metin"}`}>
                     {listede ? "Listende" : "Ekle"}
+                  </button>
+                  <button type="button" aria-pressed={kiyasta} aria-label={`${p.ad}, ${p.uni}: ${kiyasta ? "karşılaştırmadan çıkar" : "karşılaştırmaya ekle"}`}
+                    disabled={!kiyasta && kiyasDolu} title={!kiyasta && kiyasDolu ? `En fazla ${KIYAS_SINIRI} program` : "Karşılaştırmaya ekle"}
+                    onClick={(e) => { e.stopPropagation(); kiyasDegistir(p); }}
+                    className={`ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-kose border align-top ${kiyasta ? "border-vurgu text-vurgu-metin" : "border-cizgi-alan hover:border-metin"}`}>
+                    <ArrowLeftRight size={16} aria-hidden />
                   </button>
                 </td>
               </tr>
