@@ -63,6 +63,11 @@ for r in rows:
                 lim[name][r["baraj"]] += 1
 print("      baraj dağılımı", {k: dict(v) for k, v in lim.items()})
 check(len(lim) == 5 and all(None not in v for v in lim.values()), "barajlı mesleklerin hepsinde başarı sırası şartı var")
+yil = json.loads((ROOT / "src/lib/yillar.json").read_text("utf-8"))
+ort = json.loads((ROOT / "public/data/ortak.json").read_text("utf-8"))
+yillar_veride = sorted({y[0] for p in (ROOT / "public/data").glob("*.json") if p.name not in ("ortak.json", "kosullar.json", "hesap.json") for r in json.loads(p.read_text("utf-8")) for y in r[8]})
+check(yil["puanYili"] == ort["yil"] and yil["siraYili"] == ort["siraYili"] and yil["puanYillari"] == yillar_veride,
+      f"src/lib/yillar.json ortak.json ve veriyle aynı ({yil})")
 # Hesaplayıcı verisi: ÖSYM Sayısal Bilgiler (scripts/hesap_build.py)
 YARDIMCI = ("ortak.json", "kosullar.json", "hesap.json")
 h = json.loads((ROOT / "public/data/hesap.json").read_text("utf-8"))

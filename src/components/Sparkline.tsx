@@ -1,6 +1,6 @@
-import { puan, type Program } from "@/lib/data";
+import { PUAN_YILLARI, puan, type Program } from "@/lib/data";
 
-export const SPARK_YILLAR = [2024, 2025, 2026] as const;
+export const SPARK_YILLAR = PUAN_YILLARI;
 export const PUAN_OLCEK_NOTU = "Puan ölçeği yıldan yıla değişir; sıra daha güvenilir kıyastır.";
 
 /**
@@ -33,7 +33,7 @@ export function Sparkline({ p, className }: { p: Program; className?: string }) 
           ? <line key={z.yil} x1={x(i) - 2} x2={x(i) + 2} y1={H - 3} y2={H - 3} className="stroke-soluk" strokeWidth="1" />
           : <circle key={z.yil} cx={x(i)} cy={y(z.v)} r={i === d.length - 1 ? 2.75 : 2} className={i === d.length - 1 ? "fill-vurgu" : "fill-current"} />)}
       </svg>
-      <span aria-hidden className="text-[11px] leading-tight text-soluk">Taban puanı<br /><span className="rakam">2024–2026</span></span>
+      <span aria-hidden className="text-[11px] leading-tight text-soluk">Taban puanı<br /><span className="rakam">{SPARK_YILLAR[0]}–{SPARK_YILLAR[SPARK_YILLAR.length - 1]}</span></span>
     </span>
   );
 }

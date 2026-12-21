@@ -1,5 +1,6 @@
 import { SITE } from "./site";
 import { yilda } from "./bicim";
+import YILLAR from "./yillar.json";
 export { puan, sayi, tarih } from "./bicim";
 
 export const PUAN_TURLERI = ["SAY", "EA", "SÖZ", "DİL", "TYT"] as const;
@@ -68,8 +69,11 @@ export const dolmadi = (y: Pick<Yil, "kont" | "yer">) => y.kont > 0 && y.yer < y
 /** Sıralamada en alta itilecek programlar: kontenjanı dolmayan veya yeni açılan */
 export const geride = (p: Pick<Program, "son" | "yeni">) => p.yeni || dolmadi(p.son);
 
-export const SIRA_YILI = 2025;
-export const PUAN_YILI = 2026;
+// Yıllar elle yazılmaz: scripts/parse_and_build.py ortak.json ile birlikte src/lib/yillar.json'u üretir (validate-data eşitliği denetler)
+export const SIRA_YILI: number = YILLAR.siraYili;
+export const PUAN_YILI: number = YILLAR.puanYili;
+/** Verideki taban puanı yılları, eskiden yeniye */
+export const PUAN_YILLARI: readonly number[] = YILLAR.puanYillari;
 
 export type Olasilik = "guvenli" | "hedef" | "surpriz" | "baraj";
 export const OLASILIK: Record<Olasilik, { ad: string; sinif: string; dolgu: string }> = {

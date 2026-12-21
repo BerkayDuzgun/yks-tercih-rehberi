@@ -3,6 +3,7 @@ import { Archivo, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AltCubuk, CerezBandi, UstCubuk } from "@/components/Kabuk";
+import { PUAN_YILI } from "@/lib/data";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -11,7 +12,7 @@ const mono = JetBrains_Mono({ subsets: ["latin", "latin-ext"], variable: "--font
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: "Bölüm Yolu – 2026 taban puanları ve tercih rehberi",
+  title: `Bölüm Yolu – ${PUAN_YILI} taban puanları ve tercih rehberi`,
   description: "Başarı sıralamana göre YKS programlarını filtrele, 24'lük tercih listeni hazırla.",
   manifest: `${SITE.base}/manifest.json`,
   icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: `${SITE.base}/icon-192.svg` },

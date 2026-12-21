@@ -224,7 +224,7 @@ export function Hesaplayici() {
             ? <>{d.cins === "yer" ? "Yerleştirme" : "Ham"} puanları: {girilenPuanlar.length ? girilenPuanlar.map((x, i) => <span key={x}>{i ? ", " : ""}{x} <b className="rakam">{d.puanlar[x]}</b></span>) : "—"}</>
             : <>Netlerden hesap</>}
           {d.dip && <> · diploma notu <b className="rakam">{d.dip}</b>{d.once ? " (geçen yıl yerleşti: OBP × 0,06)" : ""}</>}
-          {" "}· kaynak: {v?.kaynak ?? "ÖSYM 2026-YKS Sayısal Bilgiler"}</p>
+          {" "}· kaynak: {v?.kaynak ?? `ÖSYM ${PUAN_YILI}-YKS Sayısal Bilgiler`}</p>
       </div>
       <section className="bant yazdirma border-t border-bant-cizgi bg-bant text-bant-metin">
         <div className="mx-auto max-w-6xl px-4 pt-5 pb-6">
@@ -339,7 +339,7 @@ export function Hesaplayici() {
             </div>
             <p className="mt-2 text-xs text-soluk">
               Ham: {d.mod === "puan" ? (d.cins === "ham" ? "senin girdiğin" : "yerleştirme puanı girdiğin için ayrıca gösterilmez") : "netlerinden, ÖSYM ağırlıklarıyla"} ·
-              Yerleştirme: {d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : "ham puan + OBP × 0,12 (ÖSYM 2026-YKS Kılavuzu)"} ·
+              Yerleştirme: {d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : `ham puan + OBP × 0,12 (ÖSYM ${PUAN_YILI}-YKS Kılavuzu)`} ·
               Sıra: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler, {sonuc?.dagilim ?? "yerleştirme"} puanı dağılımı.
               {sonucSayisi > 1 && <> Bir satıra basınca aşağıdaki programlar, hedef ve deneme o puan türüne geçer.</>}
             </p>

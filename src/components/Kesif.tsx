@@ -2,7 +2,7 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
+import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
 import { SIRALAMA_OLCUTLERI, dizinHazirla, dogalYon, sirala, sozcukler, type Sirala, type Yon } from "@/lib/arama";
 import { ayrintiAc, ayrintiKodu } from "@/lib/ayrintiUrl";
 import { KIYAS_SINIRI, TERCIH_SINIRI, siraYaz, useKiyas, useListe, usePuanTuru, useSiralar, yaz } from "@/lib/store";
@@ -439,7 +439,7 @@ export function Kesif() {
           <p className="mt-4 text-xs text-soluk md:hidden">{GENEL_KONTENJAN_NOTU}</p>
           {veri && <p className="mt-4 text-sm text-soluk">
             {sira && <>Güvenli, Hedef ve İddialı etiketleri {SIRA_YILI} verisine dayanır; yerleşme garantisi değildir. </>}
-            Kontenjanı dolmayan ve yeni açılan programlar her sıralamada en sondadır. Kartlardaki çizgi taban puanının {PUAN_YILI - 2}–{PUAN_YILI} seyridir: {PUAN_OLCEK_NOTU}</p>}
+            Kontenjanı dolmayan ve yeni açılan programlar her sıralamada en sondadır. Kartlardaki çizgi taban puanının {PUAN_YILLARI[0]}–{PUAN_YILI} seyridir: {PUAN_OLCEK_NOTU}</p>}
           {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
         </section>
       </div>

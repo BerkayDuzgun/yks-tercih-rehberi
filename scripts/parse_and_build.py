@@ -194,6 +194,8 @@ def main():
         dump(PUB / f"{pt.lower().replace('ö', 'o').replace('i̇', 'i')}.json", rows)
         print(pt, len(rows))
     dump(PUB / "ortak.json", dict(yil=cur, siraYili=cur - 1, universiteler=unis, fakulteler=facs))
+    # Arayüzdeki yıl etiketleri (PUAN_YILI, SIRA_YILI) derleme anında buradan okunur; ortak.json ile aynı kaynaktan
+    (ROOT / "src/lib/yillar.json").write_text(json.dumps(dict(puanYili=cur, siraYili=cur - 1, puanYillari=sorted(YEARS)), ensure_ascii=False) + "\n", "utf-8")
     print("toplam", len(records), "| adı/puan türü değiştiği için bağlanmayan geçmiş:", dict(dropped))
     import hesap_build  # Hesaplayıcı verisi (ÖSYM Sayısal Bilgiler)
     hesap_build.main()
