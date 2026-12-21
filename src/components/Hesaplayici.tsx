@@ -14,6 +14,7 @@ import {
 import { SITE } from "@/lib/site";
 import { DENEME_SINIRI, denemeEkle, denemeSil, siraYaz, useDenemeler, useListe, yaz } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
+import { useBugun } from "@/lib/useBugun";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 
 /** Puan türüne giren testler (sınav yapısı; katsayı değil). Ağırlıklar gelince katsayı anahtarları esas alınır. */
@@ -224,6 +225,7 @@ export function Hesaplayici() {
     denemeEkle({ ad: `Deneme ${n}`, tarih: gun, pt, puan: Math.round(benimPuan * 100) / 100, sira: sira?.tahmin ?? null });
   };
   const ptDenemeler = denemeler.filter((x) => x.pt === pt);
+  const bugun = useBugun();
   const girilenPuanlar = SONUC_SIRASI.filter((x) => d.puanlar[x]);
 
   // Oturum bölümleri: TYT, AYT (kitapçıklar), YDT (seçilen dil)
@@ -238,7 +240,7 @@ export function Hesaplayici() {
   return (
     <>
       <div className="yalniz-yazdir mx-auto max-w-6xl px-4 text-black">
-        <div className="flex items-end justify-between border-b-2 border-black pb-2"><BrandLogo zemin="acik" /><p className="font-mono text-[9pt]">{tarih()}</p></div>
+        <div className="flex items-end justify-between border-b-2 border-black pb-2"><BrandLogo zemin="acik" /><p className="font-mono text-[9pt]">{bugun}</p></div>
         <p className="mt-3 text-[14pt] font-extrabold">YKS puan ve sıra hesabı (yaklaşık)</p>
         <p className="mt-1 text-[10pt]">
           {d.mod === "puan"

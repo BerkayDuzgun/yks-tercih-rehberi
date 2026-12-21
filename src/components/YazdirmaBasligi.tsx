@@ -1,5 +1,6 @@
-import { PUAN_YILI, SIRA_YILI, dolmadi, puan, sayi, tarih, type Program, type PuanTuru, yeniEtiketi } from "@/lib/data";
+import { PUAN_YILI, SIRA_YILI, dolmadi, puan, sayi, type Program, type PuanTuru, yeniEtiketi } from "@/lib/data";
 import type { Kayit } from "@/lib/store";
+import { useBugun } from "@/lib/useBugun";
 import { BrandLogo } from "./BrandLogo";
 
 /**
@@ -10,13 +11,14 @@ import { BrandLogo } from "./BrandLogo";
 export function TercihYazdirma({ liste, harita, siralar }: {
   liste: Kayit[]; harita: Map<string, Program> | null; siralar: Partial<Record<PuanTuru, number>>;
 }) {
+  const bugun = useBugun();
   const turler = [...new Set(liste.map((k) => k.pt))];
   const hucre = "border border-[#999] px-1.5 py-1 align-top";
   return (
     <div className="yalniz-yazdir text-[9.5pt] text-black">
       <div className="flex items-end justify-between border-b-2 border-black pb-2">
         <BrandLogo zemin="acik" />
-        <p className="font-mono text-[9pt]">{tarih()}</p>
+        <p className="font-mono text-[9pt]">{bugun}</p>
       </div>
       <h2 className="mt-3 text-[14pt] font-extrabold">YKS tercih taslağı</h2>
       <p className="mt-1">
