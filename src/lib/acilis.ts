@@ -86,7 +86,8 @@ export function satirlar(k: Kayit[], sayfa: "universite" | "bolum"): string {
  */
 export const SATIR_SINIRI = 180;
 export const pay = (x: Kayit[], toplam: number) => (toplam <= SATIR_SINIRI ? x : x.slice(0, Math.max(5, Math.floor((x.length / toplam) * SATIR_SINIRI))));
-export const baglantilar = (o: [ad: string, adres: string][]) => o.map(([ad, a]) => `<li><a href=${SITE.base}${a}>${kac(ad)}</a>`).join("");
+/** goreli: adresler bulunulan sayfaya göre ("x/"); uzun dizin sayfalarında HTML ve RSC yükünü küçültür */
+export const baglantilar = (o: [ad: string, adres: string][], goreli = false) => o.map(([ad, a]) => `<li><a href=${goreli ? "" : SITE.base}${a}>${kac(ad)}</a>`).join("");
 
 /** Bir bölümün 2025 sıralarının ortancası: "yakın sıradaki bölümler" bağlantıları için */
 function ortanca(k: Kayit[]) { const s = k.map((x) => x.sira).filter((x): x is number => x != null); return s.length ? s[Math.floor(s.length / 2)]! : null; }

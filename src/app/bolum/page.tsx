@@ -11,7 +11,7 @@ export default function Sayfa() {
       <Kirinti yol={[["Bölümler", "/bolum/"]]} />
       <h1 className="mt-4 text-3xl font-extrabold">Bölümlerin {PUAN_YILI} taban puanları</h1>
       <p className="mt-3 max-w-3xl">Lisans ve ön lisans, alfabetik {bolumler.length} bölüm. Her sayfada bölümün bulunduğu üniversiteler, son üç yılın taban puanları ve başarı sıraları var.</p>
-      {[...harf].map(([h, b]) => <BaglantiListesi key={h} baslik={h} ogeler={b.map((x) => [x.ad, `/bolum/${x.slug}/`])} />)}
+      {[...harf].map(([h, b]) => <BaglantiListesi key={h} baslik={h} goreli ogeler={b.map((x) => [x.ad, `${x.slug}/`])} />)}
     </div>
   );
 }

@@ -34,12 +34,12 @@ export function ProgramTablosu({ k: hepsi, toplam, sayfa, baslik, ara }: { k: Ka
     {k.length < hepsi.length && <p className="mt-3 text-sm" data-kesildi>Başarı sırasına göre ilk {sayi(k.length)} program gösteriliyor. <Link prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={ara}>{sayi(hepsi.length)} programın tümünü aramada aç</Link></p>}</>
   );
 }
-export function BaglantiListesi({ baslik, ogeler, aciklama }: { baslik: string; aciklama?: ReactNode; ogeler: [ad: string, adres: string][] }) {
+export function BaglantiListesi({ baslik, ogeler, aciklama, goreli }: { baslik: string; aciklama?: ReactNode; ogeler: [ad: string, adres: string][]; goreli?: boolean }) {
   if (!ogeler.length) return null;
   return (
     <section className="yazdirma mt-10 border-t border-cizgi pt-6">
       <h2 className="text-xl font-bold">{baslik}</h2>{aciklama && <p className="mt-1 text-sm text-soluk">{aciklama}</p>}
-      <ul className="baglanti mt-3" dangerouslySetInnerHTML={{ __html: baglantilar(ogeler) }} />
+      <ul className="baglanti mt-3" dangerouslySetInnerHTML={{ __html: baglantilar(ogeler, goreli) }} />
     </section>
   );
 }
