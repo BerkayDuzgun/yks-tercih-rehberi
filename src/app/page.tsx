@@ -12,9 +12,8 @@ export default function Sayfa() {
   const kurum = { "@type": "Organization", "@id": `${KOK}/#kurum`, name: SITE.name, url: `${KOK}/`, logo: `${KOK}/simge/512.png` };
   const ld = { "@context": "https://schema.org", "@graph": [
     kurum,
-    { "@type": "WebSite", "@id": `${KOK}/#site`, name: SITE.name, url: `${KOK}/`, inLanguage: "tr", publisher: { "@id": kurum["@id"] },
-      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${KOK}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } },
-    { "@type": "WebApplication", name: SITE.name, url: `${KOK}/`, description: aciklama, applicationCategory: "EducationalApplication", operatingSystem: "Web", inLanguage: "tr",
-      publisher: { "@id": kurum["@id"] }, offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" } }] };
+    // WebApplication yok: Google'ın uygulama sonucu değerlendirme/yorum ister; sahte puan eklemeyiz, eksik öğe Search Console'da geçersiz görünür
+    { "@type": "WebSite", "@id": `${KOK}/#site`, name: SITE.name, url: `${KOK}/`, description: aciklama, inLanguage: "tr", publisher: { "@id": kurum["@id"] },
+      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${KOK}/?q={search_term_string}` }, "query-input": "required name=search_term_string" } }] };
   return <><JsonLd veri={ld} /><Kesif /><PopulerSayfalar /><AyrintiKatmani /></>;
 }
