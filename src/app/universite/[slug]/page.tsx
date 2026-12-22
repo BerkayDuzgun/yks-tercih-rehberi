@@ -4,7 +4,7 @@ import { UNI_TURLERI, turSayfalari } from "@/lib/kume";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { aciklamaSec, ayniSehir, baslikSec, digerIller, dizine, gruplar, ozet, sehirAdi, slugSehir, turler } from "@/lib/acilis";
+import { aciklamaSec, ayniSehir, baslikSec, digerIller, dizine, gruplar, OZEL_NOTU, ozelProgram, ozet, sehirAdi, slugSehir, turler } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -35,6 +35,7 @@ export default async function Sayfa({ params }: P) {
       {/* Sıralar yalnızca aynı puan türü içinde karşılaştırılabilir: tür tür yazılır */}
       <ul className="mt-2 max-w-3xl list-disc pl-5">{t.map(([pt, x]) => { const p = ozet(x); return p.enIyi && (
         <li key={pt}>{pt}: {SIRA_YILI} verisinde en iyi sırayla kapanan program {p.enIyi.ad}, son yerleşen {sayi(p.enIyi.sira)}. sırada.</li>); })}</ul>
+      {g.kayitlar.some(ozelProgram) && <p className="mt-2 max-w-3xl text-sm text-soluk" data-ozel-not>{OZEL_NOTU}</p>}
       <p className="yazdirma mt-4 flex flex-wrap gap-2"><Link prefetch={false} className="btn-ana" href={`/?pt=${encodeURIComponent(t[0]![0])}&q=${encodeURIComponent(g.ad)}`}>Sıralamana göre filtrele</Link>
         {t.length > 1 && t.map(([pt, x]) => <a key={pt} className="btn-sade" href={`#${pt}`}>{pt} ({x.length})</a>)}
         <Link prefetch={false} className="btn-sade" href={`/il/${slugSehir(k.sehir)}/`}>{sehirAdi(k.sehir)} üniversiteleri</Link></p>

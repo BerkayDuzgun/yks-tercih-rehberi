@@ -95,10 +95,13 @@ export function aciklamaSec(...cumle: string[]) {
   return s;
 }
 
+/** Adında "KKTC Uyruklu" ya da "M.T.O.K." geçen programlar yalnızca belirli adaylara açıktır: sıra ve taban aralıklarının uçlarına katılmaz */
+export const ozelProgram = (k: Kayit) => /\((KKTC Uyruklu|M\.T\.O\.K\.)\)/.test(k.ek);
+export const OZEL_NOTU = "Adında “KKTC Uyruklu” ya da “M.T.O.K.” geçen programlar program ve kontenjan sayılarında var, sıra ve taban aralıklarına katılmadı.";
 export interface Ozet { program: number; kontenjan: number; enIyi: Kayit | null; enGenis: Kayit | null; siraYok: number; dolmayan: number }
 export function ozet(k: Kayit[]): Ozet {
-  const s = k.filter((x) => x.sira != null);
-  return { program: k.length, kontenjan: k.reduce((t, x) => t + (enSon(x)?.kont ?? 0), 0), enIyi: s[0] ?? null, enGenis: s.length > 1 ? s[s.length - 1]! : null,
+  const s = k.filter((x) => x.sira != null), u = s.filter((x) => !ozelProgram(x));
+  return { program: k.length, kontenjan: k.reduce((t, x) => t + (enSon(x)?.kont ?? 0), 0), enIyi: u[0] ?? null, enGenis: u.length > 1 ? u[u.length - 1]! : null,
     siraYok: k.length - s.length, dolmayan: k.filter((x) => { const y = enSon(x); return !!y && dolmadi(y); }).length };
 }
 export const turler = (k: Kayit[]) => PUAN_TURLERI.map((pt) => [pt, k.filter((x) => x.pt === pt)] as const).filter(([, x]) => x.length);

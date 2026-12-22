@@ -97,3 +97,17 @@ test("sıkı tablo: sıkıştırılıp çözülen satırlar aynı; varsayılan a
   assert.deepEqual(tabloCoz(v, "/bolum/"), s);
   assert.throws(() => tabloSikistir([["A|B", "/x/"]], "/"));
 });
+
+test("eski bölüm, şehir ve üniversite özetlerinde de özel programlar uçta değil", async () => {
+  const { gruplar, ozet, turler, ilBolumleri } = await import("../src/lib/acilis.ts");
+  const { uniler, bolumler, iller } = gruplar();
+  const kumeler_ = [...uniler, ...bolumler, ...iller, ...iller.flatMap((i) => ilBolumleri(i))].map((g) => g.kayitlar);
+  let dolu = 0, ozelli = 0;
+  for (const k of kumeler_) for (const x of [k, ...turler(k).map(([, y]) => y)]) {
+    const o = ozet(x);
+    if (x.some(ozelProgram)) ozelli++;
+    for (const y of [o.enIyi, o.enGenis]) if (y) { dolu++; assert.ok(!ozelProgram(y), y.ad); }
+    assert.equal(o.siraYok, x.filter((y) => y.sira == null).length);
+  }
+  assert.ok(dolu > 1000 && ozelli > 10, `${dolu} uç, ${ozelli} özel programlı grup`);
+});

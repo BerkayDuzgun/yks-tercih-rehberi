@@ -7,7 +7,7 @@
  */
 import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, type PuanTuru } from "./data";
 import { puan, sayi } from "./bicim";
-import { enSon, gruplar, type Kayit } from "./acilis";
+import { enSon, gruplar, ozelProgram, type Kayit } from "./acilis";
 import { tabloSikistir, type TabloSatiri } from "./baglanti";
 import { slug } from "./slug";
 
@@ -92,9 +92,7 @@ export function kumeBasligi(k: Kume): { h1: string; title: string } {
 }
 const sec = (a: string[]) => { const t = a.find((x) => x.length <= 60); if (!t) throw new Error(`60 karakteri aşan başlık: ${a[0]}`); return t; };
 
-/** Adında "KKTC Uyruklu" ya da "M.T.O.K." geçen programlar yalnızca belirli adaylara açıktır: sıra ve taban aralıklarına katılmaz */
-export const ozelProgram = (k: Kayit) => /\((KKTC Uyruklu|M\.T\.O\.K\.)\)/.test(k.ek);
-export const OZEL_NOTU = "Adında “KKTC Uyruklu” ya da “M.T.O.K.” geçen programlar program ve kontenjan sayılarında var, sıra ve taban aralıklarına katılmadı.";
+export { OZEL_NOTU, ozelProgram } from "./acilis";
 export interface KumeOzeti { program: number; uni: number; bolum: number; kontenjan: number; dolmayan: number; enIyi: Kayit | null; enGenis: Kayit | null }
 export function kumeOzeti(k: Kayit[]): KumeOzeti {
   const s = k.filter((x) => x.sira != null && !ozelProgram(x)).sort((a, b) => a.sira! - b.sira!);

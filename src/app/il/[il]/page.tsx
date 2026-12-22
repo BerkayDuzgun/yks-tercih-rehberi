@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { IL_BOLUM_BAGLANTI, IL_KURALI, IL_SATIR, aciklamaSec, yerleskeFarki, baslikSec, dizine, gruplar, ilBolumleri, ozet, sehirAdi, turler, uniSatirlari } from "@/lib/acilis";
+import { IL_BOLUM_BAGLANTI, IL_KURALI, IL_SATIR, aciklamaSec, yerleskeFarki, baslikSec, dizine, gruplar, ilBolumleri, OZEL_NOTU, ozelProgram, ozet, sehirAdi, turler, uniSatirlari } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -40,6 +40,7 @@ export default async function Sayfa({ params }: P) {
         {yf.giden.length > 0 && <> Merkezi burada olup programlarının bir kısmı başka şehirde olanlar: {yf.giden.map((x) => `${x.uni} (${sayi(x.n)} program)`).join("; ")}; bu programlar kendi şehirlerinin sayfasında.</>}</p>
       <ul className="mt-2 max-w-3xl list-disc pl-5">{t.map(([pt, x]) => { const p = ozet(x); return p.enIyi && (
         <li key={pt}>{pt}: {sayi(x.length)} program; {SIRA_YILI} verisinde en iyi sırayla kapanan {p.enIyi.ad}, {p.enIyi.uni} ({sayi(p.enIyi.sira)}. sıra).</li>); })}</ul>
+      {g.kayitlar.some(ozelProgram) && <p className="mt-2 max-w-3xl text-sm text-soluk" data-ozel-not>{OZEL_NOTU}</p>}
       <p className="yazdirma mt-4 flex flex-wrap gap-2"><Link prefetch={false} className="btn-ana" href={`/?pt=${encodeURIComponent(t[0]![0])}&sehir=${encodeURIComponent(g.ad)}`}>Sıralamana göre filtrele</Link>
         {t.length > 1 && t.map(([pt, x]) => <a key={pt} className="btn-sade" href={`#${pt}`}>{pt} ({x.length})</a>)}</p>
       <h2 className="mt-8 mb-3 text-xl font-bold">{ad} üniversiteleri</h2>

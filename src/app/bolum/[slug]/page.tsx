@@ -4,7 +4,7 @@ import { PT_AD, kumeler } from "@/lib/kume";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
-import { aciklamaSec, baslikSec, bolumIlleri, dizine, gruplar, ozet, turler, yakinBolumler } from "@/lib/acilis";
+import { aciklamaSec, baslikSec, bolumIlleri, dizine, gruplar, OZEL_NOTU, ozelProgram, ozet, turler, yakinBolumler } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
 
@@ -33,6 +33,7 @@ export default async function Sayfa({ params }: P) {
       </p>
       <ul className="mt-2 max-w-3xl list-disc pl-5">{t.map(([pt, x]) => { const p = ozet(x); return p.enIyi && (
         <li key={pt}>{pt}: {SIRA_YILI} verisinde son yerleşenin sırası {sayi(p.enIyi.sira)} ({p.enIyi.ad}, {p.enIyi.uni}){p.enGenis && <> ile {sayi(p.enGenis.sira)} ({p.enGenis.ad}, {p.enGenis.uni}) arasında</>}.</li>); })}</ul>
+      {g.kayitlar.some(ozelProgram) && <p className="mt-2 max-w-3xl text-sm text-soluk" data-ozel-not>{OZEL_NOTU}</p>}
       <p className="yazdirma mt-4 flex flex-wrap gap-2"><Link prefetch={false} className="btn-ana" href={`/?pt=${encodeURIComponent(t[0]![0])}&q=${encodeURIComponent(g.ad)}`}>Sıralamana göre filtrele</Link>
         {t.length > 1 && t.map(([pt, x]) => <a key={pt} className="btn-sade" href={`#${pt}`}>{pt} ({x.length})</a>)}</p>
       {t.map(([pt, x], i) => (
