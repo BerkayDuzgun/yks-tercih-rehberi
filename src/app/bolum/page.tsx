@@ -1,4 +1,4 @@
-import { BaglantiListesi, Kirinti } from "@/components/Acilis";
+import { HubListesi, Kirinti } from "@/components/Acilis";
 import { gruplar } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
@@ -11,7 +11,7 @@ export default function Sayfa() {
       <Kirinti yol={[["Bölümler", "/bolum/"]]} />
       <h1 className="mt-4 text-3xl font-extrabold">Bölümlerin {PUAN_YILI} taban puanları</h1>
       <p className="mt-3 max-w-3xl">Lisans ve ön lisans, alfabetik {bolumler.length} bölüm. Her sayfada bölümün bulunduğu üniversiteler, son üç yılın taban puanları ve başarı sıraları var.</p>
-      {[...harf].map(([h, b]) => <BaglantiListesi key={h} baslik={h} goreli ogeler={b.map((x) => [x.ad, `${x.slug}/`])} />)}
+      <HubListesi ne="bölüm" gruplar={[...harf].map(([h, b]) => [h, b.map((x): [string, string] => [x.ad, `${x.slug}/`])])} />
     </div>
   );
 }

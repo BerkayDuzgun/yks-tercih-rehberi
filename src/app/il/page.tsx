@@ -1,4 +1,4 @@
-import { BaglantiListesi, Kirinti } from "@/components/Acilis";
+import { HubListesi, Kirinti } from "@/components/Acilis";
 import { gruplar } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
@@ -11,8 +11,7 @@ export default function Sayfa() {
       <Kirinti yol={[["Şehirler", "/il/"]]} />
       <h1 className="mt-4 text-3xl font-extrabold">Şehirlere göre üniversite taban puanları {PUAN_YILI}</h1>
       <p className="mt-3 max-w-3xl">Programlar şehirlere göre. ÖSYM kaydında fakülte ya da program adında il yazıyorsa o ile, yazmıyorsa üniversitenin merkezinin bulunduğu şehre göre sayılır. Parantezdeki sayı o şehirdeki program sayısı. Her şehir sayfasında üniversiteler, kontenjanlar, {PUAN_YILI} taban puanları ve {SIRA_YILI} başarı sıralamaları var.</p>
-      <BaglantiListesi baslik="Türkiye" goreli ogeler={oge(iller.filter((x) => !yurtDisi(x.ad)))} />
-      <BaglantiListesi baslik="KKTC ve yurt dışı" goreli ogeler={oge(iller.filter((x) => yurtDisi(x.ad)))} />
+      <HubListesi ne="şehir" dizin={false} gruplar={[["Türkiye", oge(iller.filter((x) => !yurtDisi(x.ad)))], ["KKTC ve yurt dışı", oge(iller.filter((x) => yurtDisi(x.ad)))]]} />
     </div>
   );
 }

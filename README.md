@@ -59,7 +59,7 @@ Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şun
 
 ## Arama motorları ve uygulama
 
-- 3'ten az programı olan bölüm ve üniversite sayfaları açılır ama `noindex` taşır ve site haritasına girmez.
+- İnce sayfa ölçütü: 3'ten az programı olan bölüm, üniversite ve şehir sayfaları açılır ama `noindex` taşır ve site haritasına girmez. Şehir + bölüm sayfası yalnızca o şehirde en az 5 program ve en az 3 üniversite varsa üretilir. Dizine giren her sayfada tablo dışında özet cümleleri, ilgili bölüm/şehir/üniversite bağlantıları ve tümünü aramada açan bağlantı bulunur.
 - Bir açılış sayfasında en çok 170 satır bulunur (HTML ≤ 150 KB); kalanına sayfadaki arama bağlantısından ulaşılır.
 - Rehber yazıları: `/rehber/` ve `/rehber/<konu>/` (`src/lib/rehber.ts`). Her bölüm yalnızca `data/raw` altındaki ÖSYM belgelerinde yazan kurala dayanır ve belge adı, kabul tarihi, basılı sayfa ile kaynak gösterir; FAQPage yalnızca sayfada görünen “Kısa cevaplar”dan üretilir.
 - 404 sayfası adresin son parçasından arama önerir ve arama kutusu ile dizin bağlantıları verir.

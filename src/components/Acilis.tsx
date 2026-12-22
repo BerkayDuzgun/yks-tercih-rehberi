@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { baglantilar, pay, satirlar, type Kayit } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { KOK } from "@/lib/site";
+import { HubSuzgec } from "./HubSuzgec";
 
 export function JsonLd({ veri }: { veri: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(veri).replace(/</g, "\\u003c") }} />;
@@ -45,4 +46,22 @@ export function BaglantiListesi({ baslik, ogeler, aciklama, goreli }: { baslik: 
 }
 export function TabloNotu() {
   return <p className="mt-6 max-w-3xl text-sm text-soluk">Taban puanları ÖSYM yerleştirme sonuçlarından, başarı sıraları tercih kılavuzlarından alınır; yalnızca genel kontenjan içindir. {PUAN_YILI} başarı sırası {PUAN_YILI + 1} kılavuzuyla yayımlanacak. “—” resmî tabloda bilgi olmadığını gösterir. * işareti {PUAN_YILI} kontenjanının dolmadığını anlatır: bu durumda taban puan rekabetle oluşmamıştır. Program kodu ayrıntıyı (koşullar, geçmiş yıllar) açar. <Link href="/hakkinda/" prefetch={false} className="underline underline-offset-4">Veri kaynakları</Link></p>;
+}
+
+/**
+ * Dizin sayfası: üstte harf/başlık atlama dizini ve süzgeç, altında başlıklı bağlantı grupları.
+ * Sınıflar kısa (globals.css .hub): 29 grupta HTML ve RSC yükünü küçük tutar (/bolum/ ≤ 150 KB).
+ */
+export function HubListesi({ gruplar, ne, dizin = true }: { gruplar: [baslik: string, ogeler: [ad: string, adres: string][]][]; ne: string; dizin?: boolean }) {
+  // Atlama dizini: her başlığın ilk harfi bir kez (şehir gruplarında A, B, Ç …)
+  const harfler: [string, number][] = [];
+  gruplar.forEach(([b], i) => { const h = b[0]!.toLocaleUpperCase("tr"); if (!harfler.some(([x]) => x === h)) harfler.push([h, i]); });
+  return (<>
+    <HubSuzgec ne={ne} />
+    {dizin && <nav aria-label="Harf dizini" data-harfler className="hub-harf" dangerouslySetInnerHTML={{ __html: harfler.map(([h, i]) => `<a href=#g${i}>${h}</a>`).join("") }} />}
+    {/* Başlıktaki sayı: gruptaki öğe; "../" ile başlayan ek bağlantı (ör. şehrin tüm programları) sayılmaz */}
+    <div data-hub>{gruplar.map(([b, o], i) => (
+      <section key={b} className="hub"><h2 id={`g${i}`}>{b} <span>{sayi(o.filter(([, a]) => !a.startsWith("../")).length)}</span></h2>
+        <ul className="baglanti" dangerouslySetInnerHTML={{ __html: baglantilar(o, true) }} /></section>))}</div>
+  </>);
 }
