@@ -20,3 +20,19 @@ export function sikistir(o: [ad: string, adres: string][]): string {
 }
 export const coz = (v: string): [string, string][] =>
   v ? v.split(OGE).map((x): [string, string] => { const i = x.indexOf(ALAN); return i < 0 ? [x, `${slug(x)}/`] : [x.slice(0, i), x.slice(i + 1)]; }) : [];
+
+/**
+ * Bağlantılı ilk sütunu olan tablo gövdesinin sıkı biçimi: satırlar "^", hücreler "|" ile ayrılır;
+ * ilk iki alan ad ve adres, adres kok + slug(ad) + "/" ise boş bırakılır. Kalan alanlar biçimlenmiş hücre metinleri.
+ */
+export type TabloSatiri = [ad: string, adres: string, ...hucre: string[]];
+export function tabloSikistir(satirlar: TabloSatiri[], kok: string): string {
+  return satirlar.map(([ad, a, ...h]) => {
+    for (const x of [ad, a, ...h]) if (x.includes(OGE) || x.includes(ALAN)) throw new Error(`Ayraç içeren hücre: ${x}`);
+    return [ad, a === `${kok}${slug(ad)}/` ? "" : a, ...h].join(ALAN);
+  }).join(OGE);
+}
+export const tabloCoz = (v: string, kok: string): TabloSatiri[] =>
+  v ? v.split(OGE).map((s) => { const [ad = "", a = "", ...h] = s.split(ALAN); return [ad, a || `${kok}${slug(ad)}/`, ...h]; }) : [];
+export const tabloHtml = (v: string, kok: string) =>
+  tabloCoz(v, kok).map(([ad, a, ...h]) => `<tr><th scope=row><a href=${SITE.base}${a}>${kac(ad)}</a>${h.map((x) => `<td>${kac(x)}`).join("")}`).join("");

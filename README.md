@@ -33,7 +33,7 @@ npm run dev          # http://localhost:3000
 npm run typecheck
 npm run build        # statik çıktı: out/
 npm start            # out/ klasörünü yerelde sunar
-npm test             # birim testleri (hesap, arama, süzgeç, puan kıyası)
+npm test             # birim testleri (hesap, arama, süzgeç, puan kıyası, liste sayfaları)
 ```
 
 ## Veriyi güncelleme
@@ -66,6 +66,13 @@ Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şun
 - 404 sayfası adresin son parçasından arama önerir ve arama kutusu ile dizin bağlantıları verir.
 - Programın şehri `src/lib/il.ts`: ÖSYM kaydında fakülte ya da program adı bir ili açıkça yazıyorsa ("Bursa Tıp Fakültesi", "(Ankara)") o il, yazmıyorsa üniversitenin merkezi. Semt ve ilçe adları il sayılmaz; KKTC şehir adları yalnızca adda "KKTC" de geçiyorsa sayılır (Aksaray'ın Güzelyurt ilçesi).
 - Şehir sayfaları: `/il/<şehir>/` (programın şehri; özet sayfası, en çok 80 program satırı ve 40 bölüm bağlantısı) ve `/il/<şehir>/<bölüm>/`. Şehir+bölüm sayfası yalnızca o şehirde en az 3 üniversitede toplam en az 5 program varsa üretilir (`src/lib/acilis.ts`, `IL_BOLUM_*`).
+- Liste sayfaları (`src/lib/kume.ts`, test: `tests/kume.test.mjs`):
+  - `/puan-turu/`: dizin.
+  - `/puan-turu/<pt>/`: SAY, EA, SÖZ, DİL ve TYT için birer sayfa, beşi de her zaman var. TYT sayfası "2 yıllık (önlisans)" adını taşır; veride TYT programlarının hepsinin süresi 2 yıl.
+  - `/puan-turu/<pt>/<kapsam>/`: kapsam devlet, vakif, kktc, yurt-disi ya da tam-burslu (ÖSYM tablosunda "Burslu" yazan vakıf programları).
+  - `/universite-turu/<tür>/` ve `/tam-burslu/`.
+  - **Ölçüt:** puan türü × kapsam sayfası yalnızca en az 30 program, 5 bölüm ve 3 üniversite varsa üretilir (`KUME_*`). Altındaki kesişim hiç üretilmez ve site haritasına girmez; ör. TYT yurt dışı (1 program), SÖZ ve DİL yurt dışı. Üniversite türü sayfası en az 3 üniversite ve 30 program ister.
+  - Tablo bölüm düzeyinde özettir: program sayısı, kontenjan, taban ve sıra aralığı. Bölüm adı, programların tek tek listelendiği bölüm sayfasını açar. Gövde sıkı veriden çizilir (`SikiTablo`): RSC'de HTML kaçışı taşınmaz.
 - `public/sw.js` elle yazılmıştır. Davranışı değişirse `SURUM` artırılır. Sayfalar önce ağdan, veri dosyaları içerik sürümlü adresle (`?v=`) önbellekten gelir. Farklı sürümler karışmaz, çünkü veri dosyaları birbirine sıra numarasıyla bağlıdır. Reklam betiği önbelleğe girmez.
 - Uygulama bildirimi: `src/app/manifest.ts`. Google Play için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanır.
 

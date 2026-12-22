@@ -1,5 +1,6 @@
 import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { notFound } from "next/navigation";
+import { PT_AD, kumeler } from "@/lib/kume";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
@@ -43,6 +44,7 @@ export default async function Sayfa({ params }: P) {
       <TabloNotu />
       <BaglantiListesi baslik={`Şehirlere göre ${g.ad}`} aciklama="En az üç üniversitede okutulduğu şehirler" ogeler={bolumIlleri(g).map(([il, x]) => [`${il.ad} (${x.kayitlar.length})`, `/il/${il.slug}/${g.slug}/`])} />
       <BaglantiListesi baslik="Yakın sıradaki bölümler" aciklama={`${SIRA_YILI} başarı sıralarının ortancası bu bölüme en yakın olanlar`} ogeler={yakinBolumler(g).map((x) => [x.ad, `/bolum/${x.slug}/`])} />
+      <BaglantiListesi baslik="Puan türüne göre bütün bölümler" ogeler={t.map(([pt]) => kumeler().find((x) => x.pt === pt && !x.kapsam)!).map((x) => [`${PT_AD[x.pt]} bölümler`, x.adres])} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { HubListesi, Kirinti } from "@/components/Acilis";
+import { KisaBaglantilar, ptBaglantilari } from "@/components/Kume";
 import { gruplar } from "@/lib/acilis";
 import { PUAN_YILI, SIRA_YILI } from "@/lib/data";
 import { pageMeta } from "@/lib/site";
@@ -13,6 +14,7 @@ export default function Sayfa() {
       <h1 className="mt-4 text-3xl font-extrabold">Bölümlerin {PUAN_YILI} taban puanları</h1>
       <VeriDamgasi />
       <p className="mt-3 max-w-3xl">Lisans ve ön lisans, alfabetik {bolumler.length} bölüm. Her sayfada bölümün bulunduğu üniversiteler, son üç yılın taban puanları ve başarı sıraları var.</p>
+      <KisaBaglantilar baslik="Puan türüne göre" ogeler={ptBaglantilari()} />
       <HubListesi ne="bölüm" gruplar={[...harf].map(([h, b]) => [h, b.map((x): [string, string] => [x.ad, `${x.slug}/`])])} />
     </div>
   );

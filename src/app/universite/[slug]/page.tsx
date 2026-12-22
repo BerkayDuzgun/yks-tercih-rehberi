@@ -1,5 +1,6 @@
 import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { notFound } from "next/navigation";
+import { UNI_TURLERI, turSayfalari } from "@/lib/kume";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { BaglantiListesi, Kirinti, ProgramTablosu, TabloNotu } from "@/components/Acilis";
@@ -44,7 +45,7 @@ export default async function Sayfa({ params }: P) {
           {i === 0 && <AdSlot yer="icerik" />}
         </section>))}
       <TabloNotu />
-      <BaglantiListesi baslik={`${k.sehir}: diğer üniversiteler`} ogeler={[...ayniSehir(g).map((x): [string, string] => [x.ad, `/universite/${x.slug}/`]), [`${sehirAdi(k.sehir)}: tüm programlar`, `/il/${slugSehir(k.sehir)}/`]]} />
+      <BaglantiListesi baslik={`${k.sehir}: diğer üniversiteler`} ogeler={[...ayniSehir(g).map((x): [string, string] => [x.ad, `/universite/${x.slug}/`]), [`${sehirAdi(k.sehir)}: tüm programlar`, `/il/${slugSehir(k.sehir)}/`], ...turSayfalari().filter((x) => UNI_TURLERI.includes(x.kapsam) && x.kapsam.uygun(k)).map((x): [string, string] => [x.kapsam.ad, x.adres])]} />
     </div>
   );
 }

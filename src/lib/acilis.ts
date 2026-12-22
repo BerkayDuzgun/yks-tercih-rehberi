@@ -12,7 +12,7 @@ import { bolumAdi, slug } from "./slug";
 import { kac } from "./baglanti";
 
 /** sehir: üniversitenin merkezi; il: programın şehri (lib/il.ts) */
-export interface Kayit { kod: string; uni: string; tur: string; sehir: string; il: string; ad: string; bolum: string; ek: string; pt: PuanTuru; sure: number; yillar: Yil[]; sira: number | null; baraj: number | null; yeni: boolean }
+export interface Kayit { kod: string; uni: string; tur: string; sehir: string; il: string; ad: string; bolum: string; ek: string; pt: PuanTuru; sure: number; /** ÖSYM ücret etiketi (Burslu, %50 İndirimli …); devlette etiketsizler "Ücretsiz" */ ucret: string | null; yillar: Yil[]; sira: number | null; baraj: number | null; yeni: boolean }
 export interface Grup { ad: string; slug: string; kayitlar: Kayit[] }
 const DOSYA: Record<PuanTuru, string> = { TYT: "tyt", SAY: "say", EA: "ea", "SÖZ": "soz", "DİL": "dil" };
 type Satir = [string, number, number, string, string | null, string | null, number, number[], [number, number, number, number | null, number | null, number | null][], number | null, number | null, boolean?];
@@ -22,9 +22,9 @@ let bellek: { uniler: Grup[]; bolumler: Grup[]; iller: Grup[] } | null = null;
 export function gruplar() {
   if (bellek) return bellek;
   const o = oku<{ universiteler: [string, string, string][]; fakulteler: string[] }>("ortak");
-  const hepsi = PUAN_TURLERI.flatMap((pt) => oku<Satir[]>(DOSYA[pt]).map(([kod, u, f, ad, , , sure, , y, baraj, sira, yeni]): Kayit => {
+  const hepsi = PUAN_TURLERI.flatMap((pt) => oku<Satir[]>(DOSYA[pt]).map(([kod, u, f, ad, ucret, , sure, , y, baraj, sira, yeni]): Kayit => {
     const [uni, tur, sehir] = o.universiteler[u]!, bolum = bolumAdi(ad);
-    return { kod, uni, tur, sehir, il: programIli(sehir, o.fakulteler[f]!, ad), ad, bolum, ek: ad.slice(bolum.length).trim(), pt, sure, sira, baraj, yeni: yeni === true,
+    return { kod, uni, tur, sehir, il: programIli(sehir, o.fakulteler[f]!, ad), ad, bolum, ek: ad.slice(bolum.length).trim(), pt, sure, ucret, sira, baraj, yeni: yeni === true,
       yillar: y.map(([yil, kont, yer, min, max, s]) => ({ yil, kont, yer, min, max, sira: s })) };
   }));
   const grupla = (al: (k: Kayit) => string): Grup[] => {
@@ -36,7 +36,7 @@ export function gruplar() {
   };
   return (bellek = { uniler: grupla((k) => k.uni), bolumler: grupla((k) => k.bolum), iller: grupla((k) => k.il) });
 }
-const enSon = (k: Kayit) => k.yillar.find((y) => y.yil === PUAN_YILI);
+export const enSon = (k: Kayit) => k.yillar.find((y) => y.yil === PUAN_YILI);
 const siraya = (a: Kayit, b: Kayit) => (a.sira ?? Infinity) - (b.sira ?? Infinity) || (enSon(b)?.min ?? 0) - (enSon(a)?.min ?? 0) || a.kod.localeCompare(b.kod);
 
 /** Bir iki programlık bölüm sayfası tek başına zayıf içeriktir: açılır ama dizine ve sitemap'e girmez */
