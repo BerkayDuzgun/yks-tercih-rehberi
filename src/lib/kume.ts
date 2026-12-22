@@ -43,7 +43,14 @@ const uniSayisi = (k: Kayit[]) => new Set(k.map((x) => x.uni)).size;
 const bolumSayisi = (k: Kayit[]) => new Set(k.map((x) => x.bolum)).size;
 export const olcutuGecer = (k: Kayit[]) => k.length >= KUME_PROGRAM && bolumSayisi(k) >= KUME_BOLUM && uniSayisi(k) >= KUME_UNI;
 
-export interface Kume { pt: PuanTuru; kapsam: Kapsam | null; adres: string; kayitlar: Kayit[] }
+/**
+ * Dizine girme kuralları (üretilen ama başka sayfayla çok örtüşen ya da zayıf kalan sayfa: noindex, kanonik öteki, haritada yok):
+ * - Tam burslu × puan türü: vakıf × puan türü sayfası tam burslu sırasını ayrı sütunda verir; kanonik o sayfa.
+ * - Bölüm satırlarının en az AYNILIK_SINIRI kadarı puan türünün tüm sayfasındakiyle birebir aynıysa: kanonik tüm sayfa.
+ * - 2025 sırası olan program oranı SIRALI_SINIR altındaysa: kanonik üniversite türü sayfası.
+ */
+export const AYNILIK_SINIRI = 0.7, SIRALI_SINIR = 0.4;
+export interface Kume { pt: PuanTuru; kapsam: Kapsam | null; adres: string; kayitlar: Kayit[]; /** dizine girmeyen sayfanın kanonik adresi */ kanonik: string | null }
 let bellek: Kume[] | null = null;
 /** Üretilen bütün puan türü sayfaları: önce puan türünün tamamı, sonra ölçütü geçen kapsamlar */
 export function kumeler(): Kume[] {
@@ -51,10 +58,19 @@ export function kumeler(): Kume[] {
   const hepsi = tumKayitlar();
   return (bellek = PUAN_TURLERI.flatMap((pt) => {
     const k = hepsi.filter((x) => x.pt === pt), kok = `/puan-turu/${ptSlug(pt)}/`;
-    return [{ pt, kapsam: null, adres: kok, kayitlar: k },
-      ...KAPSAMLAR.map((c) => ({ pt, kapsam: c, adres: `${kok}${c.slug}/`, kayitlar: k.filter(c.uygun) })).filter((x) => olcutuGecer(x.kayitlar))];
+    const ana: Kume = { pt, kapsam: null, adres: kok, kayitlar: k, kanonik: null }, anaSatir = new Set(bolumSatirlari(k).split("^"));
+    const alt = KAPSAMLAR.map((c): Kume => ({ pt, kapsam: c, adres: `${kok}${c.slug}/`, kayitlar: k.filter(c.uygun), kanonik: null })).filter((x) => olcutuGecer(x.kayitlar));
+    for (const x of alt) {
+      const satir = bolumSatirlari(x.kayitlar).split("^"), ayni = satir.filter((v) => anaSatir.has(v)).length / satir.length;
+      const sirali = x.kayitlar.filter((v) => v.sira != null).length / x.kayitlar.length;
+      if (x.kapsam === TAM_BURSLU) x.kanonik = alt.find((v) => v.kapsam?.slug === "vakif")?.adres ?? kok;
+      else if (ayni >= AYNILIK_SINIRI) x.kanonik = kok;
+      else if (sirali < SIRALI_SINIR) x.kanonik = `/universite-turu/${x.kapsam!.slug}/`;
+    }
+    return [ana, ...alt];
   }));
 }
+export const dizinde = (k: Kume) => !k.kanonik;
 export const kumeBul = (pt: string, kapsam?: string) => kumeler().find((x) => ptSlug(x.pt) === pt && (x.kapsam?.slug ?? undefined) === kapsam);
 
 /** Üniversite türü sayfaları ve tam burslu sayfası: en az KUME_UNI üniversite ve KUME_PROGRAM program */
@@ -76,25 +92,32 @@ export function kumeBasligi(k: Kume): { h1: string; title: string } {
 }
 const sec = (a: string[]) => { const t = a.find((x) => x.length <= 60); if (!t) throw new Error(`60 karakteri aşan başlık: ${a[0]}`); return t; };
 
+/** Adında "KKTC Uyruklu" ya da "M.T.O.K." geçen programlar yalnızca belirli adaylara açıktır: sıra ve taban aralıklarına katılmaz */
+export const ozelProgram = (k: Kayit) => /\((KKTC Uyruklu|M\.T\.O\.K\.)\)/.test(k.ek);
+export const OZEL_NOTU = "Adında “KKTC Uyruklu” ya da “M.T.O.K.” geçen programlar program ve kontenjan sayılarında var, sıra ve taban aralıklarına katılmadı.";
 export interface KumeOzeti { program: number; uni: number; bolum: number; kontenjan: number; dolmayan: number; enIyi: Kayit | null; enGenis: Kayit | null }
 export function kumeOzeti(k: Kayit[]): KumeOzeti {
-  const s = k.filter((x) => x.sira != null).sort((a, b) => a.sira! - b.sira!);
+  const s = k.filter((x) => x.sira != null && !ozelProgram(x)).sort((a, b) => a.sira! - b.sira!);
   return { program: k.length, uni: uniSayisi(k), bolum: bolumSayisi(k), kontenjan: k.reduce((t, x) => t + (enSon(x)?.kont ?? 0), 0),
     dolmayan: k.filter((x) => { const y = enSon(x); return !!y && y.kont > 0 && y.yer < y.kont; }).length,
     enIyi: s[0] ?? null, enGenis: s.length > 1 ? s[s.length - 1]! : null };
 }
 
-export const BOLUM_SUTUN = ["Program", `Kontenjan ${PUAN_YILI}`, `Taban ${PUAN_YILI} (en yüksek – en düşük)`, `Sıra ${SIRA_YILI} (en iyi – en geniş)`];
+export const BOLUM_SUTUN = ["Program", `Kontenjan ${PUAN_YILI}`, `Taban ${PUAN_YILI} (en yüksek – en düşük)`, `Sıra ${SIRA_YILI} (en küçük – en büyük)`];
+/** Vakıf sayfası: sıra aralığı tam burslu ve diğer (indirimli, ücretli) programlar için ayrı */
+export const VAKIF_SUTUN = ["Program", `Kontenjan ${PUAN_YILI}`, `Taban ${PUAN_YILI} (en yüksek – en düşük)`, `Sıra ${SIRA_YILI}: tam burslu`, `Sıra ${SIRA_YILI}: indirimli, ücretli`];
 const aralik = (a: string, b: string) => (a === b ? a : `${a} – ${b}`);
-/** Bölüm özet satırları: en iyi 2025 sırasına göre (sırası olmayanlar sonda, ada göre) */
-export function bolumSatirlari(k: Kayit[]): string {
+const siraAraligi = (x: Kayit[]) => { const s = x.filter((v) => v.sira != null && !ozelProgram(v)).map((v) => v.sira!); return s.length ? aralik(sayi(Math.min(...s)), sayi(Math.max(...s))) : "—"; };
+/** Bölüm özet satırları: en iyi 2025 sırasına göre (sırası olmayanlar sonda, ada göre). ucretAyri: vakıf sayfasının iki sıra sütunu */
+export function bolumSatirlari(k: Kayit[], ucretAyri = false): string {
   const m = new Map<string, Kayit[]>();
   for (const x of k) (m.get(x.bolum) ?? m.set(x.bolum, []).get(x.bolum)!).push(x);
   const s = [...m].map(([ad, x]) => {
-    const taban = x.map((v) => enSon(v)?.min).filter((v): v is number => v != null), sira = x.map((v) => v.sira).filter((v): v is number => v != null);
+    const g = x.filter((v) => !ozelProgram(v)), taban = g.map((v) => enSon(v)?.min).filter((v): v is number => v != null), sira = g.map((v) => v.sira).filter((v): v is number => v != null);
     const enIyi = sira.length ? Math.min(...sira) : null;
     const satir: TabloSatiri = [ad, `/bolum/${slug(ad)}/`, sayi(x.length), sayi(x.reduce((t, v) => t + (enSon(v)?.kont ?? 0), 0)),
-      taban.length ? aralik(puan(Math.max(...taban)), puan(Math.min(...taban))) : "—", enIyi != null ? aralik(sayi(enIyi), sayi(Math.max(...sira))) : "—"];
+      taban.length ? aralik(puan(Math.max(...taban)), puan(Math.min(...taban))) : "—",
+      ...(ucretAyri ? [siraAraligi(x.filter((v) => v.ucret === "Burslu")), siraAraligi(x.filter((v) => v.ucret !== "Burslu"))] : [siraAraligi(x)])];
     return { enIyi, ad, satir };
   }).sort((a, b) => (a.enIyi ?? Infinity) - (b.enIyi ?? Infinity) || a.ad.localeCompare(b.ad, "tr"));
   return tabloSikistir(s.map((x) => x.satir), "/bolum/");

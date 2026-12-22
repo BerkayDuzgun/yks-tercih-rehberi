@@ -12,7 +12,7 @@ export const generateStaticParams = () => sayfalar().map((t) => ({ tur: t.kapsam
 const bul = async (params: P["params"]) => { const { tur } = await params; return sayfalar().find((t) => t.kapsam.slug === tur) ?? notFound(); };
 export async function generateMetadata({ params }: P) {
   const t = await bul(params), o = kumeOzeti(t.kayitlar);
-  return pageMeta(`${t.kapsam.ad} taban puanları ${PUAN_YILI}`, aciklamaSec(`${t.kapsam.ad}: ${sayi(o.uni)} üniversitede ${sayi(o.program)} programın ${PUAN_YILI} taban puanı, kontenjanı ve ${SIRA_YILI} başarı sıralaması.`,
-    "Puan türüne göre bölüm listeleri."), t.adres);
+  return pageMeta(`${t.kapsam.ad} ${PUAN_YILI}: program ve kontenjan`, aciklamaSec(`${t.kapsam.ad}: ${sayi(o.uni)} üniversite, ${sayi(o.program)} program ve ${PUAN_YILI} kontenjanları.`,
+    `Puan türüne göre ${SIRA_YILI} sıra aralıkları ve bölüm listeleri.`), t.adres);
 }
 export default async function Sayfa({ params }: P) { return <TurSayfasiGovde t={await bul(params)} />; }

@@ -186,5 +186,95 @@ export const YAZILAR: Yazi[] = [
     ],
     ilgili: [["/?pt=SAY&ucret=Burslu", "Burslu programları ara"], ["/sss/", "Tercih rehberi: sık sorulanlar"]],
   },
+  {
+    slug: "okul-birincisi-ve-ozel-kontenjanlar",
+    baslik: "Okul birincisi ve 34 yaş üstü kadın kontenjanı nedir?",
+    h1: "Okul birincisi, 34 yaş üstü kadın, şehit ve gazi yakını kontenjanları",
+    aciklama: "Okul birincisi, 34 yaş üstü kadın ve şehit-gazi yakını kontenjanları kimler için, nasıl yerleştirilir, boş kalırsa ne olur? 2026 kılavuzundan kaynaklı.",
+    giris: "Bazı programlarda genel kontenjanın yanında belirli adaylara ayrılmış, sayısı sınırlı kontenjanlar vardır. Aşağıdaki her madde ÖSYM'nin 2026 belgelerinden alındı; yeni yılın kılavuzu yayımlanınca tarihleri ondan kontrol et.",
+    bolumler: [
+      { baslik: "Hangi kontenjanlar var?", metin: [
+        "Genel kontenjan dışında okul birincileri, 34 yaşını tamamlamış kadınlar ile şehit eş ve çocukları, gazi eş ve çocukları ve gazi olan adaylar için kontenjan ayrılır. Bu kontenjanlar kılavuzdaki Tablo 3 ve Tablo 4'ün ilgili sütunlarında gösterilir.",
+        "Programın okul türü, alan/dal, yaş, cinsiyet ve sağlık gibi bütün koşulları bu adaylar için de aynen geçerlidir. 34 yaş üstü kadın ile şehit ve gazi yakını kontenjanlarında başarı sırası ve en küçük puan koşulları da geçerlidir.",
+        "Yerleştirmede öncelik sırası devlet üniversitelerinde genel kontenjan, okul birincisi, 34 yaşını tamamlamış kadınlar; vakıf yükseköğretim kurumlarında genel kontenjan, şehit eş ve çocukları, gazi eş ve çocukları ile gazi olan adaylar kontenjanıdır."],
+        kaynak: [["K", "s.4"]] },
+      { baslik: "Okul birincisi kontenjanı", metin: [
+        "2025-2026 öğretim yılının okul birincileri bu kontenjandan, 2026-YKS'ye girmek koşuluyla, yalnızca 2026-YKS'de yararlanır. Önce genel kontenjan, sonra okul birincisi kontenjanı göz önünde tutularak puanlarının yettiği en üst tercihlerine yerleştirilirler.",
+        "Okul birincisi bilgisi MEB e-Okul sisteminden 16 Temmuz 2026'da alındı. Adayların bu bilgiyi 17–22 Temmuz arasında okullarından ve ais.osym.gov.tr'den kontrol etmesi, gerekiyorsa 22 Temmuz saat 16.00'ya kadar e-Okul'da düzelttirmesi gerekiyordu. Bu süreden sonra düzeltme yapılmaz; adayların ya da okulların doğrudan ÖSYM'ye yaptığı düzeltme talepleri kabul edilmez.",
+        "Okul birincileri için ayrılan kontenjan dolmazsa boş kalan yer genel kontenjana aktarılır."],
+        kaynak: [["B", "s.36"], ["K", "s.4"]] },
+      { baslik: "34 yaş üstü kadın kontenjanı", metin: [
+        "1 Ocak 2026 itibarıyla 34 yaşını tamamlamış (1 Ocak 1992 ve öncesinde doğmuş) kadınlar içindir. Belirlenen devlet üniversitelerinde merkezî yerleştirmeyle öğrenci alan ön lisans ve lisans programlarında bulunur.",
+        "Başarı sırası şartı aranan programlarda (Tıp, Diş Hekimliği, Eczacılık, Mühendislik, Mimarlık, Hukuk, Rehberlik ve Öğretmenlik) bu kontenjan yoktur. Havacılık Elektrik ve Elektroniği, Havacılık Yönetimi, Denizcilik İşletmeleri Yönetimi, Uçak Bakım ve Onarım, Uçak Elektrik ve Elektroniği, Uçak Gövde ve Motor Bakımı, Pilotaj ile Sivil Savunma ve İtfaiyecilik programlarında da yoktur.",
+        "Herhangi bir lisans programından mezun olanlar bu kontenjandan yararlanamaz; tercih etseler bile yerleştirilmezler. Ön lisans mezunları yalnızca lisans programlarının bu kontenjanını tercih edebilir. Mezuniyet için tercih işlemleri bittikten sonraki ilk iş günü ÖSYM sisteminde ya da YÖKSİS'te kayıtlı bilgi esas alınır.",
+        "Tercih ekranında üç seçenekten sana uyanı işaretlemen gerekir: lisans mezunu olduğun için yararlanamayacağını kabul etmek, mezuniyetin olmadığı için tüm tercihlerinde yararlanmak ya da ön lisans mezunu olduğun için yalnızca lisans tercihlerinde yararlanmak. Bu kontenjandan yerleşip kayıtta herhangi bir lisans programından mezun olduğu (ön lisans programına yerleşenlerde ön lisans mezunu olduğu) anlaşılan adayın kaydı yapılmaz ve yerleştirmeden doğan bütün haklarını kaybeder."],
+        kaynak: [["K", "s.4–5"]] },
+      { baslik: "Şehit ve gazi yakını kontenjanı", metin: [
+        "Şehit eş ve çocukları, gazi eş ve çocukları ile gazi olan adaylar için vakıf yükseköğretim kurumlarında burslu öğrenci kontenjanı vardır. Kılavuz, kimlerin yararlanabileceğini ilgili kanunları tek tek sayarak belirler.",
+        "Adayların bu kapsamda olup olmadığını ÖSYM, Sosyal Güvenlik Kurumu kayıtlarından kontrol eder. Yararlanma durumun tercih ekranında görünür. Bilgi yanlışsa düzeltmeyi tercih döneminin son resmî iş günü saat 16.00'ya kadar ilgili kurumlar aracılığıyla yaptırıp tercihlerini süre içinde güncellemen gerekir.",
+        "Bu kapsamdaki adaylar şehit yakını ve gazi ile gazi yakını kontenjanlarından, düzenlemenin yürürlüğe girdiği 25.12.2025 tarihinden itibaren yalnızca bir kez yararlanabilir."],
+        kaynak: [["K", "s.5–6"]] },
+      { baslik: "Boş kalırsa ne olur?", metin: [
+        "Okul birincisi kontenjanının boş kalan yeri genel kontenjana aktarılır. 34 yaş üstü kadın ile şehit ve gazi yakını kontenjanları ise ilk yerleştirmede boş kalırsa ek yerleştirmede de yer alır; bu yüzden ne ilk yerleştirmede ne de ek yerleştirmede genel kontenjana aktarılırlar."],
+        kaynak: [["K", "s.4–5"]] },
+      { baslik: "Tercihlerini dengeli yap", metin: [
+        "Bu kontenjanların hepsi sınırlıdır. Kılavuz, tercihlerinin tümünü çok istenen programlardan yapan ve puanı yeterince yüksek olmayan adayın hiçbir programa yerleşemeyebileceği konusunda uyarır."],
+        kaynak: [["K", "s.4–6"]] },
+      { baslik: "Bu sitedeki taban puanlar", metin: [
+        "Sitedeki taban puanlar ve başarı sıraları yalnızca genel kontenjana aittir. ÖSYM'nin yerleştirme tablolarında özel kontenjanların kontenjanı, yerleşen sayısı ve puanları ayrı sütunlardadır ve genel kontenjanınkinden farklı olabilir; bunlar sitede gösterilmez."],
+        kaynak: [] },
+    ],
+    sorular: [
+      ["34 yaş üstü kadın kontenjanından kimler yararlanabilir?", "1 Ocak 2026 itibarıyla 34 yaşını tamamlamış ve lisans mezunu olmayan kadınlar yararlanır; ön lisans mezunları yalnızca lisans programlarının bu kontenjanını tercih edebilir (2026-YKS Yükseköğretim Programları ve Kontenjanları Kılavuzu, s.4–5)."],
+      ["Okul birincisi kontenjanı boş kalırsa ne olur?", "Boş kalan kontenjan genel kontenjana aktarılır (2026 kılavuzu, s.4)."],
+      ["Şehit ve gazi yakını kontenjanı hangi üniversitelerde var?", "Vakıf yükseköğretim kurumlarında, burslu öğrenci kontenjanı olarak (2026 kılavuzu, s.5)."],
+    ],
+    ilgili: [["/rehber/ek-yerlestirme/", "Ek yerleştirme nasıl yapılır?"], ["/tam-burslu/", "Tam burslu vakıf programları"], ["/", "Sıralamana göre program ara"]],
+  },
+  {
+    slug: "universite-kaydi-ve-gerekli-belgeler",
+    baslik: "Üniversite kaydı: gerekli belgeler ve e-kayıt 2026",
+    h1: "Üniversite kaydı nasıl yapılır, hangi belgeler gerekir?",
+    aciklama: "YKS'de yerleştikten sonra üniversite kaydı: tarihler, gerekli belgeler, e-Devlet'ten kayıt, geçici kayıt ve kaydın yapılamadığı durumlar: 2026 kılavuzu.",
+    giris: "Bir programa yerleşmek tek başına kayıt demek değil: kaydı süresi içinde tamamlamazsan hakkını kaybedersin. Aşağıdaki her madde ÖSYM'nin 2026 kılavuzundan alındı; yeni yılın tarihlerini o yılın kılavuzundan kontrol et.",
+    bolumler: [
+      { baslik: "Ne zaman?", metin: [
+        "2026'da kayıtlar 24–28 Ağustos, e-Devlet'ten elektronik kayıtlar 24–26 Ağustos arasındaydı. Bu süre içinde kayıt için başvurmayan ya da kaydını tamamlamayan aday kayıt hakkını kaybeder; belirtilen tarihlerde kaydını yaptırmayan aday sonradan hak iddia edemez."],
+        kaynak: [["K", "s.9–10"]] },
+      { baslik: "Gerekli belgeler", metin: [
+        "Kayda bizzat başvurulur (elektronik kayıt hariç); postayla kayıt yapılmaz. Onaysız suret ya da fotokopi kabul edilmez ve belge eksikse kayıt yapılmaz. Sağlık kurulu raporu programın koşul ve açıklamalarında yazıyorsa istenebilir; kılavuz, koşullarda yazmasa da meslekle ilgili kanun ya da yönetmelik gereği rapor istenebilecek durumlardan da söz eder."],
+        tabloBaslik: ["Belge", "Açıklama"],
+        tablo: [["Lise diploması", "Diplomanın aslı ya da onaylı örneği veya yeni tarihli mezuniyet belgesi"],
+          ["Okul ve alan belgesi", "Ek puanla yerleştiysen ve alanın diplomanda yazmıyorsa, hangi okul ve alandan mezun olduğunu gösteren resmî belge"],
+          ["Fotoğraf", "Üniversite isterse 12 adet 4,5 cm × 6 cm fotoğraf"],
+          ["Ücret belgesi", "Katkı payının ya da öğretim ücretinin ödendiğini gösteren belge"],
+          ["Diğer belgeler", "Üniversitenin kayıttan önce ilan ettiği belgelerin aslı ya da üniversite onaylı suretleri"]],
+        kaynak: [["K", "s.10, s.12"]] },
+      { baslik: "e-Devlet'ten elektronik kayıt", metin: [
+        "Bütün devlet üniversiteleri ile isteyen vakıf ve KKTC üniversiteleri e-Devlet'ten kayıt imkânı sunar. Elektronik kayıt isteğe bağlıdır: turkiye.gov.tr'de Yükseköğretim Kurulu Başkanlığı bölümünden yapılır. Tercih etmeyen ya da yapamayan öğrenci yerleştiği üniversiteye başvurur.",
+        "Özel yetenek programları ve sağlık raporu isteyen programlar gibi üniversitenin uygun görmediği programlar elektronik kayda dahil değildir; bunlara yerleşenler 24–28 Ağustos'ta istenen belgelerle üniversiteye başvurur.",
+        "Lise mezuniyetin MEB e-Okul'dan doğrulanırsa ayrıca diploma istenmez. MEB'den mezuniyet bilgisi alınamayan öğrenci elektronik kayıt yapamaz ve üniversiteye yönlendirilir. Askerlik durumu elektronik kayda engel değildir. Kaydı tamamlayınca barkodlu çıktı alınabilir; ders kaydı için üniversitenin duyurduğu tarihte gidilir."],
+        kaynak: [["K", "s.11"]] },
+      { baslik: "Mezun olamadıysan: geçici kayıt", metin: [
+        "Kayıt hakkı kazanıp liseden henüz mezun olamamış, bütünleme ya da tek ders sınavına girecek adayların geçici kaydı yapılır. Mezuniyet belgesini 31 Aralık 2026 mesai bitimine kadar (Açık Öğretim Lisesi öğrencileri 29 Ocak 2027'ye kadar) üniversiteye verenlerin asıl kaydı yapılır; vermeyenlerin geçici kaydı silinir."],
+        kaynak: [["K", "s.10"]] },
+      { baslik: "Başka bir programa kayıtlıysan", metin: [
+        "Aynı anda örgün iki ön lisans ya da iki lisans programına kayıt yaptırılamaz. Bu durumdaki aday eski üniversitesinden ilişiğini kesmedikçe yeni programına kayıt yaptıramaz; elektronik kayıtta da aynı kural geçerlidir. Bu kural yerleştirmeye engel değildir, yalnızca kaydı etkiler. Ancak koşullarında “örgün ön lisans veya lisans programında kayıtlı olanlar bu programı tercih edemez” yazan programları, örgün bir programa kayıtlı öğrenciler tercih edemez."],
+        kaynak: [["K", "s.10–11"]] },
+      { baslik: "Yerleşmek kaydı garanti etmez", metin: [
+        "Kayıt, üniversitenin aradığı bütün koşulları taşımana bağlıdır. İnternette bir programı kazandığının yazması, programın diğer koşullarını taşımadan kayıt hakkı vermez. Ek puanla yerleşen aday okul türünü ya da alanını belgeleyemezse kayıt hakkını kaybeder.",
+        "Sağlık muayenesi, mülakat ya da güvenlik soruşturması gibi başvuru sırasında bilinemeyen bir nedenle kaydı yapılamayan aday, kayıtların bitiminden sonraki ilk 30 gün içinde belgeleriyle ÖSYM'ye yazılı başvurur (boy, kilo gibi tercih aşamasında bilinebilen özellikler bu kapsamda değildir). Dilekçede iki seçenekten birini açıkça yazmalıdır: taban puanını ve özel koşullarını sağladığı bir programa (burslu programlar hariç) kontenjan dışı yerleştirilmek ya da hiçbir programa yerleşmeyip sonraki yıl yerleşmemiş aday sayılmak."],
+        kaynak: [["K", "s.11–12"]] },
+      { baslik: "Sorular kime sorulur?", metin: [
+        "ÖSYM'nin üniversitelerdeki kayıt işlemleriyle ve yatay geçişlerle ilişkisi yoktur; bu konudaki başvurular doğrudan üniversiteye yapılır. Askerlikle ilgili sorular için askerlik şubesine, öğrenim kredisi için üniversite rektörlüğüne ya da Kredi ve Yurtlar Genel Müdürlüğüne başvurulur."],
+        kaynak: [["K", "s.10, s.13"]] },
+    ],
+    sorular: [
+      ["Üniversite kaydı için hangi belgeler gerekir?", "Lise diplomasının aslı ya da onaylı örneği veya yeni tarihli mezuniyet belgesi; ek puanla yerleştiysen ve alanın diplomanda yazmıyorsa okul ve alanını gösteren resmî belge; üniversite isterse 12 fotoğraf; katkı payı ya da öğretim ücreti belgesi ve üniversitenin ilan ettiği diğer belgeler. e-Devlet kaydında lise mezuniyetin MEB'den doğrulanırsa diploma ayrıca istenmez (2026-YKS Yükseköğretim Programları ve Kontenjanları Kılavuzu, s.10–12)."],
+      ["e-Devlet'ten kayıt zorunlu mu?", "Hayır, isteğe bağlıdır. Elektronik kayıt yapmayan öğrenci kayıt süresi içinde yerleştiği üniversiteye başvurur (2026 kılavuzu, s.11)."],
+      ["Süresi içinde kayıt yaptırmazsam ne olur?", "Kayıt hakkını kaybedersin (2026 kılavuzu, s.9–10)."],
+    ],
+    ilgili: [["/rehber/ek-yerlestirme/", "Ek yerleştirme nasıl yapılır?"], ["/tercihlerim/", "Tercih listeni hazırla"], ["/hesapla/", "Netlerinden puan ve sıra hesapla"]],
+  },
 ];
 export const yaziBul = (s: string) => YAZILAR.find((y) => y.slug === s);

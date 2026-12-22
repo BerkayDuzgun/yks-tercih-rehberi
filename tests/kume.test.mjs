@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { KUME_BOLUM, KUME_PROGRAM, KUME_UNI, TAM_BURSLU, UNI_TURLERI, bolumSatirlari, kumeBasligi, kumeler, kumeOzeti, olcutuGecer, turSayfalari } from "../src/lib/kume.ts";
+import { AYNILIK_SINIRI, KUME_BOLUM, KUME_PROGRAM, KUME_UNI, SIRALI_SINIR, TAM_BURSLU, dizinde, ozelProgram, UNI_TURLERI, bolumSatirlari, kumeBasligi, kumeler, kumeOzeti, olcutuGecer, turSayfalari } from "../src/lib/kume.ts";
 import { tabloCoz, tabloSikistir } from "../src/lib/baglanti.ts";
 import sitemap from "../src/app/sitemap.ts";
 
@@ -59,10 +59,35 @@ test("başlıklar en çok 60 karakter ve tekil; bölüm tablosu her bölümü bi
   for (const k of kumeler()) assert.equal(tabloCoz(bolumSatirlari(k.kayitlar), "/bolum/").length, kumeOzeti(k.kayitlar).bolum, k.adres);
 });
 
-test("site haritası yeni sayfaların hepsini bir kez içerir", () => {
+test("site haritası dizine giren sayfaları bir kez içerir, dizine girmeyenleri içermez", () => {
   const h = sitemap().map((x) => new URL(x.url).pathname);
   assert.equal(new Set(h).size, h.length, "haritada tekrar yok");
-  for (const a of ["/puan-turu/", ...kumeler().map((k) => k.adres), ...turSayfalari().map((t) => t.adres)]) assert.ok(h.includes(a), a);
+  for (const a of ["/puan-turu/", ...kumeler().filter(dizinde).map((k) => k.adres), ...turSayfalari().map((t) => t.adres)]) assert.ok(h.includes(a), a);
+  for (const k of kumeler().filter((x) => !dizinde(x))) assert.ok(!h.includes(k.adres), k.adres);
+});
+
+test("örtüşme ve zayıflık kuralları: kanonik adres üretilen bir sayfayı gösterir", () => {
+  const adres = new Set([...kumeler().map((k) => k.adres), ...turSayfalari().map((t) => t.adres)]);
+  for (const k of kumeler()) {
+    if (!k.kapsam) { assert.equal(k.kanonik, null, k.adres); continue; }
+    if (k.kapsam === TAM_BURSLU) assert.equal(k.kanonik, k.adres.replace("tam-burslu", "vakif"), k.adres);
+    if (k.kanonik) assert.ok(adres.has(k.kanonik) && k.kanonik !== k.adres, `${k.adres} → ${k.kanonik}`);
+  }
+  // Bilinen durumlar (2026 verisi): DİL devlet satırlarının %74'ü DİL sayfasıyla aynı; SAY ve EA yurt dışında sıralı program %25
+  assert.equal(kumeler().find((k) => k.adres === "/puan-turu/dil/devlet/").kanonik, "/puan-turu/dil/");
+  assert.equal(kumeler().find((k) => k.adres === "/puan-turu/ea/yurt-disi/").kanonik, "/universite-turu/yurt-disi/");
+  assert.ok(AYNILIK_SINIRI <= 0.8 && SIRALI_SINIR > 0);
+  // Dizinde kalan her kesişim iki kuralı da geçiyor
+  for (const k of kumeler().filter((x) => x.kapsam && dizinde(x))) {
+    const ana = new Set(bolumSatirlari(kumeler().find((x) => x.pt === k.pt && !x.kapsam).kayitlar).split("^")), s = bolumSatirlari(k.kayitlar).split("^");
+    assert.ok(s.filter((v) => ana.has(v)).length / s.length < AYNILIK_SINIRI, k.adres);
+    assert.ok(k.kayitlar.filter((v) => v.sira != null).length / k.kayitlar.length >= SIRALI_SINIR, k.adres);
+  }
+});
+
+test("KKTC uyruklu ve M.T.O.K. programları sıra aralığının uçlarında yer almaz", () => {
+  assert.ok(kumeler().some((k) => k.kayitlar.some(ozelProgram)), "veride özel program var");
+  for (const k of kumeler()) { const o = kumeOzeti(k.kayitlar); for (const x of [o.enIyi, o.enGenis]) if (x) assert.ok(!ozelProgram(x), `${k.adres}: ${x.ad}`); }
 });
 
 test("sıkı tablo: sıkıştırılıp çözülen satırlar aynı; varsayılan adres yazılmaz", () => {

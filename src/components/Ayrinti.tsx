@@ -11,7 +11,7 @@ import { seritSinifi } from "./AyrintiDurum";
 import { AyrintiSekmeler } from "./AyrintiSekmeler";
 import { Pencere } from "./Pencere";
 
-export const GENEL_KONTENJAN_NOTU = "Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın kontenjanları dahil değil).";
+export const GENEL_KONTENJAN_NOTU = "Veriler yalnızca genel kontenjana aittir (okul birincisi, 34 yaş üstü kadın, şehit yakını ve gazi kontenjanları dahil değil).";
 export const AYRINTI_BASLIGI = "Program ayrıntısı";
 
 /**

@@ -9,7 +9,7 @@ Başarı sıralamasına göre 21.493 üniversite programını filtreleyen, mobil
 - 24 sıralık tercih listesi: sıralama, WhatsApp ve kopyalama; baraj, yeni açılan ve “kontenjan dolmadı” etiketleri
 - Liste denge notları (`src/lib/denge.ts`): hiç Güvenli yoksa, tamamı adayın sırasının üstündeyse, baraj dışı program varsa, sıra girilmemiş puan türü
 - Yazdırma/PDF: logo, tarih, adayın sırası ve ÖSYM kılavuzu düzeninde numaralı tercih tablosu (yalnızca yazdırmada)
-- Veriler yalnızca genel kontenjandır (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil)
+- Veriler yalnızca genel kontenjandır (okul birincisi, 34 yaş üstü kadın, şehit yakını ve gazi gibi özel kontenjanlar dahil değil)
 - En fazla 3 programı karşılaştırma, özel koşul metinleri, 2024–2026 geçmişi
 - Koyu görünüm, site haritası ve yapısal veri
 - Statik açılış sayfaları: `/universite/[ad]/` ve `/bolum/[ad]/` (`src/lib/acilis.ts`, veri derlemede `public/data`'dan okunur)
@@ -72,6 +72,11 @@ Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şun
   - `/puan-turu/<pt>/<kapsam>/`: kapsam devlet, vakif, kktc, yurt-disi ya da tam-burslu (ÖSYM tablosunda "Burslu" yazan vakıf programları).
   - `/universite-turu/<tür>/` ve `/tam-burslu/`.
   - **Ölçüt:** puan türü × kapsam sayfası yalnızca en az 30 program, 5 bölüm ve 3 üniversite varsa üretilir (`KUME_*`). Altındaki kesişim hiç üretilmez ve site haritasına girmez; ör. TYT yurt dışı (1 program), SÖZ ve DİL yurt dışı. Üniversite türü sayfası en az 3 üniversite ve 30 program ister.
+  - **Dizine girme kuralı:** üretilen bir kesişim sayfası şu durumlarda açık kalır ama `noindex` olur, kanonik adresi öteki sayfa olur ve haritadan çıkar (`AYNILIK_SINIRI`, `SIRALI_SINIR`):
+    - tam burslu × puan türü sayfaları: vakıf sayfası tam burslu sırasını ayrı sütunda verir;
+    - bölüm satırlarının en az %70'i puan türünün tüm sayfasıyla birebir aynıysa (ör. DİL devlet, %74);
+    - 2025 sırası olan program oranı %40'ın altındaysa (ör. SAY ve EA yurt dışı, %25).
+  - Adında "KKTC Uyruklu" ya da "M.T.O.K." geçen programlar sayılarda var, sıra ve taban aralıklarına katılmaz.
   - Tablo bölüm düzeyinde özettir: program sayısı, kontenjan, taban ve sıra aralığı. Bölüm adı, programların tek tek listelendiği bölüm sayfasını açar. Gövde sıkı veriden çizilir (`SikiTablo`): RSC'de HTML kaçışı taşınmaz.
 - `public/sw.js` elle yazılmıştır. Davranışı değişirse `SURUM` artırılır. Sayfalar önce ağdan, veri dosyaları içerik sürümlü adresle (`?v=`) önbellekten gelir. Farklı sürümler karışmaz, çünkü veri dosyaları birbirine sıra numarasıyla bağlıdır. Reklam betiği önbelleğe girmez.
 - Uygulama bildirimi: `src/app/manifest.ts`. Google Play için `ANDROID_PAKET` ve `ANDROID_SHA256` tanımlanır.
