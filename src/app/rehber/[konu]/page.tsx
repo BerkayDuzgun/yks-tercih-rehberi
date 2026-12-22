@@ -1,3 +1,5 @@
+import { PUAN_YILI } from "@/lib/data";
+import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
@@ -20,6 +22,7 @@ export default async function Sayfa({ params }: P) {
       <JsonLd veri={sss} />
       <Kirinti yol={[["Rehber", "/rehber/"], [y.h1, `/rehber/${y.slug}/`]]} />
       <h1>{y.h1}</h1>
+      <VeriDamgasi kaynak={`ÖSYM ${PUAN_YILI}-YKS kılavuzları`} className="mb-3" />
       <p>{y.giris}</p>
       {y.bolumler.map((b, i) => (
         <section key={b.baslik}>

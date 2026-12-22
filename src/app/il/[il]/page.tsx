@@ -1,3 +1,4 @@
+import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -29,6 +30,7 @@ export default async function Sayfa({ params }: P) {
     <div className="mx-auto max-w-6xl px-4 py-4">
       <Kirinti yol={[["Şehirler", "/il/"], [g.ad, `/il/${g.slug}/`]]} />
       <h1 className="mt-4 text-3xl font-extrabold">{ad} üniversiteleri taban puanları {PUAN_YILI} ve başarı sıralaması</h1>
+      <VeriDamgasi />
       <p className="mt-3 max-w-3xl">
         Şehir: {g.ad}. {PUAN_YILI} YKS yerleştirmesinde bu şehirde programı olan {sayi(u.size)} üniversite ve yüksekokul ({tur}) {sayi(o.program)} programa toplam {sayi(o.kontenjan)} genel kontenjan ayırdı.
         {o.dolmayan > 0 && <> {sayi(o.dolmayan)} programın {PUAN_YILI} kontenjanı dolmadı.</>}

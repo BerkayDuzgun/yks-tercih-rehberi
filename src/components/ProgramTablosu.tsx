@@ -27,7 +27,9 @@ export function ProgramTablosu({ liste, sira, olcut, yon, sec, ac, listedekiler,
   ac: (p: Program) => void; listedekiler: Set<string>; listeDolu: boolean; kiyastakiler: Set<string>; kiyasDolu: boolean;
 }) {
   const tikla = (k: Sirala) => sec(k, k === olcut ? (yon === "artan" ? "azalan" : "artan") : dogalYon(k));
-  return (
+  return (<>
+    {/* Dar ekranda sıra, taban ve durum sütunları sağda kalır: kaydırılabildiği görünür biçimde söylenir */}
+    <p className="mb-2 text-xs text-soluk md:hidden">Tablo yana kayar: {SIRA_YILI} sırası, taban puan ve durum sağdaki sütunlarda →</p>
     <div className="relative -mx-4 overflow-x-auto overscroll-x-contain border-y border-cizgi bg-kart md:mx-0 md:border-x" tabIndex={0} role="region" aria-label="Program tablosu, yatay kaydırılabilir">
       <table className="w-full min-w-[52rem] border-collapse text-left text-sm [overflow-wrap:normal]">
         <caption className="sr-only">Sonuçlar tablo görünümünde. Sütun başlığına basarak sıralayabilirsin; satıra basınca ayrıntı açılır.</caption>
@@ -91,5 +93,5 @@ export function ProgramTablosu({ liste, sira, olcut, yon, sec, ac, listedekiler,
         </tbody>
       </table>
     </div>
-  );
+  </>);
 }

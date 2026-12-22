@@ -7,6 +7,7 @@ import { dengeAnalizi } from "@/lib/denge";
 import { TERCIH_SINIRI, listeDegistir, tasi, useBozuk, useListe, useSiralar, yaz } from "@/lib/store";
 import type { Kayit } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
+import { KOK, SITE } from "@/lib/site";
 import { ayrintiAc } from "@/lib/ayrintiUrl";
 import { DurumAdi, seritSinifi } from "./AyrintiDurum";
 import { TercihYazdirma } from "./YazdirmaBasligi";
@@ -41,10 +42,16 @@ export function TercihListesi() {
   const bilinen = dagilim.surpriz + dagilim.hedef + dagilim.guvenli + dagilim.baraj;
   const notlar = harita ? dengeAnalizi(liste.map((k, i) => ({ no: i + 1, pt: k.pt, p: harita.get(k.kod), aday: sira(k) }))) : [];
 
-  const metin = ["YKS tercih taslağım", ...liste.map((k, i) => {
-    const p = harita?.get(k.kod);
-    return p ? `${i + 1}. ${p.kod} ${p.ad} – ${p.uni} (${p.sehir}) · ${SIRA_YILI} sırası ${sayi(p.sira)}` : `${i + 1}. ${k.kod}`;
-  }), "Resmî tercihler yalnızca ÖSYM AİS üzerinden yapılır."].join("\n");
+  // Paylaşılan metin tek başına anlaşılmalı (veli siteyi açmadan okur): adayın sırası, durum etiketi, üniversite türü ve site adresi
+  const ptler = [...new Set(liste.map((k) => k.pt))];
+  const metin = ["YKS tercih taslağım",
+    ...ptler.map((pt) => `${pt} başarı sıram: ${siralar[pt] ? sayi(siralar[pt]) : "yazılmadı"}`), "",
+    ...liste.map((k, i) => {
+      const p = harita?.get(k.kod), o = p && olasilik(p, sira(k));
+      return p ? `${i + 1}. ${p.kod} ${p.ad} – ${p.uni} (${p.sehir}, ${p.tur}) · ${SIRA_YILI} son sırası ${sayi(p.sira)}${o ? ` · ${OLASILIK[o].ad}` : ""}` : `${i + 1}. ${k.kod}`;
+    }), "",
+    `Güvenli, Hedef ve İddialı etiketleri ${SIRA_YILI} başarı sıralarına göredir; garanti değildir. Resmî tercihler yalnızca ÖSYM AİS üzerinden yapılır.`,
+    `${SITE.name}: ${KOK}/`].join("\n");
   // Taşıma/silme sonrası odağı kaybetme ve değişikliği ekran okuyucuya duyur
   const odakla = (etiket: string) => requestAnimationFrame(() =>
     (document.querySelector<HTMLElement>(`[aria-label="${etiket}"]:not(:disabled)`) ?? document.querySelector<HTMLElement>("main h1"))?.focus());

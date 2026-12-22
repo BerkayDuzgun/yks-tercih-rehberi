@@ -1,5 +1,7 @@
 "use client";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X } from "lucide-react";
+import { VERI_TARIHI } from "@/components/VeriDamgasi";
+import { VERI_GUNCELLEME } from "@/lib/site";
 import Link from "next/link";
 import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
@@ -22,11 +24,12 @@ type Dol = "goster" | "gizle" | "yalniz";
 type Gorunum = "kart" | "tablo";
 interface Filtre {
   q: string; tur: string[]; ucret: string[]; dil: string[]; sure: number[]; sehir: string[];
+  /** Dışarıda bırakılan şehirler ("İstanbul dışı") */ haric: string[];
   aralik: Aralik; enAz: string; enCok: string; dol: Dol;
 }
 /** Adresle eşitlenen tüm ekran durumu; pt ve sira store'un aynasıdır */
 interface Durum extends Filtre { sirala: Sirala; yon: Yon; gorunum: Gorunum; pt: PuanTuru | null; sira: number | null }
-const BOS: Filtre = { q: "", tur: [], ucret: [], dil: [], sure: [], sehir: [], aralik: "akilli", enAz: "", enCok: "", dol: "goster" };
+const BOS: Filtre = { q: "", tur: [], ucret: [], dil: [], sure: [], sehir: [], haric: [], aralik: "akilli", enAz: "", enCok: "", dol: "goster" };
 const VARSAYILAN: Durum = { ...BOS, sirala: "sira", yon: "artan", gorunum: "kart", pt: null, sira: null };
 const SAYFA = 24;
 const TR = new Intl.Collator("tr");
@@ -36,11 +39,13 @@ function elleEtiket(x: number | null, y: number | null) {
   const [a, b] = x && y ? [Math.min(x, y), Math.max(x, y)] : [x, y];
   return `Sıra ${a ? sayi(a) : "1"}–${b ? sayi(b) : "…"}`;
 }
+/** ÖSYM "Burslu" = öğrenim ücretinin tamamı burs (kılavuz); hızlı seçimdeki "Tam burslu" ile aynı ad */
+const ucretAdi = (x: string) => (x === "Burslu" ? "Tam burslu" : x);
 const cevir = <T,>(l: T[], x: T) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]);
 const secenek = <T extends string>(x: string | null, hepsi: readonly T[], bos: T): T => (hepsi as readonly string[]).includes(x ?? "") ? (x as T) : bos;
 const OLCUT_ADI: Record<Sirala, string> = {
-  sira: "Başarı sırasına göre", puan: "Taban puana göre", uni: "Üniversite adına göre", ad: "Program adına göre",
-  sehir: "Şehre göre", tur: "Üniversite türüne göre", kont: "Kontenjana göre", durum: "Duruma göre",
+  sira: "En iyi sıradan başla", puan: "Taban puana göre", uni: "Üniversite adına göre", ad: "Program adına göre",
+  sehir: "Şehre göre", tur: "Üniversite türüne göre", kont: "Kontenjana göre", durum: "Önce güvenliler",
 };
 /** Yönün okunur adı: [artan, azalan] */
 const YON_ADI: Record<Sirala, [string, string]> = {
@@ -49,16 +54,25 @@ const YON_ADI: Record<Sirala, [string, string]> = {
   kont: ["azdan çoğa", "çoktan aza"], durum: ["güvenliden iddialıya", "iddialıdan güvenliye"],
 };
 
+/** Sıra yazılıysa liste önce güvenlileri gösterir (en iyi sıradan başlamak hep iddialıları öne çıkarıyordu) */
+const varsayilanOlcut = (sira: number | null): Sirala => (sira ? "durum" : "sira");
+/** Sıra ilk kez yazılınca / silinince, kullanıcı ölçüt seçmemişse varsayılan ölçüte geç */
+function siraGecisi(x: Durum, sira: number | null): Pick<Durum, "sirala" | "yon"> {
+  if (!x.sira === !sira || x.sirala !== varsayilanOlcut(x.sira) || x.yon !== dogalYon(x.sirala)) return { sirala: x.sirala, yon: x.yon };
+  const k = varsayilanOlcut(sira);
+  return { sirala: k, yon: dogalYon(k) };
+}
+
 const KOD: UrlKodlayici<Durum> = {
   yaz: (d) => {
     const r = {
       sira: d.sira ? String(d.sira) : undefined,
       q: d.q.trim() || undefined,
-      sehir: d.sehir, tur: d.tur, ucret: d.ucret, dil: d.dil, sure: d.sure.map(String),
+      sehir: d.sehir, haric: d.haric, tur: d.tur, ucret: d.ucret, dil: d.dil, sure: d.sure.map(String),
       aralik: d.aralik !== "akilli" ? d.aralik : undefined,
       enaz: d.aralik === "elle" ? String(rakam(d.enAz) ?? "") : undefined,
       encok: d.aralik === "elle" ? String(rakam(d.enCok) ?? "") : undefined,
-      sirala: d.sirala !== "sira" ? d.sirala : undefined,
+      sirala: d.sirala !== varsayilanOlcut(d.sira) ? d.sirala : undefined,
       // Yön yalnızca ölçütün doğal yönünden farklıysa yazılır (puan/kontenjan büyükten küçüğe, diğerleri artan)
       yon: d.yon !== dogalYon(d.sirala) ? d.yon : undefined,
       dolmayan: d.dol !== "goster" ? d.dol : undefined,
@@ -77,11 +91,12 @@ const KOD: UrlKodlayici<Durum> = {
     const metin = (ad: string) => [...new Set(liste(p, ad).filter((x) => x.length <= 80))].slice(0, 90);
     const aralik = secenek<Aralik>(p.get("aralik"), ["akilli", "tumu", "elle"], "akilli");
     const sinir = (ad: string) => { const n = sayiOku(p, ad); return n && Number.isInteger(n) && n > 0 && n < 1e7 ? String(n) : ""; };
-    const olcut = secenek<Sirala>(p.get("sirala"), SIRALAMA_OLCUTLERI, "sira");
+    const sira = s && Number.isInteger(s) && s > 0 && s < 1e7 ? s : null;
+    const olcut = secenek<Sirala>(p.get("sirala"), SIRALAMA_OLCUTLERI, varsayilanOlcut(sira));
     return {
-      ...v, pt, sira: s && Number.isInteger(s) && s > 0 && s < 1e7 ? s : null,
+      ...v, pt, sira,
       q: (p.get("q") ?? "").slice(0, 100),
-      sehir: metin("sehir"), tur: metin("tur"), ucret: metin("ucret"), dil: metin("dil"),
+      sehir: metin("sehir"), haric: metin("haric"), tur: metin("tur"), ucret: metin("ucret"), dil: metin("dil"),
       sure: [...new Set(liste(p, "sure").map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 8))],
       aralik, enAz: aralik === "elle" ? sinir("enaz") : "", enCok: aralik === "elle" ? sinir("encok") : "",
       sirala: olcut, yon: secenek<Yon>(p.get("yon"), ["artan", "azalan"], dogalYon(olcut)),
@@ -101,6 +116,7 @@ function kurallar(f: Filtre, sira: number | null, veri: Program[] | null): Kural
   if (f.dil.length) k.push({ id: "dil", ad: "Öğretim dilini", test: (p) => !!p.dil && f.dil.includes(p.dil), kaldir: { dil: [] } });
   if (f.sure.length) k.push({ id: "sure", ad: "Öğretim süresini", test: (p) => f.sure.includes(p.sure), kaldir: { sure: [] } });
   if (f.sehir.length) k.push({ id: "sehir", ad: "Şehir seçimini", test: (p) => f.sehir.includes(p.sehir), kaldir: { sehir: [] } });
+  if (f.haric.length) k.push({ id: "haric", ad: "Hariç tutulan şehirleri", test: (p) => !f.haric.includes(p.sehir), kaldir: { haric: [] } });
   if (f.dol !== "goster") {
     const yalniz = f.dol === "yalniz";
     k.push({ id: "dol", ad: "Dolmayan / yeni açılan süzgecini", test: (p) => geride(p) === yalniz, kaldir: { dol: "goster" } });
@@ -114,7 +130,7 @@ function kurallar(f: Filtre, sira: number | null, veri: Program[] | null): Kural
   } else if (f.aralik === "akilli" && sira) a = araligi(sira);
   if (a) {
     const [x, y] = a;
-    k.push({ id: "aralik", ad: "Sıralama aralığını", test: (p) => p.sira !== null && p.sira >= x && p.sira <= y && (f.aralik === "elle" || !p.baraj || !sira || sira <= p.baraj), kaldir: { aralik: "tumu" } });
+    k.push({ id: "aralik", ad: "Başarı sırası aralığını", test: (p) => p.sira !== null && p.sira >= x && p.sira <= y && (f.aralik === "elle" || !p.baraj || !sira || sira <= p.baraj), kaldir: { aralik: "tumu" } });
   }
   return k;
 }
@@ -160,7 +176,8 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
   const dolSay: Record<Dol, number> = { goster: s.toplam, gizle: s.toplam - s.geri, yalniz: s.geri };
   return (
     <div>
-      <Bolum baslik={`Sıralama aralığı (${SIRA_YILI})`}>
+      <p className="mb-3 text-xs text-soluk">Seçeneklerin yanındaki sayılar, aramandan ve sıralamandan bağımsız olarak tüm <span className="rakam">{sayi(s.toplam)}</span> programı sayar. Seçimine uyan sonuç sayısı alttaki düğmede.</p>
+      <Bolum baslik={`Başarı sırası aralığı (${SIRA_YILI})`}>
         {([["akilli", "Bana uygun"], ["elle", "Elle gir"], ["tumu", "Tümü"]] as const).map(([v, ad]) => (
           <button key={v} type="button" className="hap" aria-pressed={f.aralik === v} onClick={() => guncelle({ aralik: v })}>{ad}</button>))}
         {f.aralik === "elle" && <div className="mt-1 grid w-full grid-cols-2 gap-3">
@@ -170,16 +187,24 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
       </Bolum>
       <div className="border-t border-cizgi pt-3 pb-5">
         <label className="block"><span className="ust">Şehir <span className="normal-case tracking-normal">· {sayi(s.sehir.length)} şehir</span></span>
-          <select className="alan mt-2" value="" onChange={(e) => e.target.value && guncelle({ sehir: cevir(f.sehir, e.target.value) })}>
+          <select className="alan mt-2" value="" onChange={(e) => e.target.value && guncelle({ sehir: cevir(f.sehir, e.target.value), haric: f.haric.filter((x) => x !== e.target.value) })}>
             <option value="">{f.sehir.length ? "Bir şehir daha ekle" : "Tüm şehirler"}</option>
             {s.sehir.filter(([x]) => !f.sehir.includes(x)).map(([x, n]) => <option key={x} value={x}>{x} ({sayi(n)})</option>)}
           </select>
         </label>
         {f.sehir.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{f.sehir.map((x) => (
           <button key={x} type="button" className="hap border-metin" aria-label={`${x} şehrini kaldır`} onClick={() => guncelle({ sehir: cevir(f.sehir, x) })}>{x}<X size={15} aria-hidden /></button>))}</div>}
+        <label className="mt-4 block"><span className="ust">Hariç tutulacak şehir</span>
+          <select className="alan mt-2" value="" onChange={(e) => e.target.value && guncelle({ haric: cevir(f.haric, e.target.value), sehir: f.sehir.filter((x) => x !== e.target.value) })}>
+            <option value="">{f.haric.length ? "Bir şehri daha hariç tut" : "Hiçbiri"}</option>
+            {s.sehir.filter(([x]) => !f.haric.includes(x)).map(([x]) => <option key={x} value={x}>{x}</option>)}
+          </select>
+        </label>
+        {f.haric.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{f.haric.map((x) => (
+          <button key={x} type="button" className="hap border-metin" aria-label={`${x} hariç süzgecini kaldır`} onClick={() => guncelle({ haric: cevir(f.haric, x) })}>{x} hariç<X size={15} aria-hidden /></button>))}</div>}
       </div>
       <Secenekler baslik="Üniversite türü" hepsi={s.tur} secili={f.tur} sec={(x) => guncelle({ tur: cevir(f.tur, x) })} />
-      <Secenekler baslik="Ücret durumu" hepsi={s.ucret} secili={f.ucret} sec={(x) => guncelle({ ucret: cevir(f.ucret, x) })} />
+      <Secenekler baslik="Ücret durumu" hepsi={s.ucret} secili={f.ucret} sec={(x) => guncelle({ ucret: cevir(f.ucret, x) })} yazi={ucretAdi} />
       <Secenekler baslik="Öğretim süresi" hepsi={s.sure} secili={f.sure} sec={(x) => guncelle({ sure: cevir(f.sure, x) })} yazi={(x) => `${x} yıl`} />
       <Secenekler baslik="Öğretim dili" hepsi={s.dil} secili={f.dil} sec={(x) => guncelle({ dil: cevir(f.dil, x) })} />
       <Bolum baslik="Dolmayan / yeni açılan" not="Kontenjanı dolmayan programlarda taban rekabetle oluşmaz; bu programlar her sıralamada sona alınır.">
@@ -223,10 +248,10 @@ export function Kesif() {
       if (d.pt && d.pt !== usePuanTuru.al()) yaz("puanTuru", d.pt);
       if (d.sira) siraYaz(hedef, d.sira);
       const s = d.sira ?? useSiralar.al()[hedef] ?? null;
-      setD((x) => (x.pt === hedef && x.sira === s ? x : { ...x, pt: hedef, sira: s }));
+      setD((x) => (x.pt === hedef && x.sira === s ? x : { ...x, ...siraGecisi(x, s), pt: hedef, sira: s }));
       return;
     }
-    setD((x) => (x.pt === pt && x.sira === sira ? x : { ...x, pt, sira }));
+    setD((x) => (x.pt === pt && x.sira === sira ? x : { ...x, ...siraGecisi(x, sira), pt, sira }));
     // d.pt/d.sira bilerek bağımlılık değil: yalnızca ilk uygulamada okunur
   }, [hazir, pt, sira, setD]);
 
@@ -259,9 +284,9 @@ export function Kesif() {
     temizlendi.current = true;
     const var_ = <T,>(al: (p: Program) => T) => { const s = new Set(veri.map(al)); return (x: T) => s.has(x); };
     setD((x) => {
-      const y = { ...x, sehir: x.sehir.filter(var_((p) => p.sehir)), tur: x.tur.filter(var_((p) => p.tur)),
+      const y = { ...x, sehir: x.sehir.filter(var_((p) => p.sehir)), haric: x.haric.filter(var_((p) => p.sehir)), tur: x.tur.filter(var_((p) => p.tur)),
         ucret: x.ucret.filter(var_((p) => p.ucret ?? "")), dil: x.dil.filter(var_((p) => p.dil ?? "")), sure: x.sure.filter(var_((p) => p.sure)) };
-      const ayni = (["sehir", "tur", "ucret", "dil", "sure"] as const).every((k) => y[k].length === x[k].length);
+      const ayni = (["sehir", "haric", "tur", "ucret", "dil", "sure"] as const).every((k) => y[k].length === x[k].length);
       return ayni ? x : y;
     });
   }, [veri, pt, setD]);
@@ -280,11 +305,19 @@ export function Kesif() {
     : []), [veri, d.sirala, d.yon, durumSirasi]);
   const sonuc = useMemo(() => (aktif.length ? sirali.filter((p) => aktif.every((k) => k.test(p))) : sirali), [sirali, aktif]);
   const ozet = useMemo<Ozet>(() => {
-    const o: Ozet = { toplam: sonuc.length, guvenli: 0, hedef: 0, surpriz: 0 };
-    if (sira) for (const p of sonuc) { const x = olasilik(p, sira); if (x && x !== "baraj") o[x]++; }
+    const o: Ozet = { toplam: sonuc.length, guvenli: 0, hedef: 0, surpriz: 0, baraj: 0 };
+    if (sira) for (const p of sonuc) { const x = olasilik(p, sira); if (x) o[x]++; }
     return o;
   }, [sonuc, sira]);
-  const sayac = aktif.filter((k) => k.id !== "q").length;
+  // Rozet yalnızca kullanıcının seçtiği filtreleri sayar: varsayılan "Bana uygun" aralığı sayılmaz
+  // Diğer filtrelere uyup başarı sırası barajı yüzünden "Bana uygun"da hiç görünmeyen programlar (ör. 380 binde mühendislikler: ilk 300 bin)
+  const barajGizli = useMemo(() => {
+    if (!sira || f.aralik !== "akilli") return null;
+    const diger = aktif.filter((k) => k.id !== "aralik");
+    const gizli = sirali.filter((p) => p.baraj && sira > p.baraj && diger.every((k) => k.test(p)));
+    return gizli.length ? { n: gizli.length, barajlar: [...new Set(gizli.map((p) => p.baraj!))].sort((a, b) => a - b) } : null;
+  }, [sira, f.aralik, aktif, sirali]);
+  const sayac = aktif.filter((k) => k.id !== "q" && !(k.id === "aralik" && f.aralik === "akilli")).length;
   useEffect(() => { window.dispatchEvent(new CustomEvent("yks:filtre-sayisi", { detail: sayac })); }, [sayac]);
 
   const devlet = f.tur.length === 1 && f.tur[0] === "Devlet";
@@ -298,7 +331,9 @@ export function Kesif() {
   // Boş durum: her filtre tek başına kaldırılınca kaç sonuç çıkar; en çok getireni başa
   const oneri = useMemo<Oneri[]>(() => (veri && !sonuc.length
     ? aktif.map((k) => ({ id: k.id, ad: k.ad, n: veri.filter((p) => aktif.every((x) => x === k || x.test(p))).length,
-      kaldir: () => { setD((y) => ({ ...y, ...k.kaldir })); setAdet(SAYFA); } })).sort((a, b) => b.n - a.n)
+      kaldir: () => { setD((y) => ({ ...y, ...k.kaldir })); setAdet(SAYFA); } }))
+      // Aranan kelimeyi bırakmak en son öneri: öğrenci aradığı bölümden vazgeçmek istemez
+      .sort((a, b) => Number(a.id === "q") - Number(b.id === "q") || b.n - a.n)
     : []), [veri, sonuc, aktif, setD]);
   const temizle = () => guncelle({ ...BOS, aralik: "tumu" });
 
@@ -306,8 +341,9 @@ export function Kesif() {
   const kaldirCip = (ad: string, etiket: string, yap: () => void) => ({ ad, etiket, yap });
   const cipler = [
     ...f.sehir.map((x) => kaldirCip(x, `${x} şehrini kaldır`, () => guncelle({ sehir: cevir(f.sehir, x) }))),
+    ...f.haric.map((x) => kaldirCip(`${x} hariç`, `${x} hariç süzgecini kaldır`, () => guncelle({ haric: cevir(f.haric, x) }))),
     ...f.tur.map((x) => kaldirCip(x, `${x} süzgecini kaldır`, () => guncelle({ tur: cevir(f.tur, x) }))),
-    ...f.ucret.map((x) => kaldirCip(x, `${x} süzgecini kaldır`, () => guncelle({ ucret: cevir(f.ucret, x) }))),
+    ...f.ucret.map((x) => kaldirCip(ucretAdi(x), `${ucretAdi(x)} süzgecini kaldır`, () => guncelle({ ucret: cevir(f.ucret, x) }))),
     ...f.dil.map((x) => kaldirCip(x, `${x} süzgecini kaldır`, () => guncelle({ dil: cevir(f.dil, x) }))),
     ...f.sure.map((x) => kaldirCip(`${x} yıl`, `${x} yıl süzgecini kaldır`, () => guncelle({ sure: cevir(f.sure, x) }))),
     ...(f.aralik === "elle" && (rakam(f.enAz) || rakam(f.enCok))
@@ -333,7 +369,7 @@ export function Kesif() {
         <div className="mx-auto max-w-6xl max-md:contents md:grid md:grid-cols-[19rem_15rem_minmax(0,1fr)] md:items-start md:gap-x-5 md:px-4 md:pb-4">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 bg-bant px-4 pt-3 pb-2 md:col-span-3 md:border-t md:border-bant-cizgi md:px-0 md:pt-3">
             <h1 className="text-base font-bold tracking-tight text-white md:text-lg">Sıralamanı yaz, sana uygun programları gör</h1>
-            <p className="text-xs text-bant-soluk">{PUAN_YILI} ÖSYM yerleştirme verisi{veri && <> · <span className="rakam">{sayi(veri.length)}</span> {pt} programı</>}</p>
+            <p className="text-xs text-bant-soluk" data-veri-damgasi>ÖSYM {PUAN_YILI} tabloları · <time dateTime={VERI_GUNCELLEME}>{VERI_TARIHI}</time>{veri && <> · <span className="rakam">{sayi(veri.length)}</span> {pt} programı</>}</p>
           </div>
           <div className="bg-bant px-4 pb-2 md:p-0">
             <span id={ptId} className="mb-1 block text-xs font-semibold text-bant-soluk">Puan türü</span>
@@ -394,7 +430,7 @@ export function Kesif() {
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>
             </div>
             <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
-              <label className="min-w-0 flex-1 text-sm"><span className="sr-only">Sıralama ölçütü</span>
+              <label className="min-w-0 flex-1 text-sm"><span className="sr-only">Listeyi şuna göre diz</span>
                 <select className="min-h-11 w-full rounded-kose border border-cizgi-alan bg-kart px-2 text-base sm:w-auto" value={d.sirala}
                   onChange={(e) => { const k = e.target.value as Sirala; siraSec(k, dogalYon(k)); }}>
                   {SIRALAMA_OLCUTLERI.map((k) => <option key={k} value={k} disabled={k === "durum" && !sira}>{OLCUT_ADI[k]}{k === "durum" && !sira ? " (önce sıranı yaz)" : ""}</option>)}
@@ -414,7 +450,8 @@ export function Kesif() {
             </div>
           </div>
           {sira && f.aralik === "akilli" && <p className="mt-3 border-l-2 border-vurgu pl-3 text-sm">
-            {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan (sıranın %80'i ile %130'u arası) ve barajını geçtiğin programlar.{" "}
+            {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan, barajını geçtiğin programlar.{" "}
+            {barajGizli && <><b className="rakam">{sayi(barajGizli.n)}</b> program barajı ({barajGizli.barajlar.length > 2 ? `ilk ${sayi(barajGizli.barajlar[0])} – ${sayi(barajGizli.barajlar.at(-1))}` : `ilk ${barajGizli.barajlar.map(sayi).join(", ")}`}) geçmediğin için gizli. </>}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
           {/* Pasif "ekle" düğmelerinin nedeni: dokunmatik ekranda title görünmediği için bir kez yazılır */}
           {(listeK.length >= TERCIH_SINIRI || kiyas.length >= KIYAS_SINIRI) && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">
@@ -441,7 +478,7 @@ export function Kesif() {
           {/* Mobilde ilk ekranda yer açmak için genel kontenjan notu listenin altında */}
           <p className="mt-4 text-xs text-soluk md:hidden">{GENEL_KONTENJAN_NOTU}</p>
           {veri && <p className="mt-4 text-sm text-soluk">
-            {sira && <>Güvenli, Hedef ve İddialı etiketleri {SIRA_YILI} verisine dayanır; yerleşme garantisi değildir. </>}
+            {sira && <>Güvenli, Hedef ve İddialı etiketleri {SIRA_YILI} başarı sıralarına dayanır; yerleşme garantisi değildir. Kartta {PUAN_YILI} taban puanı ile {SIRA_YILI} sırası yan yana durur: ÖSYM&apos;nin {PUAN_YILI} puan tablolarında başarı sırası yok, {PUAN_YILI} sıraları {PUAN_YILI + 1} kılavuzuyla yayımlanır. </>}
             Kontenjanı dolmayan ve yeni açılan programlar her sıralamada en sondadır. Kartlardaki çizgi taban puanının {PUAN_YILLARI[0]}–{PUAN_YILI} seyridir: {PUAN_OLCEK_NOTU}</p>}
           {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
         </section>

@@ -130,6 +130,8 @@ if h.get("agirlik"):
     check(all(len(h["agirlikAralik"][pt]) == 2 and _p(h["agirlikAralik"][pt][0], {}) <= _p(h["agirlik"][pt], {}) + 1e-6 <= _p(h["agirlikAralik"][pt][1], {}) + 2e-6
               for pt in h["agirlik"] if h["olcek"][pt].get("yontem") == "tahmin"), "hesap.json: tahmini ölçeklerde aralık tahmini kapsıyor")
     check(all(100 <= h["olcek"][pt]["dayanak"].get("sifirPuan", 112) <= 125 for pt in h["agirlik"]), "hesap.json: tahminler üçüncü dayanakla (0 net ≈ en küçük puan) tutarlı")
+_hk = re.search(r'HESAP_KAYNAGI = "([^"]+)"', (ROOT / "src/components/Hesaplayici.tsx").read_text("utf-8"))
+check(bool(_hk) and _hk.group(1) == h.get("kaynak"), "hesap.json kaynak satırı ile hesap sayfasının ilk ekranındaki kaynak aynı")
 bol = {b["ad"]: b for b in h["bolumler"]}
 check(len(bol) == 8 and sorted(x for b in bol.values() for x in b["testler"]) == sorted(k for k in h["testler"] if not k.startswith("ydt"))
       and bol["AYT Matematik"]["kitapcik"] == 40 and bol["AYT Matematik"]["iptal"] == 1 and bol["TYT Türkçe"]["iptal"] == 0,

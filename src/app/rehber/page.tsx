@@ -1,3 +1,5 @@
+import { PUAN_YILI } from "@/lib/data";
+import { VeriDamgasi } from "@/components/VeriDamgasi";
 import Link from "next/link";
 import { Kirinti } from "@/components/Acilis";
 import { YAZILAR } from "@/lib/rehber";
@@ -8,6 +10,7 @@ export default function Sayfa() {
     <article className="yazi">
       <Kirinti yol={[["Rehber", "/rehber/"]]} />
       <h1>YKS tercih rehberi</h1>
+      <VeriDamgasi kaynak={`ÖSYM ${PUAN_YILI}-YKS kılavuzları`} className="mb-3" />
       <p>Her yazı yalnızca ÖSYM&apos;nin 2026 belgelerinde yazan kurallara dayanır ve her bölümün altında belge adı ile sayfası verilir. Yeni yılın kılavuzu yayımlanınca tarihleri ve kuralları ondan kontrol et.</p>
       <ul>{YAZILAR.map((y) => <li key={y.slug}><Link prefetch={false} href={`/rehber/${y.slug}/`}>{y.h1}</Link>: {y.aciklama.split(/[?:]/)[0]!.trim()}.</li>)}
         <li><Link prefetch={false} href="/sss/">Sık sorulan sorular</Link>: kısa cevaplar.</li></ul>

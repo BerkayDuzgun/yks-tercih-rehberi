@@ -1,4 +1,4 @@
-import { PUAN_YILI, SIRA_YILI, dolmadi, puan, sayi, type Program, type PuanTuru, yeniEtiketi } from "@/lib/data";
+import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Program, type PuanTuru, yeniEtiketi } from "@/lib/data";
 import type { Kayit } from "@/lib/store";
 import { useBugun } from "@/lib/useBugun";
 import { BrandLogo } from "./BrandLogo";
@@ -43,16 +43,18 @@ export function TercihYazdirma({ liste, harita, siralar }: {
         <tbody>
           {liste.map((k, i) => {
             const p = harita?.get(k.kod);
+            const o = p ? olasilik(p, siralar[k.pt] ?? null) : null;
             const not = !p ? null : p.yeni ? yeniEtiketi(p) : dolmadi(p.son) ? "Kontenjan dolmadı" : null;
             return (
               <tr key={k.kod}>
                 <td className={`${hucre} rakam text-right font-bold`}>{i + 1}</td>
                 <td className={`${hucre} rakam`}>{k.kod}</td>
-                <td className={hucre}>{p ? `${p.uni} (${p.sehir})` : "—"}</td>
+                <td className={hucre}>{p ? `${p.uni} (${p.sehir}, ${p.tur})` : "—"}</td>
                 <td className={hucre}>{p?.fak ?? "—"}</td>
                 <td className={hucre}>{p?.ad ?? "Güncel veride bulunamadı"}
                   {p?.baraj ? <span className="block text-[8pt]">Baraj: ilk {sayi(p.baraj)}</span> : null}
-                  {not && <span className="block text-[8pt]">{not}</span>}</td>
+                  {not && <span className="block text-[8pt]">{not}</span>}
+                  {o && <span className="block text-[8pt] font-bold">{OLASILIK[o].ad} ({SIRA_YILI} sırasına göre)</span>}</td>
                 <td className={hucre}>{k.pt}</td>
                 <td className={`${hucre} rakam text-right`}>{sayi(p?.sira)}</td>
                 <td className={`${hucre} rakam text-right`}>{puan(p?.son.min)}</td>

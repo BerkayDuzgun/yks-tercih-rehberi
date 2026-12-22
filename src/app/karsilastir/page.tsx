@@ -1,3 +1,4 @@
+import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { AyrintiKatmani } from "@/components/AyrintiKatmani";
 import { Karsilastirma } from "@/components/Karsilastirma";
 import { pageMeta } from "@/lib/site";
@@ -7,6 +8,7 @@ export default function Sayfa() {
     <div className="mx-auto max-w-5xl px-4 py-8 md:py-10">
       <p className="ust">En fazla 3 program</p>
       <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Programları karşılaştır</h1>
+      <VeriDamgasi />
       <Karsilastirma />
       <AyrintiKatmani />
     </div>

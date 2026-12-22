@@ -61,6 +61,17 @@ export interface Sozcuk {
 /** Sorgudaki her sözcük: kısaltmaysa (odtü, ceng, tıp…) karşılığıyla, değilse metin içinde aranır; gerekirse yazım toleransı */
 /** Aramayı daraltmayan dolgu sözcükleri ("Ankara'da hemşirelik bölümü"); veride geçmiyorlarsa atlanır */
 const DOLGU = new Set(["bolum", "bolumu", "bolumleri", "programi", "programlari", "taban", "tabani", "puan", "puani", "puanlari", "siralama", "siralamasi", "basari", "sirasi", "okumak", "istiyorum", "nerede", "hangi", "ve", "ile", "icin"]);
+/**
+ * Ad tamlaması: "mühendislik" ↔ "mühendisliği", "öğretmenlik" ↔ "öğretmenliği". Program adı hep tamlama ekiyle
+ * yazılır ("Bilgisayar Mühendisliği"); yalın biçim yalnızca fakülte adında geçer ("Mühendislik Fakültesi").
+ * İki biçim birlikte aranır: tek ek yüzünden mühendislik programları kaybolmasın.
+ */
+export function tamlama(w: string): string | null {
+  const m = /^(\p{L}{3,})(lik|luk)$/u.exec(w);
+  if (m) return `${m[1]}${m[2] === "lik" ? "ligi" : "lugu"}`;
+  const n = /^(\p{L}{3,})(ligi|lugu)$/u.exec(w);
+  return n ? `${n[1]}${n[2] === "ligi" ? "lik" : "luk"}` : null;
+}
 /** "izmirde", "ankaradan": bulunma/ayrılma eki; kök veride geçiyorsa kök aranır */
 const EK = /^(\p{L}{3,}?)(?:da|de|ta|te|dan|den|tan|ten)$/u;
 
@@ -74,9 +85,10 @@ export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] 
     const w = kok && d!.hepsi.includes(kok) ? kok : w0;
     const k = kisaltma(w), kt = kisaltmaTesti(w);
     if (kt) return { w, k, duzeltme: [], test: kt };
-    const duz = (p: Program) => p.ara.includes(w);
+    const es = tamlama(w), esVar = !!es && (!d || d.hepsi.includes(es));
+    const duz = esVar ? (p: Program) => p.ara.includes(w) || p.ara.includes(es!) : (p: Program) => p.ara.includes(w);
     if (!d || w.length < 5 || !/^\p{L}+$/u.test(w)) return { w, k, duzeltme: [], test: duz };
-    if (d.hepsi.includes(w)) return { w, k, duzeltme: [], test: duz };
+    if (d.hepsi.includes(w) || esVar) return { w, k, duzeltme: [], test: duz };
     const y = yakinlar(w, d);
     if (!y.length) return { w, k, duzeltme: [], test: duz };
     return { w, k, duzeltme: y, test: (p: Program) => y.some((x) => p.ara.includes(x)) };

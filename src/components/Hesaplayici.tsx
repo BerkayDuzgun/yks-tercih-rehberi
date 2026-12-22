@@ -17,6 +17,9 @@ import { useKayitlar } from "@/lib/useKayitlar";
 import { useBugun } from "@/lib/useBugun";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 
+/** Veri yüklenmeden önceki (sunucuda üretilen) kaynak satırı: public/data/hesap.json "kaynak" alanıyla aynı olmalı (validate_data.py denetler) */
+const HESAP_KAYNAGI = "ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)";
+
 /** Puan türüne giren testler (sınav yapısı; katsayı değil). Ağırlıklar gelince katsayı anahtarları esas alınır. */
 const TYT = ["tyt_tr", "tyt_sos", "tyt_mat", "tyt_fen"];
 const TESTLER: Record<PuanTuru, string[]> = {
@@ -269,7 +272,7 @@ export function Hesaplayici() {
       </div>
       <section className="bant yazdirma border-t border-bant-cizgi bg-bant text-bant-metin">
         <div className="mx-auto max-w-6xl px-4 pt-5 pb-6">
-          <p className="font-mono text-[11px] tracking-[.08em] text-bant-soluk uppercase">Yaklaşık hesap · kaynak: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler</p>
+          <p className="font-mono text-[11px] tracking-[.08em] text-bant-soluk uppercase" data-veri-damgasi>Yaklaşık hesap · kaynak: {v?.kaynak ?? HESAP_KAYNAGI}</p>
           <h1 className="mt-1 text-2xl font-extrabold md:text-3xl">Puanından sıralamana, sıralamandan programlara</h1>
           <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Hesap biçimi">
             {([["puan", "Puanımı biliyorum"], ["net", "Netlerimi gireceğim"]] as const).map(([m, ad]) => (
