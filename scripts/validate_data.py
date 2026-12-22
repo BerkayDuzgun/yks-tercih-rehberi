@@ -6,7 +6,7 @@ import random
 import re
 import sys
 
-from parse_and_build import PROVINCES, guide, same_name, scores
+from parse_and_build import PROVINCES, ek_farki, guide, same_name, scores
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8")
@@ -83,9 +83,30 @@ check(all(r["ad"] == " ".join(r["ad"].split()) for r in rows), "program adların
 # Bir yıl atlandıysa gerekçesi olmalı: kod o yıl başka puan türünde ya da başka adla başka programa verilmiş
 atla = [(r["kod"], y) for r in rows for y in (2024, 2025) if str(y) not in r["yil"] and r["kod"] in sc[y]
         and sc[y][r["kod"]]["pt"] == r["pt"] and same_name(sc[y][r["kod"]]["name"], r["ad"])]
-bosluk = sum(1 for r in rows if "2024" in r["yil"] and "2025" not in r["yil"])
-print("      ara yılı boş (2026+2024 var, 2025 yok; kod 2025'te farklı adla):", bosluk)
+bosluk = [r["kod"] for r in rows if "2024" in r["yil"] and "2025" not in r["yil"]]
+print("      ara yılı boş (2026+2024 var, 2025 yok):", len(bosluk), "| kod 2025 puan tablosunda yok:", sum(k not in sc[2025] for k in bosluk),
+      "| 2025'te başka adla var (bağlanmadı):", [k for k in bosluk if k in sc[2025]])
 check(not atla, f"ham tabloda aynı ad ve puan türüyle olan yıl atlanmamış {atla[:4]}")
+# Mevcut yıl değerleri değişmez: önceden bağlı her (kod, yıl) korunur ve her yıl değeri ham puan tablosuyla birebir aynıdır
+onceki = json.loads((ROOT / "data/bagli_yillar.json").read_text("utf-8"))
+kayip = [(k, y) for y in ("2025", "2024") for k in onceki[y] if y not in next((r["yil"] for r in [kodla.get(k)] if r), {})] if (kodla := {r["kod"]: r for r in rows}) else []
+check(not kayip, f"önceden bağlı yıl kaybolmadı ({sum(len(onceki[y]) for y in ('2025', '2024'))} kayıt-yıl) {kayip[:4]}")
+ham_fark = [(r["kod"], y, a) for r in rows for y, v in r["yil"].items() for a in ("kont", "yer", "min", "max")
+            if (sc[int(y)].get(r["kod"]) or {}).get(a) != v[a]]
+check(not ham_fark, f"tüm yıl değerleri ham puan tablosuyla aynı ({sum(len(r['yil']) for r in rows)} kayıt-yıl) {ham_fark[:4]}")
+# Her bağlantının gerekçesi: aynı puan türü ve üniversite; ad 2026 adıyla aynı, ya kılavuz aynı taban puanını veriyor
+# ya da ad bağlı komşu yılınkiyle aynı/yalnız bilinen ek farkı (ikinci geçiş)
+g25 = guide(2025)
+def gerekce(r, y):
+    o, a = sc[y][r["kod"]], sc[2026][r["kod"]]
+    if o["pt"] != a["pt"]:
+        return False
+    kil = (g26 if y == 2025 else g25).get(r["kod"])
+    if same_name(o["name"], a["name"]) or (kil and kil["puan"] is not None and kil["puan"] == o["min"]):
+        return True
+    return o["uni"] == a["uni"] and any(ek_farki(o["name"], sc[k][r["kod"]]["name"]) for k in (y - 1, y + 1) if str(k) in r["yil"] and r["kod"] in sc.get(k, {}))
+gerekcesiz = [(r["kod"], y) for r in rows for y in (2025, 2024) if str(y) in r["yil"] and not gerekce(r, y)]
+check(not gerekcesiz, f"her geçmiş yıl bağlantısının gerekçesi var {gerekcesiz[:4]}")
 # Hesaplayıcı verisi: ÖSYM Sayısal Bilgiler (scripts/hesap_build.py)
 YARDIMCI = ("ortak.json", "kosullar.json", "hesap.json")
 h = json.loads((ROOT / "public/data/hesap.json").read_text("utf-8"))

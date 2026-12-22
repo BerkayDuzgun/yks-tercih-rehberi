@@ -58,6 +58,17 @@ def same_name(a: str, b: str) -> bool:
     return key(a) == key(b) or tagged(a) == tagged(b)
 
 
+# Yalnızca adı bu eklerden biriyle farklılaşan kayıt komşu yılla aynı programdır (KKTC üniversitelerinde
+# "(T.C. Vatandaşları)" 2026'da adlardan kaldırıldı). "KKTC Uyruklu" gibi kontenjanı değiştiren ekler buraya girmez.
+BILINEN_EK = {"T.C. Vatandaşları"}
+
+
+def ek_farki(a: str, b: str) -> bool:
+    """a ile b ya aynı ad ya da yalnızca BILINEN_EK parantezleriyle farklı."""
+    sil = lambda s: re.sub(r"\s*\((%s)\)" % "|".join(map(re.escape, BILINEN_EK)), "", s)
+    return same_name(a, b) or same_name(sil(a), sil(b))
+
+
 def scores(year: int) -> dict:
     out = {}
     for t in (3, 4):
@@ -149,7 +160,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sc = {y: scores(y) for y in YEARS}
     gd = {y: guide(y) for y in YEARS[:2]}
-    cur, records, dropped = YEARS[0], [], collections.Counter()
+    cur, records, dropped, ek_baglanan = YEARS[0], [], collections.Counter(), []
     for code, r in sc[cur].items():
         g = gd[cur][code]
         tags = re.findall(r"\(([^()]*)\)", r["name"])
@@ -168,6 +179,23 @@ def main():
                 continue
             years[str(y)] = dict(kont=o["kont"], yer=o["yer"], min=o["min"], max=o["max"],
                                  sira=src["sira"] if src else None)
+        # İkinci geçiş (katı): atlanan yıl, bağlanmış komşu yılla (y-1 ya da y+1) aynı puan türü, aynı üniversite
+        # ve aynı ad (ya da yalnız bilinen ek farkı) taşıyorsa bağlanır. Bağlanan yıl sayısı artmayana dek sürer.
+        degisti = True
+        while degisti:
+            degisti = False
+            for y in YEARS[1:]:
+                o = sc[y].get(code)
+                if str(y) in years or not o or o["pt"] != r["pt"] or o["uni"] != r["uni"]:
+                    continue
+                komsu = [sc[k][code]["name"] for k in (y - 1, y + 1) if str(k) in years and code in sc.get(k, {})]
+                if any(ek_farki(o["name"], n) for n in komsu):
+                    src = gd.get(y + 1, {}).get(code)
+                    years[str(y)] = dict(kont=o["kont"], yer=o["yer"], min=o["min"], max=o["max"], sira=src["sira"] if src else None)
+                    years = dict(sorted(years.items(), reverse=True))
+                    dropped[y] -= 1
+                    ek_baglanan.append((code, y, o["name"]))
+                    degisti = True
         records.append(dict(
             kod=code, uni=title(r["uni"].split(" (")[0]), tur=TYPES[r["kind"]], sehir=city(r["uni"], PROVINCES),
             fak=title(r["fac"]) if r["fac"].isupper() else r["fac"], ad=r["name"], pt=r["pt"], ucret=fee,
@@ -199,6 +227,7 @@ def main():
     dump(PUB / "ortak.json", dict(yil=cur, siraYili=cur - 1, universiteler=unis, fakulteler=facs))
     # Arayüzdeki yıl etiketleri (PUAN_YILI, SIRA_YILI) derleme anında buradan okunur; ortak.json ile aynı kaynaktan
     (ROOT / "src/lib/yillar.json").write_text(json.dumps(dict(puanYili=cur, siraYili=cur - 1, puanYillari=sorted(YEARS)), ensure_ascii=False) + "\n", "utf-8")
+    print("ikinci geçişte bağlanan yıl:", len(ek_baglanan), ek_baglanan)
     print("toplam", len(records), "| adı/puan türü değiştiği için bağlanmayan geçmiş:", dict(dropped))
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # py -I ile de çalışsın
     import hesap_build  # Hesaplayıcı verisi (ÖSYM Sayısal Bilgiler)

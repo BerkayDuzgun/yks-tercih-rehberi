@@ -24,7 +24,10 @@
 
 - ÖSYM'nin 2026 puan tablolarında başarı sırası yoktur; uygulama 2025 sırasını yılını belirterek gösterir.
 - 2024 başarı sırası 2025 kılavuzundan gelir: 2024 kaydı bağlanan 18.138 programın 16.430'unda vardır (kalanlarda kılavuzda sıra boş, ör. kontenjanı dolmayanlar).
-- Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (son derlemede 2025: 6, 2024: 30 kayıt; 2025 kılavuzundaki taban puanı aynıysa ad yazımı farkına rağmen bağlanır).
+- Geçmiş yıllar program koduyla bağlanır. Aynı kodun adı veya puan türü değişmişse geçmiş veri gösterilmez (son derlemede 2025: 4, 2024: 30 kayıt; bir sonraki yılın kılavuzu aynı taban puanını veriyorsa ad yazımı farkına rağmen bağlanır).
+- İkinci geçiş (katı): atlanan yıl; aynı kod, aynı puan türü, aynı üniversite ve bağlanmış komşu yılın adıyla aynı ad (ya da yalnızca "(T.C. Vatandaşları)" eki farkı) taşıyorsa bağlanır. Son derlemede 2 kayıt (300990056, 300990061; 2025).
+- 2026 ve 2024'ü olup 2025'i olmayan 45 kaydın 44'ünün kodu 2025 puan tablosunda hiç yoktur (o yıl yerleştirme yapılmamış); 405210362 2025'te başka adla ("Eğitim Bilimleri (…)") yer aldığı için bağlanmaz.
+- `data/bagli_yillar.json`: önceden bağlı (kod, yıl) çiftleri. `validate_data.py` bunların korunduğunu, her yıl değerinin ham puan tablosuyla birebir aynı olduğunu ve her bağlantının gerekçesini denetler.
 - Şehir, üniversitenin merkezidir; yerleşke farklı olabilir. ÖSYM tablosunda il ayrı sütun değildir: üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Adında il geçmeyen iki üniversite elle eşlenir: Gebze Teknik Üniversitesi → Kocaeli, Türk-Japon Bilim ve Teknoloji Üniversitesi → İstanbul.
 - Ücret durumu ve öğretim dili program adındaki ibareden okunur. İbaresi olmayan devlet programları "Ücretsiz" sayılır.
 - Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.
