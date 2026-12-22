@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: `Üniversite Yolu – ${PUAN_YILI} taban puanları ve tercih rehberi`,
   description: "Başarı sıralamana göre YKS programlarını filtrele, 24'lük tercih listeni hazırla.",
   applicationName: SITE.name, appleWebApp: { title: "Üni. Yolu", capable: true, statusBarStyle: "default" }, formatDetection: { telephone: false },
-  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }], apple: { url: `${SITE.base}/simge/apple-180.png`, sizes: "180x180" } },
+  icons: { icon: [{ url: `${SITE.base}/favicon.svg`, type: "image/svg+xml" }, { url: `${SITE.base}/favicon-48.png`, sizes: "48x48", type: "image/png" }, { url: `${SITE.base}/favicon.ico`, sizes: "16x16 32x32 48x48" }], apple: { url: `${SITE.base}/simge/apple-180.png`, sizes: "180x180" } },
   // AdSense site doğrulaması: yalnızca yayıncı kimliği tanımlıyken
   ...(SITE.adClient ? { other: { "google-adsense-account": SITE.adClient } } : {}),
 };
