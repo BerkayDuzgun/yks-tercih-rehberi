@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { ayrintiAdresi } from "@/lib/ayrintiUrl";
 import { SITE } from "@/lib/site";
-import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, useKiyas, useListe, useSiralar } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, siraYaz, useKiyas, useListe, useSiralar } from "@/lib/store";
 import { seritSinifi } from "./AyrintiDurum";
 import { AyrintiSekmeler } from "./AyrintiSekmeler";
 import { Pencere } from "./Pencere";
@@ -55,9 +55,25 @@ function Durum({ p }: { p: Program }) {
         <p className="text-sm">{DURUM_METNI[o](p, aday!)} <span className="text-soluk">Senin {p.pt} sıran <span className="rakam text-metin">{sayi(aday)}</span>.</span></p>
       </> : <p className="text-sm text-soluk">
         {aday ? <>Bu programın {SIRA_YILI} başarı sırası veride yok; Güvenli / Hedef / İddialı ayrımı yapılamıyor.</>
-          : <>{p.pt} başarı sıranı arama ekranında girersen bu program için Güvenli / Hedef / İddialı durumu burada görünür.</>}
+          : <>{p.pt} başarı sıranı yazarsan bu program için Güvenli / Hedef / İddialı durumu burada görünür.</>}
       </p>}
+      {!aday && <SiraGir pt={p.pt} />}
     </div>
+  );
+}
+
+/** Ayrıntıya dışarıdan (üniversite/bölüm sayfası, paylaşılan bağlantı) gelen, sırasını henüz yazmamış aday için */
+function SiraGir({ pt }: { pt: Program["pt"] }) {
+  const [s, setS] = useState("");
+  const id = useId();
+  const n = Number(s.replace(/\D/g, ""));
+  return (
+    <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (n > 0) siraYaz(pt, n); }}>
+      <label htmlFor={id} className="w-full text-sm font-semibold">{pt} başarı sıran</label>
+      <input id={id} className="alan rakam w-40" inputMode="numeric" enterKeyHint="done" autoComplete="off" placeholder="Örn. 85.000"
+        value={s} onChange={(e) => { const r = e.target.value.replace(/\D/g, "").slice(0, 7); setS(r ? Number(r).toLocaleString("tr-TR") : ""); }} />
+      <button className="btn-sade" disabled={!n}>Durumu göster</button>
+    </form>
   );
 }
 

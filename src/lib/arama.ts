@@ -59,14 +59,23 @@ export interface Sozcuk {
 }
 
 /** Sorgudaki her sözcük: kısaltmaysa (odtü, ceng, tıp…) karşılığıyla, değilse metin içinde aranır; gerekirse yazım toleransı */
+/** Aramayı daraltmayan dolgu sözcükleri ("Ankara'da hemşirelik bölümü"); veride geçmiyorlarsa atlanır */
+const DOLGU = new Set(["bolum", "bolumu", "bolumleri", "programi", "programlari", "taban", "tabani", "puan", "puani", "puanlari", "siralama", "siralamasi", "basari", "sirasi", "okumak", "istiyorum", "nerede", "hangi", "ve", "ile", "icin"]);
+/** "izmirde", "ankaradan": bulunma/ayrılma eki; kök veride geçiyorsa kök aranır */
+const EK = /^(\p{L}{3,}?)(?:da|de|ta|te|dan|den|tan|ten)$/u;
+
 export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] {
-  // Noktalama sözcük ayırır ("odtü," "tıp." "elektrik-elektronik"); % korunur ("%50 indirimli")
-  return sade(q).split(/[^\p{L}\p{N}%]+/u).filter(Boolean).map((w) => {
+  // Kesme işaretinden sonraki ek atılır ("Ankara'da" → ankara); noktalama sözcük ayırır ("odtü," "tıp." "elektrik-elektronik"); % korunur ("%50 indirimli")
+  const d = veri ? dizin(veri) : null;
+  return sade(q.replace(/['’‘`´]\p{L}*/gu, "")).split(/[^\p{L}\p{N}%]+/u).filter(Boolean)
+    .filter((w, _, hepsi) => hepsi.length === 1 || !DOLGU.has(w) || !!d?.hepsi.includes(w))
+    .map((w0) => {
+    const kok = d && !d.hepsi.includes(w0) ? EK.exec(w0)?.[1] : undefined;
+    const w = kok && d!.hepsi.includes(kok) ? kok : w0;
     const k = kisaltma(w), kt = kisaltmaTesti(w);
     if (kt) return { w, k, duzeltme: [], test: kt };
     const duz = (p: Program) => p.ara.includes(w);
-    if (!veri || w.length < 5 || !/^\p{L}+$/u.test(w)) return { w, k, duzeltme: [], test: duz };
-    const d = dizin(veri);
+    if (!d || w.length < 5 || !/^\p{L}+$/u.test(w)) return { w, k, duzeltme: [], test: duz };
     if (d.hepsi.includes(w)) return { w, k, duzeltme: [], test: duz };
     const y = yakinlar(w, d);
     if (!y.length) return { w, k, duzeltme: [], test: duz };
