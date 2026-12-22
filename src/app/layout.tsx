@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F9F8F6" }, { media: "(prefers-color-scheme: dark)", color: "#121212" }] };
 
 const TEMA = `try{var t=JSON.parse(localStorage.getItem("yks:tema"));if(t==="koyu"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.tema="koyu"}catch(e){}try{var o=JSON.parse(localStorage.getItem("yks:cerez"));if(o&&o!=="bekliyor")document.documentElement.dataset.onay=o}catch(e){}`;
-const ALT = [["/universite/", "Üniversiteler"], ["/bolum/", "Bölümler"], ["/il/", "Şehirler"], ["/rehber/", "Rehber"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerezler"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
+const ALT = [["/universite/", "Üniversiteler"], ["/bolum/", "Bölümler"], ["/il/", "Şehirler"], ["/rehber/", "Rehber"], ["/hakkinda/", "Hakkında"], ["/iletisim/", "İletişim"], ["/gizlilik-politikasi/", "Gizlilik"], ["/cerez-politikasi/", "Çerez politikası"], ["/cerez-politikasi/#tercih", "Çerez tercihleri"], ["/kullanim-kosullari/", "Kullanım koşulları"]] as const;
 
 /** Kardeş siteler: sabit https alan adları (aynı ekibin KPSS ve LGS rehberleri) */
 const KARDES = [["https://kadroyolu.com.tr", "Kadro Yolu", "KPSS tercih rehberi"], ["https://liseyolu.com.tr", "Lise Yolu", "LGS lise rehberi"]] as const;

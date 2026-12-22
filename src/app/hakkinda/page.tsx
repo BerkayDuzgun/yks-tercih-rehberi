@@ -1,5 +1,7 @@
 import { PUAN_YILI, PUAN_YILLARI, SIRA_YILI } from "@/lib/data";
 import { JsonLd } from "@/components/Acilis";
+import Link from "next/link";
+import { VERI_TARIHI } from "@/components/VeriDamgasi";
 import { KOK, SITE, VERI_GUNCELLEME, pageMeta } from "@/lib/site";
 export const metadata = pageMeta("Hakkında ve veri kaynakları – Üniversite Yolu", "Üniversite Yolu'nun amacı, kullandığı ÖSYM verileri ve güncelleme yöntemi.", "/hakkinda/");
 export default function Sayfa() {
@@ -9,6 +11,10 @@ export default function Sayfa() {
     creator: { "@type": "Organization", name: SITE.name, url: `${KOK}/` }, isBasedOn: "https://www.osym.gov.tr" };
   return <article className="yazi"><JsonLd veri={ld} /><p className="ust">Künye</p><h1>Hakkında</h1>
     <p>Üniversite Yolu, üniversite adaylarının kalabalık kılavuz tablolarında kaybolmadan kendi sıralamalarına uygun programları bulması için hazırlandı. Üyelik istemez; listen yalnızca senin cihazında durur.</p>
+    <h2>Kimin için?</h2>
+    <p>YKS&apos;ye girmiş ya da hazırlanan adaylar, onların aileleri ve rehber öğretmenleri için. Sıralamana göre programları süzebilir, netlerinden yaklaşık puan ve sıra hesaplayabilir, 24 sıralık tercih taslağını hazırlayıp programları yan yana karşılaştırabilirsin.</p>
+    <h2>Resmî bir kurum değiliz</h2>
+    <p>Üniversite Yolu bağımsız bir bilgilendirme sitesidir; ÖSYM, YÖK veya herhangi bir üniversiteyle resmî bağı yoktur. Tercihler yalnızca ÖSYM Aday İşlemleri Sistemi&apos;nden yapılır. Ayrıntı için <Link href="/kullanim-kosullari/">kullanım koşullarına</Link> bak.</p>
     <h2>Veriler nereden geliyor?</h2>
     <ul><li>{PUAN_YILLARI.slice(0, -1).join(", ")} ve {PUAN_YILI} puan ve kontenjanları: ÖSYM yerleştirme sonuçları, Tablo 3 ve Tablo 4.</li>
       <li>{SIRA_YILI - 1} başarı sıraları: ÖSYM {SIRA_YILI} tercih kılavuzu, Tablo 3 ve Tablo 4.</li>
@@ -17,6 +23,10 @@ export default function Sayfa() {
     <p>Dosyaların asıllarına <a href="https://www.osym.gov.tr">osym.gov.tr</a> üzerinden ulaşabilirsin. Veriler yalnızca genel kontenjana aittir (okul birincisi, depremzede, 34 yaş üstü kadın gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.</p>
     <h2>Nasıl kontrol ediliyor?</h2>
     <p>Her güncellemede kayıt sayısı, tekrarlanan kodlar, puan aralıkları ve Türkçe karakterler otomatik denetlenir. {SIRA_YILI} taban puanları iki ayrı ÖSYM dosyasından karşılaştırılır. Ayrıca yayımlanan her sayı, ham dosyaları farklı bir yöntemle okuyan ikinci bir program tarafından yeniden okunur; son denetimde 405 bin alanda fark çıkmadı. Bulunmayan bilgi tahmin edilmez, çizgiyle gösterilir.</p>
+    <h2>Ne sıklıkla güncelleniyor?</h2>
+    <p>ÖSYM yeni bir yerleştirme tablosu, tercih kılavuzu veya kılavuz düzeltmesi yayımladığında veriler yeniden okunur ve yukarıdaki denetimlerden geçtikten sonra yayımlanır. Son veri güncellemesi: <time dateTime={VERI_GUNCELLEME}>{VERI_TARIHI}</time>.</p>
+    <h2>Hata görürsen</h2>
+    <p>Yanlış görünen bir değeri program koduyla birlikte <Link href="/iletisim/">İletişim</Link> sayfasından bildirebilirsin. Bildirim ÖSYM&apos;nin asıl dosyasıyla karşılaştırılır; hata doğrulanırsa bir sonraki güncellemede düzeltilir. Puan, sıra ve etiketlerin nasıl hesaplandığını <Link href="/rehber/">rehber</Link> yazılarında ve <Link href="/sss/">sık sorulan sorularda</Link> anlatıyoruz.</p>
     <h2>Şehir bilgisi</h2>
     <p>Gösterilen şehir üniversitenin merkezidir. Bazı fakülte ve meslek yüksekokulları başka ilçe veya illerde olabilir; tercih etmeden önce yerleşkeyi üniversiteden doğrula.</p></article>;
 }
