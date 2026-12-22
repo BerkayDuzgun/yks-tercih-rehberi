@@ -80,6 +80,8 @@ const EK = /^(\p{L}{3,}?)(?:da|de|ta|te|dan|den|tan|ten)$/u;
 
 export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] {
   // Kesme işaretinden sonraki ek atılır ("Ankara'da" → ankara); noktalama sözcük ayırır ("odtü," "tıp." "elektrik-elektronik"); % korunur ("%50 indirimli")
+  // Boş aramada dizin kurulmaz: açılışta ana iş parçacığını yormasın (sonuç zaten boş)
+  if (!/[\p{L}\p{N}%]/u.test(q)) return [];
   const d = veri ? dizin(veri) : null;
   const fakulteAraniyor = /fakulte/.test(sade(q));
   return sade(q.replace(/['’‘`´]\p{L}*/gu, "")).split(/[^\p{L}\p{N}%]+/u).filter(Boolean)

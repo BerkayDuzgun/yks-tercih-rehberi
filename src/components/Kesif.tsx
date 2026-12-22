@@ -3,8 +3,8 @@ import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X }
 import { VERI_TARIHI } from "@/components/VeriDamgasi";
 import { VERI_GUNCELLEME } from "@/lib/site";
 import Link from "next/link";
-import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
+import { Fragment, startTransition, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, veriAdresi, type Program, type PuanTuru } from "@/lib/data";
 import { SIRALAMA_OLCUTLERI, dizinHazirla, dogalYon, sirala, sozcukler, type Sirala, type Yon } from "@/lib/arama";
 import { ayrintiAc, ayrintiKodu } from "@/lib/ayrintiUrl";
 import { KIYAS_SINIRI, TERCIH_SINIRI, siraYaz, useKiyas, useListe, usePuanlar, usePuanTuru, useSiralar, yaz } from "@/lib/store";
@@ -12,7 +12,7 @@ import { dizimDurumu, gecerliPuan } from "@/lib/puanKiyas";
 import { liste, sayiOku, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { AdSlot, useReklam } from "./AdSlot";
 import { GENEL_KONTENJAN_NOTU } from "./Ayrinti";
-import { BosDurum, type Oneri } from "./BosDurum";
+import { BosDurum, type Oneri, type PtOnerisi } from "./BosDurum";
 import { OzetSeridi } from "./OzetSeridi";
 import { barajGizli, kurallar, ozetSay, rakam, type Aralik, type Dol, type Filtre, type Gorunum } from "@/lib/suzgec";
 import { Pencere } from "./Pencere";
@@ -26,6 +26,8 @@ interface Durum extends Filtre { sirala: Sirala; yon: Yon; gorunum: Gorunum; pt:
 const BOS: Filtre = { q: "", tur: [], ucret: [], dil: [], sure: [], sehir: [], haric: [], aralik: "akilli", enAz: "", enCok: "", dol: "goster" };
 const VARSAYILAN: Durum = { ...BOS, sirala: "sira", yon: "artan", gorunum: "kart", pt: null, sira: null };
 const SAYFA = 24;
+/** YKS puanlarının üst sınırı: sıra kutusundaki bu kadar küçük bir sayı büyük olasılıkla puandır */
+const PUAN_UST = 600;
 const TR = new Intl.Collator("tr");
 /** "Sıra 50.000–120.000"; ters girilen sınırlar süzgeçle aynı biçimde sıraya konur */
 function elleEtiket(x: number | null, y: number | null) {
@@ -219,9 +221,17 @@ export function Kesif() {
     // d.pt/d.sira bilerek bağımlılık değil: yalnızca ilk uygulamada okunur
   }, [hazir, pt, sira, setD]);
 
+  // Telefonda sırası olanın ilk ekranı sonuçlara kalır: ipucu gizlenir (layout'taki betik bunu boyamadan önce de yapar, kayma olmaz)
+  useEffect(() => {
+    if (!hazir) return;
+    const h = document.documentElement;
+    if (sira) h.dataset.sira = "1"; else delete h.dataset.sira;
+    return () => { delete h.dataset.sira; };
+  }, [hazir, sira]);
   useEffect(() => {
     let canli = true;
-    programlar(pt).then((veri) => { if (canli) { setGelen({ pt, veri }); setHata(false); } }, () => canli && setHata(true));
+    // Geçiş olarak: 24 kartın ilk çizimi tek uzun görev olmaz, React tarayıcıya ara verir (TBT)
+    programlar(pt).then((veri) => { if (canli) startTransition(() => { setGelen({ pt, veri }); setHata(false); }); }, () => canli && setHata(true));
     return () => { canli = false; };
   }, [pt, deneme]);
   useEffect(() => {
@@ -290,6 +300,24 @@ export function Kesif() {
       .sort((a, b) => Number(a.id === "q") - Number(b.id === "q") || b.n - a.n)
     : []), [veri, sonuc, aktif, setD]);
   const temizle = () => guncelle({ ...BOS, aralik: "tumu" });
+  // Arama bu puan türünde hiç sonuç vermezse: aranan bölüm başka bir puan türünde var mı (küçük ad dosyası yalnızca o an yüklenir)
+  const [adlar, setAdlar] = useState<Record<string, Record<string, number>> | null>(null);
+  const bosArama = !!veri && !sonuc.length && !!f.q.trim();
+  useEffect(() => {
+    if (!bosArama || adlar) return;
+    let canli = true;
+    fetch(veriAdresi("bolum-adlari")).then((r) => (r.ok ? r.json() : null)).then((x) => { if (canli && x) setAdlar(x); }, () => {});
+    return () => { canli = false; };
+  }, [bosArama, adlar]);
+  const ptOnerileri = useMemo<PtOnerisi[]>(() => {
+    if (!bosArama || !adlar) return [];
+    const k = sade(f.q).split(/\s+/).filter(Boolean);
+    const say = (x: PuanTuru) => Object.entries(adlar[x] ?? {}).reduce((t, [a, n]) => t + (k.every((w) => a.includes(w)) ? n : 0), 0);
+    // Aranan ad bu türde de geçiyorsa sonucu başka filtre kesiyor: öneri yanlış olur
+    if (say(pt) > 0) return [];
+    return PUAN_TURLERI.filter((x) => x !== pt).map((x) => ({ pt: x, n: say(x),
+      gec: () => tureGec(x, { q: f.q }) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  }, [bosArama, adlar, f.q, pt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Etkin filtre çipleri: her biri tek dokunuşla kaldırılır
   const kaldirCip = (ad: string, etiket: string, yap: () => void) => ({ ad, etiket, yap });
@@ -324,8 +352,8 @@ export function Kesif() {
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 bg-bant px-4 pt-3 pb-2 md:col-span-3 md:border-t md:border-bant-cizgi md:px-0 md:pt-3">
             <h1 className="text-base font-bold tracking-tight text-white md:text-lg">Sıralamanı yaz, sana uygun programları gör</h1>
             <p className="text-xs text-bant-soluk" data-veri-damgasi>ÖSYM {PUAN_YILI} tabloları · güncelleme <time dateTime={VERI_GUNCELLEME}>{VERI_TARIHI}</time>{/* Mobilde program sayısı özet şeridinde zaten var: satır tek satıra sığsın */}{veri && <span className="max-sm:hidden"> · <span className="rakam">{sayi(veri.length)}</span> {pt} programı</span>}</p>
-            {/* Sıra yazılmadan: sırasını bilmeyene yol ve puan türlerinin açılımı (sıra yazılınca yer sonuçlara kalır) */}
-            {hazir && !sira && <p className="w-full text-xs text-bant-soluk">Sıranı bilmiyorsan <Link className="font-semibold text-white underline underline-offset-4" href="/hesapla/?mod=net">netlerinden hesapla</Link>. SAY sayısal, EA eşit ağırlık, SÖZ sözel, DİL yabancı dil; TYT 2 yıllık programlar.</p>}
+            {/* Sırasını bilmeyene yol ve puan türlerinin açılımı: sunucuda çizilir (ilk boyamada görünür, sonradan kaymaz) */}
+            <p className="w-full text-xs text-bant-soluk" data-ipucu>Sıranı bilmiyorsan <Link className="font-semibold text-white underline underline-offset-4" href="/hesapla/">puanından hesapla</Link> ya da <Link className="font-semibold text-white underline underline-offset-4" href="/hesapla/?mod=net">netlerinden hesapla</Link>. SAY sayısal, EA eşit ağırlık, SÖZ sözel, DİL yabancı dil; TYT 2 yıllık (ön lisans) programlar.</p>
           </div>
           <div className="bg-bant px-4 pb-2 md:p-0">
             <span id={ptId} className="mb-1 block text-xs font-semibold text-bant-soluk">Puan türü</span>
@@ -340,6 +368,9 @@ export function Kesif() {
               inputMode="numeric" enterKeyHint="done" autoComplete="off" placeholder="Örn. 85.000"
               value={sira ? sayi(sira) : ""} onKeyDown={sonucaGit} onChange={(e) => { siraYaz(pt, rakam(e.target.value)); guncelle({ aralik: "akilli" }); }} />
           </label>
+          {/* Puanını sıra kutusuna yazan aday: YKS puanları 100–600 arasıdır, bu kadar küçük bir sıra seyrektir */}
+          {sira != null && sira <= PUAN_UST && <p className="bg-bant px-4 pb-2 text-sm text-white md:col-start-3 md:p-0 md:pt-2" data-puan-mi>
+            {sayi(sira)} puanın mı? Bu kutuya başarı sırası yazılır. <Link className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={`/hesapla/?pt=${encodeURIComponent(pt)}&p=${sira}`}>{sayi(sira)} puanı sıraya çevir</Link></p>}
           {/* Mobilde kaydırırken arama, sonuç sayısı ve etkin filtreler elde kalır */}
           <div className="sticky top-0 z-20 bg-bant px-4 pt-1 pb-2 md:static md:p-0">
             <label className="block text-xs font-semibold text-bant-soluk"><span className="sr-only md:not-sr-only">Bölüm, üniversite, şehir veya kısaltma</span>
@@ -409,6 +440,9 @@ export function Kesif() {
             {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar.{" "}
             {gizli && <>Baraj dışı <b className="rakam">{sayi(gizli.n)}</b> program ({gizli.barajlar.length > 2 ? `ilk ${sayi(gizli.barajlar[0])} – ${sayi(gizli.barajlar.at(-1))}` : `ilk ${gizli.barajlar.map(sayi).join(", ")}`}) gizli. </>}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
+          {sira && f.aralik === "tumu" && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm" data-tumu>
+            Sıran ne olursa olsun bütün {pt} programları gösteriliyor.{" "}
+            <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "akilli" })}>Yalnızca sana uygun olanlara dön</button></p>}
           {/* "Tam burslu" = ÖSYM "Burslu" etiketi; ücretsiz devlet programları ayrı (kaynak denetimi: 2026 tercih kılavuzu s.564) */}
           {f.ucret.includes("Burslu") && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">Tam burslu: ÖSYM tablosunda “Burslu” yazan programlar; öğrenim ücretinin tamamı burslu. Çoğu vakıf ve KKTC üniversitelerinde. Kayıt ücreti, hazırlık, yurt ve harçlık üniversiteye göre değişir; üniversitenin aday sayfasına bak. Ücret etiketi olmayan devlet programları Filtrele → Ücret durumu → Ücretsiz altında.</p>}
           {/* Pasif "ekle" düğmelerinin nedeni: dokunmatik ekranda title görünmediği için bir kez yazılır */}
@@ -431,7 +465,7 @@ export function Kesif() {
                 {(i === 5 || i === 17 || i === 29) && i < Math.min(adet, sonuc.length) - 1 && <AdSlot yer="liste" />}
                 </Fragment>))}
             </ul>}
-          {veri && !sonuc.length && <BosDurum oneriler={oneri} temizle={temizle} />}
+          {veri && !sonuc.length && <BosDurum oneriler={oneri} temizle={temizle} ptOnerileri={ptOnerileri} aranan={f.q.trim()} />}
           {sonuc.length > adet && <button className="btn-sade mt-6 w-full" onClick={() => setAdet((n) => n + SAYFA)}>Daha fazla yükle (<span className="rakam">{sayi(sonuc.length - adet)}</span> kaldı)</button>}
           {/* Mobilde ilk ekranda yer açmak için genel kontenjan notu listenin altında */}
           <p className="mt-4 text-xs text-soluk md:hidden">{GENEL_KONTENJAN_NOTU}</p>

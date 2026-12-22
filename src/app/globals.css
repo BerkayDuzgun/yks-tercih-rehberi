@@ -144,3 +144,11 @@ nav[aria-label="Alt menü"] { padding-left: env(safe-area-inset-left); padding-r
 @media (orientation: landscape) { .bant { box-shadow: 0 0 0 100vmax var(--bant-yan, var(--bant)); clip-path: inset(0 -100vmax); } }
 a:active, button:active { opacity: .75; }
 html[data-onay] [data-cerez-bandi] { display: none; }
+
+/* Ana sayfa ipucu: telefonda sıra girilmişse ilk ekran sonuçlara kalır (html[data-sira] layout betiğinde boyamadan önce kurulur) */
+@media (max-width: 767px) { html[data-sira] [data-ipucu] { display: none; } }
+
+/* Özet şeridi yüklenirken dolu hâlinin yüksekliğini ayırır (telefonda iki-üç satıra sarar; veri gelince kayma olmasın).
+   Ölçülen dolu yükseklikler: <640px sıralı 61px; <430px sırasız 81px, 430–639px sırasız 61px. */
+@media (max-width: 639px) { .bant:has([data-ozet-yuk]) > div { min-height: 61px; } }
+@media (max-width: 429px) { html:not([data-sira]) .bant:has([data-ozet-yuk]) > div { min-height: 81px; } }

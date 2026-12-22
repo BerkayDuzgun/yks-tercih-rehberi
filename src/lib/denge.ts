@@ -10,11 +10,13 @@ const DENGE = {
   asgariDegerlendirilen: 1,
   /** "Tamamı dolmayan / yeni açılan" notu için listede en az bu kadar program olmalı */
   asgariGeride: 2,
+  /** "Tamamı Güvenli" notu için en az bu kadar değerlendirilebilen tercih olmalı (tek-iki satırlık başlangıçta not düşülmez) */
+  asgariHepsiGuvenli: 3,
 } as const;
 
 export type DengeNotu = {
   /** Kararlı anahtar: React listesi ve testler için */
-  kod: "baraj" | "hepsi-ustte" | "guvenli-yok" | "hepsi-geride" | "sira-yok";
+  kod: "baraj" | "hepsi-ustte" | "guvenli-yok" | "hepsi-guvenli" | "hepsi-geride" | "sira-yok";
   /** "uyari": listeyi gerçekten etkileyen durum; "bilgi": hesaplanamayan ya da dikkat isteyen durum */
   derece: "uyari" | "bilgi";
   baslik: string;
@@ -71,6 +73,15 @@ export function dengeAnalizi(girdi: DengeGirdisi[]): DengeNotu[] {
         baslik: "Listende Güvenli tercih yok",
         metin: "Hedef programlar tutabilir de tutmayabilir de. Son sıralara, geçen yıl senden belirgin biçimde geride kapanmış ve gitmeye razı olacağın birkaç program koymak seni açıkta kalmaktan korur.",
       });
+  }
+
+  // 2b) Tamamı Güvenli: açıkta kalma riski düşük, ama sıranın yetebileceği daha üstteki programlar listede yok
+  if (degerli.length >= DENGE.asgariHepsiGuvenli && degerli.every((g) => g.o === "guvenli")) {
+    notlar.push({
+      kod: "hepsi-guvenli", derece: "bilgi",
+      baslik: "Tercihlerinin tamamı Güvenli",
+      metin: "Listendeki her programda geçen yıl son yerleşen aday senden belirgin biçimde gerideydi. Yerleşme ihtimalin yüksek; ama sıranın yetebileceği daha üstteki programları hiç denememiş olursun. Gerçekten gitmek istiyorsan listenin başına birkaç Hedef ya da İddialı program eklemeyi düşün.",
+    });
   }
 
   // 3) Tabanı rekabetle oluşmamış programlar

@@ -119,7 +119,7 @@ export function TercihListesi() {
               <li key={k.kod} className={`grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-cizgi py-4 pl-2 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-start ${seritSinifi(p && olasilik(p, sira(k)))}`}>
                 <span className="rakam pt-px text-lg leading-snug font-bold">{i + 1}</span>
                 <div className="min-w-0">{p ? <>
-                  <p className="leading-snug font-bold"><button className="-my-2.5 inline-flex min-h-11 items-center text-left underline-offset-4 hover:underline" onClick={() => ayrintiAc(k.kod)}
+                  <p className="leading-snug font-bold"><button className="-my-3 block w-full py-3 text-left underline-offset-4 hover:underline" onClick={() => ayrintiAc(k.kod)}
                     aria-label={`${p.ad}, ${p.uni}: ayrıntıları aç`}>{p.ad}</button></p>
                   <p className="text-sm">{p.uni} <span className="text-soluk">· {p.sehir}</span></p>
                   <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-soluk">

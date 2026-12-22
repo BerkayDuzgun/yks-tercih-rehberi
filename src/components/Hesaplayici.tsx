@@ -306,6 +306,13 @@ export function Hesaplayici() {
               {([["yer", "Yerleştirme puanı (OBP dahil)"], ["ham", "Sınav puanı (OBP hariç)"]] as const).map(([c, ad]) => (
                 <label key={c} className="mt-1 flex min-h-11 items-center gap-2"><input type="radio" name="cins" className="size-5 accent-white" checked={d.cins === c} onChange={() => g({ cins: c })} />{ad}</label>))}
             </fieldset>
+            {/* Telefonda tam sonuç tablosu ilk ekranın altında kalır: seçili türün sırası ve devam bağlantısı burada da görünür */}
+            {sira && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-bant-cizgi pt-3" data-bant-sonuc aria-live="polite">
+              <p className="text-sm">{pt} başarı sıran{" "}
+                <b className="rakam text-xl text-white">{sira.disarida === "ustte" ? `ilk ${sayi(sira.ust)} içinde` : sira.disarida === "altta" ? `${sayi(sira.alt)} ve sonrası` : `${sira.kesin ? "" : "≈ "}${sayi(sira.tahmin)}`}</b></p>
+              <Link href={programAdresi} onClick={programlaraGit} className="inline-flex min-h-11 items-center rounded-kose bg-white px-4 text-sm font-semibold text-bant">{pt} sırasıyla programları gör</Link>
+            </div>}
+            <p className="mt-2 max-w-3xl text-xs text-bant-soluk" data-obp>OBP (ortaöğretim başarı puanı) diploma notunun 5 katıdır. Yerleştirme puanı = sınav puanı + OBP × 0,12; tercihte bu puan kullanılır.</p>
           </>) : (
             <p className="mt-4 max-w-3xl text-sm text-bant-soluk">TYT, AYT ve YDT netlerini ayrı bölümlerde gir; hepsi aşağıda tek sonuçta birleşir. Net = doğru − yanlış ÷ 4. Yalnızca netini biliyorsan Doğru kutusuna neti yaz, Yanlış&apos;ı boş bırak.</p>
           )}

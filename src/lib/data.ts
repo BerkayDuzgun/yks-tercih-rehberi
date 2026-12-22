@@ -47,12 +47,29 @@ function json<T>(ad: string): Promise<T> {
   return p;
 }
 
+const sadeBellek = new Map<string, string>();
+const sadeB = (s: string) => { let x = sadeBellek.get(s); if (x === undefined) { x = sade(s); sadeBellek.set(s, x); } return x; };
+
+/**
+ * Binlerce satırı parça parça dönüştürür; parçalar arasında tarayıcıya söz verir (tek uzun görev olmaz,
+ * açılışta dokunuşa yanıt gecikmez). Sonuç rows.map ile aynıdır.
+ */
+async function parcali<T, U>(rows: readonly T[], f: (x: T) => U, boy = 800): Promise<U[]> {
+  const out: U[] = new Array(rows.length);
+  for (let i = 0; i < rows.length; i += boy) {
+    if (i) await new Promise((r) => setTimeout(r, 0));
+    const son = Math.min(rows.length, i + boy);
+    for (let j = i; j < son; j++) out[j] = f(rows[j]!);
+  }
+  return out;
+}
+
 const programBellek = new Map<PuanTuru, Promise<Program[]>>();
 export function programlar(pt: PuanTuru): Promise<Program[]> {
   let p = programBellek.get(pt);
   if (!p) {
     p = Promise.all([json<Ortak>("ortak"), json<Satir[]>(DOSYA[pt])]).then(([o, rows]) =>
-      rows.map(([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj, sira, yeni]) => {
+      parcali(rows, ([kod, u, f, ad, ucret, dil, sure, kosul, y, baraj, sira, yeni]): Program => {
         const [uni, tur, merkez] = o.universiteler[u]!;
         const fak = o.fakulteler[f]!, sehir = programIli(merkez, fak, ad);
         const yillar = y.map(([yil, kont, yer, min, max, sira]) => ({ yil, kont, yer, min, max, sira }));
@@ -60,7 +77,8 @@ export function programlar(pt: PuanTuru): Promise<Program[]> {
           kod, uni, tur, sehir, fak, ad, pt, ucret, dil, sure, kosul, yillar, son: yillar[0]!, baraj, yeni: yeni === true,
           // Kılavuzun programa verdiği önceki yıl sırası (kod değişse de ÖSYM bağlar)
           sira,
-          ara: sade(`${ad} ${uni} ${sehir} ${fak} ${kod}`),
+          // sade() harf harf çalışır: parçaları ayrı sadeleştirip birleştirmek aynı sonucu verir; tekrar eden adlar bir kez hesaplanır
+          ara: `${sadeB(ad)} ${sadeB(uni)} ${sadeB(sehir)} ${sadeB(fak)} ${kod}`,
         };
       }));
     p.catch(() => programBellek.delete(pt));
