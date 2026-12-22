@@ -1,3 +1,4 @@
+import { VeriDamgasi } from "@/components/VeriDamgasi";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
@@ -27,6 +28,7 @@ export default async function Sayfa({ params }: P) {
     <div className="mx-auto max-w-6xl px-4 py-4">
       <Kirinti yol={[["Şehirler", "/il/"], [il.ad, `/il/${il.slug}/`], [b.ad, `/il/${il.slug}/${b.slug}/`]]} />
       <h1 className="mt-4 text-3xl font-extrabold">{ad} {b.ad} taban puanları {PUAN_YILI} ve başarı sıralaması</h1>
+      <VeriDamgasi />
       <p className="mt-3 max-w-3xl">
         {PUAN_YILI} YKS yerleştirmesinde {il.ad} şehrindeki {sayi(uni)} üniversitede {b.ad} için {sayi(o.program)} program ve toplam {sayi(o.kontenjan)} genel kontenjan vardı.
         Türkiye genelinde bu bölümün {sayi(tum.kayitlar.length)} programı var.{o.dolmayan > 0 && <> {sayi(o.dolmayan)} programın kontenjanı dolmadı.</>}
