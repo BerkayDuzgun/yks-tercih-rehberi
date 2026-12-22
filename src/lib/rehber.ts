@@ -37,7 +37,7 @@ export const YAZILAR: Yazi[] = [
         "Puanlar eşitse önce ilgili sınav puanı (örneğin SAY) yüksek olana, sonra o programı daha üst sırada yazana, sonra OBP'si yüksek olana, en son yaşı küçük olana öncelik verilir."],
         kaynak: [["K", "s.3, s.7"]] },
       { baslik: "Koşulları kendin kontrol et", metin: [
-        "ÖSYM tercih sırasında programın özel koşullarını (sağlık şartı, yaş, başarı sırası şartı gibi) karşılayıp karşılamadığını kontrol etmez. Koşulu taşımadığın bir programa puanın yettiği için yerleşsen bile kaydın yapılmaz. Programın ayrıntısındaki koşul maddelerini mutlaka oku."],
+        "ÖSYM, tercih ettiğin programların bazı koşullarını karşılayıp karşılamadığını kontrol etmez. Yerleştirmeden önce yapılan kontrollerde koşulunu taşımadığın tespit edilen tercihlerin geçersiz sayılır; tespit edilemeyen bir programa puanın yettiği için yerleşsen bile kaydın yapılmaz. Başarı sırası şartı gibi bazı koşullar ise kesin uygulanır. Bu yüzden programın ayrıntısındaki koşul maddelerini mutlaka oku."],
         kaynak: [["K", "s.3"]] },
       { baslik: "Sonuç ve kayıt", metin: [
         "Sonuçlar sonuc.osym.gov.tr ve ÖSYM'nin mobil uygulamasından duyurulur. 2026'da kayıtlar 24–28 Ağustos, elektronik kayıtlar 24–26 Ağustos arasındaydı."],
@@ -58,14 +58,14 @@ export const YAZILAR: Yazi[] = [
     giris: "“Taban puan” günlük dildeki adı; ÖSYM tablolarda “en küçük puan” der. Başarı sırası ise o puanın aynı yıl kaçıncı sıraya denk geldiğidir.",
     bolumler: [
       { baslik: "Tablolarda ne var?", metin: [
-        "Kılavuzun Tablo 3 ve Tablo 4'ünde her programın bir önceki yıldaki genel kontenjan en küçük puanı ve bu puana karşılık gelen başarı sırası yer alır. 2026 kılavuzunda bunlar 2025 değerleridir. Yeni açılan programlarda “- - - -”, puan türü değişenlerde “* * * *” işareti bulunur; kontenjanı dolmayan programlarda işaret yoktur.",
+        "Kılavuzun Tablo 3 ve Tablo 4'ünde her programın bir önceki yıldaki genel kontenjan en küçük puanı ve bu puana karşılık gelen başarı sırası yer alır. 2026 kılavuzunda bunlar 2025 değerleridir. Yeni açılan programlarda “- - - -” işareti bulunur, kontenjanı dolmayan programlarda işaret yoktur; Tablo 4'te puan türü değişen programlarda “* * * *” işareti vardır.",
         "Senin sonuç belgende de her yerleştirme puanının başarı sırası yazar."],
         kaynak: [["K", "s.3, s.16–17"]] },
       { baslik: "Hangisine bakmalı?", metin: [
-        "ÖSYM, geçen yılın başarı sıralarını kendi başarı sıranla karşılaştırmanın yol gösterici olabileceğini, ancak yeni programlar, kontenjan değişiklikleri ve başka etkenlerin bu yılın sıralarını değiştirebileceğini yazar. Puan, sınavın zorluğuna göre yıldan yıla oynadığı için yıllar arası karşılaştırmada sıra daha tutarlıdır; yine de kesin bir sınır değildir."],
+        "ÖSYM, geçen yılın başarı sıralarını kendi başarı sıranla karşılaştırmanın yol gösterici olabileceğini, ancak yeni programlar, kontenjan değişiklikleri ve başka etkenlerin bu yılın sıralarını değiştirebileceğini yazar."],
         kaynak: [["K", "s.17"]] },
       { baslik: "Başarı sırası şartı olan programlar", metin: [
-        "Bazı programları tercih edebilmek için en düşük bir başarı sırası gerekir: tıp 50 bin (SAY), diş hekimliği 80 bin (SAY), eczacılık 100 bin (SAY), hukuk 100 bin (EA), mimarlık 250 bin (SAY), mühendislik 300 bin (SAY), öğretmenlik (rehberlik dâhil) ilgili puan türünde 300 bin. Mühendislik ve öğretmenlikte ek puansız yerleştirme puanının sırası dikkate alınır.",
+        "Bazı programları tercih edebilmek için en düşük bir başarı sırası gerekir: tıp 50 bin (SAY), diş hekimliği 80 bin (SAY), eczacılık 100 bin (SAY), hukuk 100 bin (EA), mimarlık 250 bin (SAY), mühendislik 300 bin (SAY; orman, ziraat ve su ürünleri fakülteleri gibi kılavuzda sayılan bazı istisnalar dışında), öğretmenlik (rehberlik dâhil) ilgili puan türünde 300 bin. Mühendislik ve öğretmenlikte ek puansız yerleştirme puanının sırası dikkate alınır.",
         "Vakıf üniversiteleri senato kararıyla daha üst bir sıra şartı koyabilir. Şartı sağlamayan aday o programı tercih edemez."],
         kaynak: [["K", "s.16 (Tablo 1B), koşul maddeleri s.543"]] },
     ],
@@ -99,12 +99,12 @@ export const YAZILAR: Yazi[] = [
       { baslik: "4. OBP ve yerleştirme puanı", metin: [
         "Ortaöğretim Başarı Puanı (OBP), 100 üzerinden diploma notunun 5 ile çarpılmasıyla bulunur: 50 olan en düşük not 250, 100 olan not 500 OBP eder. OBP 0,12 ile çarpılıp sınav puanına eklenir; sonuç yerleştirme puanıdır. Örneğin 80 diploma notu 400 OBP, 400 × 0,12 = 48 puan katkı demektir.",
         "Meslek lisesi mezunları alanlarıyla ilgili programlarda ayrıca OBP × 0,06 ek puan alır (kılavuzdaki kayıt tarihi şartıyla).",
-        "2025'te ÖSYM tarafından bir programa yerleştirilen adayların (kayıt olsun ya da olmasın) 2026'da OBP'ye uygulanan katsayıları yarıya düşer."],
+        "2025'te ÖSYM tarafından bir programa yerleştirilen adayların (kayıt olsun ya da olmasın) 2026'da OBP'ye uygulanan katsayıları yarıya düşer. İstisna: 2025'te lise son sınıftayken yerleşip belirlenen tarihe kadar mezun olamadığı için kayıt yaptıramayanların katsayısı yarıya düşürülmez."],
         kaynak: [["B", "s.32–33"]] },
     ],
     sorular: [
       ["OBP nasıl hesaplanır?", "Diploma notu (100 üzerinden) 5 ile çarpılır; OBP 250 ile 500 arasındadır (2026-YKS Kılavuzu, s.32)."],
-      ["OBP puana ne kadar ekler?", "OBP 0,12 ile çarpılıp sınav puanına eklenir; en fazla 60 puan eder. Önceki yıl yerleşenlerde katsayı yarıya iner (2026-YKS Kılavuzu, s.32–33)."],
+      ["OBP puana ne kadar ekler?", "OBP 0,12 ile çarpılıp sınav puanına eklenir; en fazla 60 puan eder. Önceki yıl yerleşenlerde katsayı yarıya iner; o yıl mezun olamadığı için kayıt yaptıramayanlar hariç (2026-YKS Kılavuzu, s.32–33)."],
       ["Kaç yanlış bir doğruyu götürür?", "Dört yanlış bir doğruyu götürür: yanlış sayısının dörtte biri doğrudan çıkarılır (2026-YKS Kılavuzu, s.29)."],
     ],
     ilgili: [["/hesapla/", "Netlerinden puanını ve sıranı hesapla"], ["/rehber/basari-sirasi-ve-taban-puan/", "Başarı sırası ve taban puan"]],
@@ -147,8 +147,8 @@ export const YAZILAR: Yazi[] = [
         "Kılavuz şu soruyu sormanı önerir: beşinci tercihini kazansan “keşke altıncıyı kazansaydım” der misin? Dersen sırayı değiştir. Kazansan bile kaydolmayacağın bir programı listeye yazmaman yararınadır."],
         kaynak: [["K", "s.3–4"]] },
       { baslik: "Neden gitmeyeceğin programı yazmamalısın?", metin: [
-        "Bir programa yerleşirsen (kayıt yaptırmasan bile) bir sonraki yıl OBP'nin çarpıldığı katsayı yarıya iner. Kılavuz bu yüzden öğrenimine devam etmeyi düşünmediğin programı tercih etmemeni ister. Tercih yanlışlıklarının sorumluluğu adaya aittir."],
-        kaynak: [["K", "s.3, s.18"]] },
+        "Bir programa yerleşirsen bir sonraki yıl OBP'nin çarpıldığı katsayı yarıya iner; başvuru kılavuzuna göre kayıt yaptırıp yaptırmaman bunu değiştirmez. Kılavuz bu yüzden öğrenimine devam etmeyi düşünmediğin programı tercih etmemeni ister. Tercih yanlışlıklarının sorumluluğu adaya aittir."],
+        kaynak: [["K", "s.3, s.18"], ["B", "s.33"]] },
       { baslik: "Adaylar kaçıncı tercihine yerleşti?", metin: [
         "2026'da yerleşenlerin yüzde 19,36'sı birinci, yüzde 11,70'i ikinci, yüzde 9,18'i üçüncü tercihine yerleşti; 24. tercihine yerleşenler yüzde 0,89'du. Yani listenin ilk satırları çoğu zaman “hayal” olarak kalır, alt sıralar da gerçekten kullanılır."],
         kaynak: [["Y", "s.4 (Şekil 1)"]] },
@@ -173,7 +173,7 @@ export const YAZILAR: Yazi[] = [
         "2026 kılavuzunun tablolarında dört ücret durumu geçer: Burslu, %50 İndirimli, %25 İndirimli ve Ücretli. Burslu öğrenim ücretinin tamamını, %50 indirimli yarısını, %25 indirimli dörtte birini karşılar; kalanını öğrenci öder."],
         kaynak: [["K", "Tablo 4 ve koşul maddeleri, s.548"]] },
       { baslik: "Burs ne kadar sürer?", metin: [
-        "Burslar, programın bursluluk oranına göre hazırlık sınıfında bir yıl ve programın öğretim süresi kadar devam eder; bu süre sonuna kadar kesilmez. Üniversite daha uzun burslu öğrenim imkânı verebilir. Burs ve indirimler karşılıksızdır: programdan ayrılırsan geriye dönük ücret istenemez."],
+        "Burslar, programın bursluluk oranına göre hazırlık sınıfında bir yıl ve programın öğretim süresi kadar, öğrenimine ve derslere devam etmen şartıyla devam eder; bu süre sonuna kadar kesilmez. Üniversite daha uzun burslu öğrenim imkânı verebilir. Burs ve indirimler karşılıksızdır: programdan ayrılırsan geriye dönük ücret istenemez."],
         kaynak: [["K", "s.17, s.548"]] },
       { baslik: "Ayrıntıları kim belirler?", metin: [
         "Burs koşulları, ek indirimler ve ödeme bilgileri üniversitenin mütevelli heyeti tarafından belirlenip üniversitenin internet sayfasında duyurulur. Daha önce bir yükseköğretim programına kayıtlı olan ya da mezun olan adayları üniversite, burslu yerleşseler bile yalnızca ücretli veya başka indirimli statüde kaydedebilir; tercihten önce üniversiteye sor.",
@@ -181,7 +181,7 @@ export const YAZILAR: Yazi[] = [
         kaynak: [["K", "s.18–19 ve ücret tabloları"]] },
     ],
     sorular: [
-      ["Burs hazırlık sınıfında da geçerli mi?", "Evet. Burslar hazırlık sınıfında bir yıl ve programın öğretim süresi kadar devam eder ve bu süre sonuna kadar kesilmez (2026 kılavuzu, s.17)."],
+      ["Burs hazırlık sınıfında da geçerli mi?", "Evet. Burslar hazırlık sınıfında bir yıl ve programın öğretim süresi kadar, öğrenime ve derslere devam şartıyla sürer ve bu süre sonuna kadar kesilmez (2026 kılavuzu, s.17, s.548)."],
       ["%50 indirimli ne demek?", "Öğrenim ücretinin yarısını kapsar; kalan yarısını öğrenci öder (2026 kılavuzu, koşul maddeleri s.548)."],
     ],
     ilgili: [["/?pt=SAY&ucret=Burslu", "Burslu programları ara"], ["/sss/", "Tercih rehberi: sık sorulanlar"]],
