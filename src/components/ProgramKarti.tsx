@@ -1,5 +1,7 @@
 "use client";
 import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
+import { PuanKiyasi, PuanUyarisi } from "./PuanKiyasi";
+import type { AdayPuani } from "@/lib/puanKiyas";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir } from "@/lib/store";
 import { Sparkline } from "./Sparkline";
 import { SITE } from "@/lib/site";
@@ -88,8 +90,8 @@ function Deger({ d, ad }: { d: string; ad: string }) {
  * Yalnızca başlık bir düğmedir; ::after katmanı satırın tamamını tıklanır yapar. Böylece sıra, taban,
  * kontenjan ve durum ekran okuyucuda düz metin olarak okunur (düğme içindeki içerik okunmaz).
  */
-export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, ac }: {
-  p: Program; sira: number | null; listede: boolean; kiyasta: boolean; listeDolu: boolean; kiyasDolu: boolean; ac: () => void;
+export function ProgramKarti({ p, sira, aday = null, listede, kiyasta, listeDolu, kiyasDolu, ac }: {
+  p: Program; sira: number | null; /** Hesaptan gelen kesin yerleştirme puanı (aynı yılın tabanıyla kıyas) */ aday?: AdayPuani | null; listede: boolean; kiyasta: boolean; listeDolu: boolean; kiyasDolu: boolean; ac: () => void;
 }) {
   const dol = !p.yeni && dolmadi(p.son);
   const o = olasilik(p, sira);
@@ -103,10 +105,12 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
               <span className="text-[17px] leading-snug font-bold decoration-vurgu decoration-2 underline-offset-4 group-hover:underline">{p.ad}</span>
             </button>
             <OlasilikRozeti program={p} sira={sira} />
+            <PuanUyarisi p={p} sira={sira} aday={aday} />
           </span>
           <span className="mt-1 block text-sm">{p.uni}</span>
           <span className="mt-0.5 block text-sm text-soluk"><a href={`${SITE.base}/il/${slug(p.sehir)}/`} onClick={(e) => e.stopPropagation()} className="relative z-10 -my-3 inline-flex min-h-11 min-w-11 items-center underline decoration-cizgi-alan underline-offset-4 hover:decoration-metin">{p.sehir}</a> · {p.tur} · {p.sure} yıl · <span className="rakam">{p.kod}</span></span>
           <Etiketler p={p} />
+          <PuanKiyasi p={p} aday={aday} />
           {dol && <span className="mt-1 block text-xs text-soluk">{PUAN_YILI}&apos;da <span className="rakam">{sayi(p.son.kont)}</span> kontenjana <span className="rakam">{sayi(p.son.yer)}</span> kişi yerleşti; taban rekabetle oluşmadı.</span>}
         </span>
         <span className="grid content-start gap-3 md:w-[19rem]">

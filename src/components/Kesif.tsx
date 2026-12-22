@@ -7,7 +7,8 @@ import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState
 import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, type Program, type PuanTuru } from "@/lib/data";
 import { SIRALAMA_OLCUTLERI, dizinHazirla, dogalYon, sirala, sozcukler, type Sirala, type Yon } from "@/lib/arama";
 import { ayrintiAc, ayrintiKodu } from "@/lib/ayrintiUrl";
-import { KIYAS_SINIRI, TERCIH_SINIRI, siraYaz, useKiyas, useListe, usePuanTuru, useSiralar, yaz } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, siraYaz, useKiyas, useListe, usePuanlar, usePuanTuru, useSiralar, yaz } from "@/lib/store";
+import { dizimDurumu, gecerliPuan } from "@/lib/puanKiyas";
 import { liste, sayiOku, useAramaKisayolu, useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 import { AdSlot, useReklam } from "./AdSlot";
 import { GENEL_KONTENJAN_NOTU } from "./Ayrinti";
@@ -190,7 +191,7 @@ const sonucaGit = (e: KeyboardEvent<HTMLInputElement>) => {
 };
 
 export function Kesif() {
-  const pt = usePuanTuru(), siralar = useSiralar(), sira = siralar[pt] ?? null, listeK = useListe(), kiyas = useKiyas();
+  const pt = usePuanTuru(), siralar = useSiralar(), sira = siralar[pt] ?? null, aday = gecerliPuan(usePuanlar()[pt], sira), listeK = useListe(), kiyas = useKiyas();
   const [gelen, setGelen] = useState<{ pt: PuanTuru; veri: Program[] } | null>(null);
   const [hata, setHata] = useState(false);
   const [deneme, setDeneme] = useState(0);
@@ -262,10 +263,10 @@ export function Kesif() {
   const aktif = useMemo(() => kurallar(fd, sira, veri), [fd, sira, veri]);
 
   // Sıralama yalnızca veri veya ölçüt değişince yapılır; süzme sırayı korur. Dolmayan/yeni açılanlar hep en altta.
-  const durumSirasi = d.sirala === "durum" ? sira : null;
+  const durumSirasi = d.sirala === "durum" ? sira : null, durumPuani = d.sirala === "durum" ? aday : null;
   const sirali = useMemo(() => (veri
-    ? sirala(veri, d.sirala, d.yon, { geride, durum: (p) => olasilik(p, durumSirasi) })
-    : []), [veri, d.sirala, d.yon, durumSirasi]);
+    ? sirala(veri, d.sirala, d.yon, { geride, durum: (p) => dizimDurumu(p, durumSirasi, durumPuani) })
+    : []), [veri, d.sirala, d.yon, durumSirasi, durumPuani]);
   const sonuc = useMemo(() => (aktif.length ? sirali.filter((p) => aktif.every((k) => k.test(p))) : sirali), [sirali, aktif]);
   const ozet = useMemo(() => ozetSay(sonuc, sira), [sonuc, sira]);
   // Rozet yalnızca kullanıcının seçtiği filtreleri sayar: varsayılan "Bana uygun" aralığı sayılmaz
@@ -408,8 +409,8 @@ export function Kesif() {
             {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar.{" "}
             {gizli && <>Baraj dışı <b className="rakam">{sayi(gizli.n)}</b> program ({gizli.barajlar.length > 2 ? `ilk ${sayi(gizli.barajlar[0])} – ${sayi(gizli.barajlar.at(-1))}` : `ilk ${gizli.barajlar.map(sayi).join(", ")}`}) gizli. </>}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
-          {/* "Tam burslu" devlet programlarını göstermez: velinin "ücretsiz okusun" beklentisi için açıklama */}
-          {f.ucret.includes("Burslu") && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">Tam burslu: vakıf ve KKTC üniversitelerinde öğrenim ücretinin tamamı burs (aylık harçlık değil). Devlet üniversiteleri bu süzgeçte yok; onlar için Filtrele → Ücret durumu → Ücretsiz.</p>}
+          {/* "Tam burslu" = ÖSYM "Burslu" etiketi; ücretsiz devlet programları ayrı (kaynak denetimi: 2026 tercih kılavuzu s.564) */}
+          {f.ucret.includes("Burslu") && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">Tam burslu: ÖSYM tablosunda “Burslu” yazan programlar; öğrenim ücretinin tamamı burslu. Çoğu vakıf ve KKTC üniversitelerinde. Kayıt ücreti, hazırlık, yurt ve harçlık üniversiteye göre değişir; üniversitenin aday sayfasına bak. Ücret etiketi olmayan devlet programları Filtrele → Ücret durumu → Ücretsiz altında.</p>}
           {/* Pasif "ekle" düğmelerinin nedeni: dokunmatik ekranda title görünmediği için bir kez yazılır */}
           {(listeK.length >= TERCIH_SINIRI || kiyas.length >= KIYAS_SINIRI) && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">
             {listeK.length >= TERCIH_SINIRI && <>Tercih listen dolu (<span className="rakam">{TERCIH_SINIRI}/{TERCIH_SINIRI}</span>); yeni eklemek için <Link className="font-medium text-metin underline underline-offset-4" href="/tercihlerim/">Tercihlerim</Link>&apos;den bir satır çıkar. </>}
@@ -424,7 +425,7 @@ export function Kesif() {
               {!veri && !hata && Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden className="h-36 border-b border-cizgi bg-kart/60 motion-safe:animate-pulse" />)}
               {!tablo && sonuc.slice(0, adet).map((p, i) => (
                 <Fragment key={p.kod}>
-                <ProgramKarti p={p} sira={sira} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyastakiler.has(p.kod)}
+                <ProgramKarti p={p} sira={sira} aday={aday} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyastakiler.has(p.kod)}
                   listeDolu={listeK.length >= TERCIH_SINIRI} kiyasDolu={kiyas.length >= KIYAS_SINIRI} />
                 {/* Araya giren reklam: 6. karttan sonra, sonra her 12 kartta bir, en çok 3; sonraki kart varsa */}
                 {(i === 5 || i === 17 || i === 29) && i < Math.min(adet, sonuc.length) - 1 && <AdSlot yer="liste" />}
@@ -435,7 +436,7 @@ export function Kesif() {
           {/* Mobilde ilk ekranda yer açmak için genel kontenjan notu listenin altında */}
           <p className="mt-4 text-xs text-soluk md:hidden">{GENEL_KONTENJAN_NOTU}</p>
           {veri && <p className="mt-4 text-sm text-soluk">
-            {sira && <>Güvenli, Hedef ve İddialı etiketleri {SIRA_YILI} başarı sıralarına dayanır; yerleşme garantisi değildir. Güvenli: programın son sırası seninkinden en az %15 geride; Hedef: %5 önde ile %15 geride arası; İddialı: daha önde. “Bana uygun” yalnızca sıranın %80&apos;i ile %130&apos;u arasını gösterir; çok daha geride kapanan güvenli programlar “Tümü”nde. Kartta {PUAN_YILI} taban puanı ile {SIRA_YILI} sırası yan yana durur: ÖSYM&apos;nin {PUAN_YILI} puan tablolarında başarı sırası yok, {PUAN_YILI} sıraları {PUAN_YILI + 1} kılavuzuyla yayımlanır. </>}
+            {sira && <>Güvenli, Hedef ve İddialı etiketleri {SIRA_YILI} başarı sıralarına dayanır; yerleşme garantisi değildir. Güvenli: programın son sırası seninkinden en az %15 geride; Hedef: %5 önde ile %15 geride arası; İddialı: daha önde. “Bana uygun” yalnızca sıranın %80&apos;i ile %130&apos;u arasını gösterir; çok daha geride kapanan güvenli programlar “Tümü”nde. Kartta {PUAN_YILI} taban puanı ile {SIRA_YILI} sırası yan yana durur: ÖSYM&apos;nin {PUAN_YILI} puan tablolarında başarı sırası yok; {PUAN_YILI} sıraları henüz yayımlanmadı (geçmiş yıllarda bir yılın sıraları ertesi yılın tercih kılavuzunda yer aldı). </>}
             Kontenjanı dolmayan ve yeni açılan programlar her sıralamada en sondadır. Kartlardaki çizgi taban puanının {PUAN_YILLARI[0]}–{PUAN_YILI} seyridir: {PUAN_OLCEK_NOTU}</p>}
           {veri && sonuc.length > 0 && <AdSlot yer="sonuc" />}
         </section>

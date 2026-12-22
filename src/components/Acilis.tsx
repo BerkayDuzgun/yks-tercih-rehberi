@@ -47,7 +47,7 @@ export function BaglantiListesi({ baslik, ogeler, aciklama, goreli }: { baslik: 
   );
 }
 export function TabloNotu() {
-  return <p className="mt-6 max-w-3xl text-sm text-soluk">Taban puanları ÖSYM yerleştirme sonuçlarından, başarı sıraları tercih kılavuzlarından alınır; yalnızca genel kontenjan içindir. {PUAN_YILI} başarı sırası {PUAN_YILI + 1} kılavuzuyla yayımlanacak. “—” resmî tabloda bilgi olmadığını gösterir. * işareti {PUAN_YILI} kontenjanının dolmadığını anlatır: bu durumda taban puan rekabetle oluşmamıştır. Program kodu ayrıntıyı (koşullar, geçmiş yıllar) açar. <Link href="/hakkinda/" prefetch={false} className="underline underline-offset-4">Veri kaynakları</Link></p>;
+  return <p className="mt-6 max-w-3xl text-sm text-soluk">Taban puanları ÖSYM yerleştirme sonuçlarından, başarı sıraları tercih kılavuzlarından alınır; yalnızca genel kontenjan içindir. {PUAN_YILI} başarı sıraları henüz yayımlanmadı. “—” resmî tabloda bilgi olmadığını gösterir. * işareti {PUAN_YILI} kontenjanının dolmadığını anlatır: bu durumda taban puan rekabetle oluşmamıştır. Program kodu ayrıntıyı (koşullar, geçmiş yıllar) açar. <Link href="/hakkinda/" prefetch={false} className="underline underline-offset-4">Veri kaynakları</Link></p>;
 }
 
 /**

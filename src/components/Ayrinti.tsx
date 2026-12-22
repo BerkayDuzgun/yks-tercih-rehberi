@@ -4,7 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { ayrintiAdresi } from "@/lib/ayrintiUrl";
 import { SITE } from "@/lib/site";
-import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, siraYaz, useKiyas, useListe, useSiralar } from "@/lib/store";
+import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir, siraYaz, useKiyas, useListe, usePuanlar, useSiralar } from "@/lib/store";
+import { gecerliPuan } from "@/lib/puanKiyas";
+import { PuanKiyasi, PuanUyarisi } from "./PuanKiyasi";
 import { seritSinifi } from "./AyrintiDurum";
 import { AyrintiSekmeler } from "./AyrintiSekmeler";
 import { Pencere } from "./Pencere";
@@ -46,13 +48,14 @@ const DURUM_METNI: Record<Olasilik, (p: Program, aday: number) => string> = {
 };
 
 function Durum({ p }: { p: Program }) {
-  const aday = useSiralar()[p.pt] ?? null;
+  const aday = useSiralar()[p.pt] ?? null, puanim = gecerliPuan(usePuanlar()[p.pt], aday);
   const o = olasilik(p, aday);
   return (
     <div className={`mt-5 py-1 pl-3 ${seritSinifi(o ?? null)} ${o ? "" : "border-l-cizgi-alan!"}`}>
       {o ? <>
-        <p className={`font-bold ${OLASILIK[o].sinif}`}>{OLASILIK[o].ad}</p>
+        <p className="flex flex-wrap items-baseline gap-x-3"><span className={`font-bold ${OLASILIK[o].sinif}`}>{OLASILIK[o].ad}</span><PuanUyarisi p={p} sira={aday} aday={puanim} /></p>
         <p className="text-sm">{DURUM_METNI[o](p, aday!)} <span className="text-soluk">Senin {p.pt} sıran <span className="rakam text-metin">{sayi(aday)}</span>.</span></p>
+        <PuanKiyasi p={p} aday={puanim} className="mt-1 block text-sm" />
       </> : <p className="text-sm text-soluk">
         {aday ? <>Bu programın {SIRA_YILI} başarı sırası veride yok; Güvenli / Hedef / İddialı ayrımı yapılamıyor.</>
           : <>{p.pt} başarı sıranı yazarsan bu program için Güvenli / Hedef / İddialı durumu burada görünür.</>}

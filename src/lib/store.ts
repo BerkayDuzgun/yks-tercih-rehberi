@@ -96,6 +96,18 @@ export function useBozuk(ad: "liste" | "kiyas"): boolean {
 export const usePuanTuru = kalici<PuanTuru>("puanTuru", "SAY", ptMi);
 export const useOnay = kalici<(typeof ONAYLAR)[number]>("cerez", "bekliyor",
   (x): x is (typeof ONAYLAR)[number] => (ONAYLAR as readonly unknown[]).includes(x));
+/** Hesap sayfasından gelen kesin yerleştirme puanı (puan türü başına; puanKiyas.ts). Netlerden tahmin edilen puan yazılmaz. */
+type Puanlar = Partial<Record<PuanTuru, { puan: number; sira: number }>>;
+const puanKaydiMi = (v: unknown): v is { puan: number; sira: number } =>
+  !!v && typeof v === "object" && typeof (v as { puan: unknown }).puan === "number" && (v as { puan: number }).puan >= 100 && (v as { puan: number }).puan <= 600 && siraMi((v as { sira: unknown }).sira);
+const puanlarMi = (x: unknown): x is Puanlar => !!x && typeof x === "object" && !Array.isArray(x) && Object.entries(x).every(([k, v]) => ptMi(k) && puanKaydiMi(v));
+export const usePuanlar = kalici<Puanlar>("puanlar", {}, puanlarMi,
+  (x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).filter(([k, v]) => ptMi(k) && puanKaydiMi(v))) : null);
+export function puanYaz(pt: PuanTuru, kayit: { puan: number; sira: number } | null) {
+  const s = { ...usePuanlar.al() };
+  if (kayit && puanKaydiMi(kayit)) s[pt] = kayit; else delete s[pt];
+  yaz("puanlar", s);
+}
 export function siraYaz(pt: PuanTuru, sira: number | null) {
   const s = { ...useSiralar.al() };
   if (siraMi(sira)) s[pt] = sira; else delete s[pt];

@@ -110,7 +110,8 @@ export type Yon = "artan" | "azalan";
 export const dogalYon = (k: Sirala): Yon => (k === "puan" || k === "kont" ? "azalan" : "artan");
 
 const TR = new Intl.Collator("tr");
-const DURUM_SIRA = { guvenli: 0, hedef: 1, surpriz: 2, baraj: 3 } as const;
+/** guvenliUyari: sıra Güvenli ama puan aynı yılın tabanının altında (puanKiyas.ts) — güvenlilerin sonunda */
+const DURUM_SIRA = { guvenli: 0, guvenliUyari: 0.5, hedef: 1, surpriz: 2, baraj: 3 } as const;
 
 /**
  * Kararlı sıralama. Kontenjanı dolmayan / yeni açılan programlar (geride) ve değeri bilinmeyenler
