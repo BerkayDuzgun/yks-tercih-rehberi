@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BulunamadiOneri } from "@/components/BulunamadiOneri";
 export const metadata: Metadata = { title: "Sayfa bulunamadı – Üniversite Yolu", description: "Aradığın sayfa bulunamadı.", robots: { index: false } };
 export default function Yok() {
   return (
@@ -11,6 +12,7 @@ export default function Yok() {
         <Link href="/" className="btn-ana no-underline">Program aramaya dön</Link>
         <Link href="/tercihlerim/" className="btn-sade no-underline">Tercih listem</Link>
       </div>
+      <BulunamadiOneri />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { KIYAS_SINIRI, TERCIH_SINIRI, kiyasDegistir, listeDegistir } from "@/lib/store";
 import { Sparkline } from "./Sparkline";
+import { SITE } from "@/lib/site";
+import { slug } from "@/lib/slug";
 
 /** Durumun sol şerit rengi: kart ve tablo aynı dili konuşur (renk her zaman metin etiketiyle birlikte) */
 export const SERIT: Record<Olasilik | "yok", string> = {
@@ -103,7 +105,7 @@ export function ProgramKarti({ p, sira, listede, kiyasta, listeDolu, kiyasDolu, 
             <OlasilikRozeti program={p} sira={sira} />
           </span>
           <span className="mt-1 block text-sm">{p.uni}</span>
-          <span className="mt-0.5 block text-sm text-soluk">{p.sehir} · {p.tur} · {p.sure} yıl · <span className="rakam">{p.kod}</span></span>
+          <span className="mt-0.5 block text-sm text-soluk"><a href={`${SITE.base}/il/${slug(p.sehir)}/`} onClick={(e) => e.stopPropagation()} className="relative z-10 -my-3 inline-flex min-h-11 min-w-11 items-center underline decoration-cizgi-alan underline-offset-4 hover:decoration-metin">{p.sehir}</a> · {p.tur} · {p.sure} yıl · <span className="rakam">{p.kod}</span></span>
           <Etiketler p={p} />
           {dol && <span className="mt-1 block text-xs text-soluk">{PUAN_YILI}&apos;da <span className="rakam">{sayi(p.son.kont)}</span> kontenjana <span className="rakam">{sayi(p.son.yer)}</span> kişi yerleşti; taban rekabetle oluşmadı.</span>}
         </span>

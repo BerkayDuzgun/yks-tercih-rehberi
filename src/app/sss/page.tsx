@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import Link from "next/link";
 import { JsonLd } from "@/components/Acilis";
 import { AdSlot } from "@/components/AdSlot";
 import { pageMeta } from "@/lib/site";
@@ -30,7 +31,7 @@ export default function Sayfa() {
       <JsonLd veri={ld} />
       <p className="ust">Rehber · 2026 kılavuzu</p>
       <h1>YKS tercih rehberi</h1>
-      <p>Tercih döneminde en çok karıştırılan konular. Kurallar ÖSYM&apos;nin 2026 tercih kılavuzuna göre yazıldı; yeni yılın kılavuzu yayımlanınca onu esas al.</p>
+      <p>Tercih döneminde en çok karıştırılan konular. Kurallar ÖSYM&apos;nin 2026 tercih kılavuzuna göre yazıldı; yeni yılın kılavuzu yayımlanınca onu esas al. Konu konu, kaynak sayfalarıyla anlatım için <Link prefetch={false} href="/rehber/">rehber yazılarına</Link> bak.</p>
       {SORULAR.map(([q, a], i) => <Fragment key={q}>
         <section><h2>{q}</h2><p>{a}</p></section>
         {(i === 4 || i === 9) && <AdSlot yer="icerik" />}

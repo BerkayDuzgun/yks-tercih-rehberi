@@ -1,0 +1,16 @@
+import Link from "next/link";
+import { Kirinti } from "@/components/Acilis";
+import { YAZILAR } from "@/lib/rehber";
+import { pageMeta } from "@/lib/site";
+export const metadata = pageMeta("YKS tercih rehberi: kılavuzdan kaynaklı yazılar", "YKS tercihi, puan hesabı ve OBP, başarı sırası, ek tercih, 24 tercihin sıralanması, burs türleri: ÖSYM 2026 belgelerine dayanan kısa rehber yazıları.", "/rehber/");
+export default function Sayfa() {
+  return (
+    <article className="yazi">
+      <Kirinti yol={[["Rehber", "/rehber/"]]} />
+      <h1>YKS tercih rehberi</h1>
+      <p>Her yazı yalnızca ÖSYM&apos;nin 2026 belgelerinde yazan kurallara dayanır ve her bölümün altında belge adı ile sayfası verilir. Yeni yılın kılavuzu yayımlanınca tarihleri ve kuralları ondan kontrol et.</p>
+      <ul>{YAZILAR.map((y) => <li key={y.slug}><Link prefetch={false} href={`/rehber/${y.slug}/`}>{y.h1}</Link>: {y.aciklama.split(/[?:]/)[0]!.trim()}.</li>)}
+        <li><Link prefetch={false} href="/sss/">Sık sorulan sorular</Link>: kısa cevaplar.</li></ul>
+    </article>
+  );
+}

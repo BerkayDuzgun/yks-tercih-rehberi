@@ -61,6 +61,7 @@ function Genel({ p }: { p: Program }) {
       <p className="yazdirma mt-4 flex flex-wrap gap-2">
         <a className="btn-sade" href={`${SITE.base}/universite/${slug(p.uni)}/`}>Üniversitenin tüm programları</a>
         <a className="btn-sade" href={`${SITE.base}/bolum/${slug(bolumAdi(p.ad))}/`}>Bölümü tüm üniversitelerde gör</a>
+        <a className="btn-sade" href={`${SITE.base}/il/${slug(p.sehir)}/`}>{p.sehir}: tüm programlar</a>
       </p>
     </>
   );
