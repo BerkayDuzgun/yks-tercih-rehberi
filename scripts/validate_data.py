@@ -2,10 +2,11 @@
 import collections
 import json
 import pathlib
+import random
 import re
 import sys
 
-from parse_and_build import PROVINCES, guide, scores
+from parse_and_build import PROVINCES, guide, same_name, scores
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8")
@@ -68,6 +69,23 @@ ort = json.loads((ROOT / "public/data/ortak.json").read_text("utf-8"))
 yillar_veride = sorted({y[0] for p in (ROOT / "public/data").glob("*.json") if p.name not in ("ortak.json", "kosullar.json", "hesap.json") for r in json.loads(p.read_text("utf-8")) for y in r[8]})
 check(yil["puanYili"] == ort["yil"] and yil["siraYili"] == ort["siraYili"] and yil["puanYillari"] == yillar_veride,
       f"src/lib/yillar.json ortak.json ve veriyle aynı ({yil})")
+# Yenileme 9 örneklemi: sabit çekirdekli 40 kayıt, her yılın kontenjan/yerleşen/taban/tavanı ham puan tablosuyla alan alan
+sc = {2024: scores(2024), 2025: s25, 2026: scores(2026)}
+orn, fark = random.Random(9).sample(rows, 40), []
+for r in orn:
+    if r["ad"] != " ".join(sc[2026][r["kod"]]["name"].split()):
+        fark.append((r["kod"], "ad"))
+    for y, v in r["yil"].items():
+        o = sc[int(y)].get(r["kod"]) or {}
+        fark += [(r["kod"], y, a) for a in ("kont", "yer", "min", "max") if o.get(a) != v[a]]
+check(not fark, f"40 kayıtlık örneklem ham puan tablolarıyla aynı (çekirdek 9) {fark[:4]}")
+check(all(r["ad"] == " ".join(r["ad"].split()) for r in rows), "program adlarında fazla boşluk yok (ham tablodaki çift boşluk sadeleşir)")
+# Bir yıl atlandıysa gerekçesi olmalı: kod o yıl başka puan türünde ya da başka adla başka programa verilmiş
+atla = [(r["kod"], y) for r in rows for y in (2024, 2025) if str(y) not in r["yil"] and r["kod"] in sc[y]
+        and sc[y][r["kod"]]["pt"] == r["pt"] and same_name(sc[y][r["kod"]]["name"], r["ad"])]
+bosluk = sum(1 for r in rows if "2024" in r["yil"] and "2025" not in r["yil"])
+print("      ara yılı boş (2026+2024 var, 2025 yok; kod 2025'te farklı adla):", bosluk)
+check(not atla, f"ham tabloda aynı ad ve puan türüyle olan yıl atlanmamış {atla[:4]}")
 # Hesaplayıcı verisi: ÖSYM Sayısal Bilgiler (scripts/hesap_build.py)
 YARDIMCI = ("ortak.json", "kosullar.json", "hesap.json")
 h = json.loads((ROOT / "public/data/hesap.json").read_text("utf-8"))
