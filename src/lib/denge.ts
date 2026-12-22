@@ -5,7 +5,7 @@ import { PUAN_YILI, dolmadi, olasilik, sayi, type Olasilik, type Program, type P
  * Güvenli / Hedef / İddialı / Baraj dışı sınıfı data.ts'deki olasilik() ile gelir (oran sınırları orada).
  * Bu dosyadaki sınırlar yalnızca hangi durumda not düşüleceğini belirler ve tek yerde durur.
  */
-export const DENGE = {
+const DENGE = {
   /** "Hiç Güvenli yok" ve "tamamı sıranın üstünde" notları için en az bu kadar değerlendirilebilen tercih olmalı */
   asgariDegerlendirilen: 1,
   /** "Tamamı dolmayan / yeni açılan" notu için listede en az bu kadar program olmalı */

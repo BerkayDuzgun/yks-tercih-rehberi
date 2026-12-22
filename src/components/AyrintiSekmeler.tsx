@@ -154,7 +154,7 @@ function Kosullar({ p }: { p: Program }) {
 }
 
 /** Parantez içindeki etiketler (dil, burs, ücret, şube) atılmış, Türkçe harften bağımsız temel ad */
-export const temelAd = (ad: string) => sade(ad.replace(/\s*\([^)]*\)/g, " ").replace(/\s+/g, " ").trim());
+const temelAd = (ad: string) => sade(ad.replace(/\s*\([^)]*\)/g, " ").replace(/\s+/g, " ").trim());
 const ILK = 30;
 
 function Benzerleri({ p, gec }: { p: Program; gec: (q: Program) => void }) {

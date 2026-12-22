@@ -50,7 +50,7 @@ export function TercihListesi() {
       const p = harita?.get(k.kod), o = p && olasilik(p, sira(k));
       return p ? `${i + 1}. ${p.kod} ${p.ad} – ${p.uni} (${p.sehir}, ${p.tur}) · ${SIRA_YILI} son sırası ${sayi(p.sira)}${o ? ` · ${OLASILIK[o].ad}` : ""}` : `${i + 1}. ${k.kod}`;
     }), "",
-    `Güvenli, Hedef ve İddialı etiketleri ${SIRA_YILI} başarı sıralarına göredir; garanti değildir. Resmî tercihler yalnızca ÖSYM AİS üzerinden yapılır.`,
+    `Güvenli, Hedef ve İddialı etiketleri ${SIRA_YILI} başarı sıralarına göredir; garanti değildir. Resmî tercihler yalnızca ÖSYM Aday İşlemleri Sistemi (AİS) üzerinden yapılır.`,
     `${SITE.name}: ${KOK}/`].join("\n");
   // Taşıma/silme sonrası odağı kaybetme ve değişikliği ekran okuyucuya duyur
   const odakla = (etiket: string) => requestAnimationFrame(() =>

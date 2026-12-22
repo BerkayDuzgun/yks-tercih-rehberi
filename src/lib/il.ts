@@ -21,4 +21,3 @@ function adda(ad: string): string | null {
 }
 /** Önce fakülte adı, sonra program adı; ikisinde de yoksa merkez şehir */
 export const programIli = (merkez: string, fakulte: string, program: string) => adda(fakulte) ?? adda(program) ?? merkez;
-export const IL_SAYISI = ILLER.length;

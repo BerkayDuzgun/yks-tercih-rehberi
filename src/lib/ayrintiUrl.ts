@@ -51,8 +51,6 @@ function abone(f: () => void) {
   window.addEventListener(OLAY, f);
   return () => { window.removeEventListener("popstate", f); window.removeEventListener(OLAY, f); };
 }
-/** Açık ayrıntının kodu; sunucu çiziminde null */
-export const useAyrintiKodu = () => useSyncExternalStore(abone, ayrintiKodu, () => null);
 
 /** Adresteki ham `ayrinti` değeri (biçimi denetlenmez): geçersiz kodda "bulunamadı" göstermek için */
 const ayrintiHam = () => (typeof window === "undefined" ? null : new URLSearchParams(location.search).get("ayrinti") || null);

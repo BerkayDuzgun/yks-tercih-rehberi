@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { OLASILIK, SIRA_YILI, type PuanTuru } from "@/lib/data";
 import { Sayac } from "./Sayac";
 
-export interface Ozet { toplam: number; guvenli: number; hedef: number; surpriz: number; baraj: number }
+import type { Ozet } from "@/lib/suzgec";
 
 /**
  * Araç panelinin altındaki canlı özet: o anki sonuçlardan sayılır (olasilik()).
@@ -23,8 +23,7 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
             {parca(ozet.surpriz, OLASILIK.surpriz.ad.toLocaleLowerCase("tr"), "bg-[#f58a5c]")}
             {/* Toplamın geri kalanı da adlandırılır: sayılar birbirini tutsun */}
             {ozet.baraj > 0 && parca(ozet.baraj, "baraj dışı", "bg-bant-soluk")}
-            {ozet.toplam - ozet.guvenli - ozet.hedef - ozet.surpriz - ozet.baraj > 0
-              && parca(ozet.toplam - ozet.guvenli - ozet.hedef - ozet.surpriz - ozet.baraj, `${SIRA_YILI} sırası yok`, "bg-transparent border border-bant-soluk")}
+            {ozet.sirasiz > 0 && parca(ozet.sirasiz, `${SIRA_YILI} sırası yok`, "bg-transparent border border-bant-soluk")}
           </>
           : <>
             <span className="whitespace-nowrap"><Sayac n={ozet.toplam} className="text-white" /> {pt} programı</span>

@@ -9,6 +9,7 @@ import { puan, sayi } from "./bicim";
 import { SITE } from "./site";
 import { programIli } from "./il";
 import { bolumAdi, slug } from "./slug";
+import { kac } from "./baglanti";
 
 /** sehir: üniversitenin merkezi; il: programın şehri (lib/il.ts) */
 export interface Kayit { kod: string; uni: string; tur: string; sehir: string; il: string; ad: string; bolum: string; ek: string; pt: PuanTuru; sure: number; yillar: Yil[]; sira: number | null; baraj: number | null; yeni: boolean }
@@ -35,18 +36,18 @@ export function gruplar() {
   };
   return (bellek = { uniler: grupla((k) => k.uni), bolumler: grupla((k) => k.bolum), iller: grupla((k) => k.il) });
 }
-export const enSon = (k: Kayit) => k.yillar.find((y) => y.yil === PUAN_YILI);
+const enSon = (k: Kayit) => k.yillar.find((y) => y.yil === PUAN_YILI);
 const siraya = (a: Kayit, b: Kayit) => (a.sira ?? Infinity) - (b.sira ?? Infinity) || (enSon(b)?.min ?? 0) - (enSon(a)?.min ?? 0) || a.kod.localeCompare(b.kod);
 
 /** Bir iki programlık bölüm sayfası tek başına zayıf içeriktir: açılır ama dizine ve sitemap'e girmez */
-export const DIZIN_ESIGI = 3;
+const DIZIN_ESIGI = 3;
 export const dizine = (g: Grup) => g.kayitlar.length >= DIZIN_ESIGI;
 
 /**
  * Şehir + bölüm sayfası yalnızca gerçek bir karşılaştırma varsa açılır: o şehirde en az 3 üniversitede toplam en az 5 program.
  * Daha azı üniversite sayfasının alt kümesi olur (ince içerik); böyle kesişimler hiç üretilmez.
  */
-export const IL_BOLUM_PROGRAM = 5, IL_BOLUM_UNI = 3;
+const IL_BOLUM_PROGRAM = 5, IL_BOLUM_UNI = 3;
 let ilBellek: Map<string, Grup[]> | null = null;
 /** Bir şehrin eşiği geçen bölümleri (çok programlıdan aza); anahtar şehir slug'ı */
 export function ilBolumleri(il: Grup): Grup[] {
@@ -102,7 +103,6 @@ export function ozet(k: Kayit[]): Ozet {
 }
 export const turler = (k: Kayit[]) => PUAN_TURLERI.map((pt) => [pt, k.filter((x) => x.pt === pt)] as const).filter(([, x]) => x.length);
 
-const kac = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /**
  * Tablo gövdesi düz HTML dizgesi: yüzlerce satır React öğesi olarak yazılsa sayfa birkaç kat büyür.
  * Sütunlar: program/üniversite, kod, kontenjan, taban ×3, sıra ×2. Kapanış etiketleri HTML'de isteğe bağlıdır.
@@ -125,12 +125,11 @@ export function satirlar(k: Kayit[], sayfa: "universite" | "bolum" | "il"): stri
  * Sayfa başına en çok satır (HTML ≤ 150 KB): aşan sayfada her puan türü payı kadar gösterilir, kalanına aramadan ulaşılır.
  * Satırlar sıraya göre dizili olduğu için dışarıda kalanlar en geniş sıralı ya da sırası olmayan programlardır.
  */
-export const SATIR_SINIRI = 170;
+const SATIR_SINIRI = 170;
 export const pay = (x: Kayit[], toplam: number, sinir = SATIR_SINIRI) => (toplam <= sinir ? x : x.slice(0, Math.max(5, Math.floor((x.length / toplam) * sinir))));
 /** Şehir sayfası özet sayfasıdır (satırı iki bağlantılı): daha az satır, en çok bu kadar bölüm bağlantısı. Tamamı şehir+bölüm sayfalarında ve aramada. */
 export const IL_SATIR = 80, IL_BOLUM_BAGLANTI = 40;
-/** goreli: adresler bulunulan sayfaya göre ("x/"); uzun dizin sayfalarında HTML ve RSC yükünü küçültür */
-export const baglantilar = (o: [ad: string, adres: string][], goreli = false) => o.map(([ad, a]) => `<li><a href=${goreli ? "" : SITE.base}${a}>${kac(ad)}</a>`).join("");
+export { baglantilar } from "./baglanti";
 
 /** Bir bölümün 2025 sıralarının ortancası: "yakın sıradaki bölümler" bağlantıları için */
 function ortanca(k: Kayit[]) { const s = k.map((x) => x.sira).filter((x): x is number => x != null); return s.length ? s[Math.floor(s.length / 2)]! : null; }

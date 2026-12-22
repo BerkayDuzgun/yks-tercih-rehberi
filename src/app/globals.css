@@ -115,7 +115,7 @@ dialog :focus-visible { outline-offset: -3px; }
   /* white-space normal: tarayıcı yazısı büyütülünce sütun etiketi hücreden taşmasın, alt satıra insin */
   .tp tbody td { display: flex; flex-direction: column; justify-content: center; text-align: left; border: 0; padding: .125rem 0; white-space: normal; overflow-wrap: anywhere; }
   .tp td::before { font: 500 .6875rem/1.3 var(--font-archivo), system-ui, sans-serif; color: var(--soluk); }
-  .tp td:nth-child(2) { grid-column: span 2; } .tp td:nth-child(2)::before { content: var(--s1); }
+  .tp td:nth-child(2) { grid-column: span 2; overflow-wrap: normal; } .tp td:nth-child(2)::before { content: var(--s1); }
   .tp td:nth-child(3)::before { content: var(--s2); } .tp td:nth-child(4)::before { content: var(--s3); }
   .tp td:nth-child(5)::before { content: var(--s4); } .tp td:nth-child(6)::before { content: var(--s5); }
   .tp td:nth-child(7)::before { content: var(--s6); } .tp td:nth-child(8)::before { content: var(--s7); }

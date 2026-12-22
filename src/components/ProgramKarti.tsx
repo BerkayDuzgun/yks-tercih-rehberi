@@ -11,7 +11,7 @@ export const SERIT: Record<Olasilik | "yok", string> = {
 };
 
 /** Güvenli / Hedef / İddialı / Baraj dışı: renkli küçük kare + yazı; renk tek başına anlam taşımaz */
-export function OlasilikRozeti({ program, sira }: { program: Program; sira: number | null }) {
+function OlasilikRozeti({ program, sira }: { program: Program; sira: number | null }) {
   const o = olasilik(program, sira);
   if (!o) return null;
   return (

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { baglantilar, pay, satirlar, type Kayit } from "@/lib/acilis";
+import { sikistir } from "@/lib/baglanti";
+import { HubBaglantilar } from "./HubBaglantilar";
 import { PUAN_YILI, SIRA_YILI, sayi } from "@/lib/data";
 import { KOK } from "@/lib/site";
 import { HubSuzgec } from "./HubSuzgec";
@@ -62,6 +64,6 @@ export function HubListesi({ gruplar, ne, dizin = true }: { gruplar: [baslik: st
     {/* Başlıktaki sayı: gruptaki öğe; "../" ile başlayan ek bağlantı (ör. şehrin tüm programları) sayılmaz */}
     <div data-hub>{gruplar.map(([b, o], i) => (
       <section key={b} className="hub"><h2 id={`g${i}`}>{b} <span>{sayi(o.filter(([, a]) => !a.startsWith("../")).length)}</span></h2>
-        <ul className="baglanti" dangerouslySetInnerHTML={{ __html: baglantilar(o, true) }} /></section>))}</div>
+        <HubBaglantilar v={sikistir(o)} /></section>))}</div>
   </>);
 }

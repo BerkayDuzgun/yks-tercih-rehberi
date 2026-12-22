@@ -1,6 +1,6 @@
 import { PUAN_YILLARI, SIRA_YILI, puan, sayi, type Program } from "@/lib/data";
 
-export const SPARK_YILLAR = PUAN_YILLARI;
+const SPARK_YILLAR = PUAN_YILLARI;
 export const PUAN_OLCEK_NOTU = "Puan ölçeği yıldan yıla değişir; sıra daha güvenilir kıyastır.";
 
 /**

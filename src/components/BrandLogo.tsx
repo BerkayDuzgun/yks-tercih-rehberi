@@ -18,7 +18,7 @@ const RENK: Record<Zemin, { ana: string; vurgu: string }> = {
   koyu: { ana: "#F7F6F3", vurgu: "#F7875A" },
 };
 
-export function Amblem({ zemin = "acik", className }: { zemin?: Zemin; className?: string }) {
+function Amblem({ zemin = "acik", className }: { zemin?: Zemin; className?: string }) {
   return (
     <svg viewBox={AMBLEM_VIEWBOX} aria-hidden="true" focusable="false" className={className}>
       {AMBLEM_PATHS.map((p) => <path key={p.d} d={p.d} fill={RENK[zemin][p.rol]} />)}

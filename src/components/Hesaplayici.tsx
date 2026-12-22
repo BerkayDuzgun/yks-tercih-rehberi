@@ -302,7 +302,7 @@ export function Hesaplayici() {
                 <label key={c} className="mt-1 flex min-h-11 items-center gap-2"><input type="radio" name="cins" className="size-5 accent-white" checked={d.cins === c} onChange={() => g({ cins: c })} />{ad}</label>))}
             </fieldset>
           </>) : (
-            <p className="mt-4 max-w-3xl text-sm text-bant-soluk">TYT, AYT ve YDT netlerini ayrı bölümlerde gir; hepsi aşağıda tek sonuçta birleşir. Net = doğru − yanlış ÷ 4.</p>
+            <p className="mt-4 max-w-3xl text-sm text-bant-soluk">TYT, AYT ve YDT netlerini ayrı bölümlerde gir; hepsi aşağıda tek sonuçta birleşir. Net = doğru − yanlış ÷ 4. Yalnızca netini biliyorsan Doğru kutusuna neti yaz, Yanlış&apos;ı boş bırak.</p>
           )}
           {d.mod === "puan" && d.cins === "ham" && diplomaAlani(true)}
         </div>
@@ -351,6 +351,8 @@ export function Hesaplayici() {
         <div className="min-w-0">
           <section aria-labelledby="sonuc-baslik" className="scroll-mt-20">
             <h2 id="sonuc-baslik" className="ust mb-2">Sonuç · tüm puan türleri</h2>
+            {/* Mobilde sütun başlıkları yok: büyük sayının ne olduğu bir kez yazılır */}
+            <p className="mb-2 text-xs text-soluk sm:hidden">Büyük sayı yaklaşık <b className="text-metin">başarı sıran</b>; altında ham puan ve yerleştirme puanı (ham + diploma notu katkısı).</p>
             <div className="overflow-hidden rounded-kose border border-cizgi bg-kart">
               <div aria-hidden className="hidden grid-cols-[4rem_8rem_8rem_1fr] gap-x-3 border-b border-cizgi px-3 py-2 text-xs text-soluk sm:grid">
                 <span>Puan türü</span><span>Ham puan</span><span>Yerleştirme puanı</span><span>Başarı sırası (yaklaşık)</span>

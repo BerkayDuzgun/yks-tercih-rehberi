@@ -8,7 +8,7 @@ import { sade, type Program } from "./data";
  */
 export interface Kisaltma { kisa: string; alan: "uni" | "ad"; adlar: readonly string[]; onEk?: boolean }
 
-export const KISALTMALAR: readonly Kisaltma[] = [
+const KISALTMALAR: readonly Kisaltma[] = [
   { kisa: "ODTÜ", alan: "uni", adlar: ["Orta Doğu Teknik Üniversitesi"] },
   { kisa: "İTÜ", alan: "uni", adlar: ["İstanbul Teknik Üniversitesi"] },
   { kisa: "YTÜ", alan: "uni", adlar: ["Yıldız Teknik Üniversitesi"] },

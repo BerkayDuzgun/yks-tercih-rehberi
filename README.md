@@ -33,6 +33,7 @@ npm run dev          # http://localhost:3000
 npm run typecheck
 npm run build        # statik çıktı: out/
 npm start            # out/ klasörünü yerelde sunar
+node --import ./tests/ts-yukle.mjs --test tests/*.test.mjs   # birim testleri (hesap, arama, süzgeç)
 ```
 
 ## Veriyi güncelleme

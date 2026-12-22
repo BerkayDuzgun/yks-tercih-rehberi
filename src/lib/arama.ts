@@ -26,7 +26,7 @@ function dizin(veri: readonly Program[]): Dizin {
 export const dizinHazirla = (veri: readonly Program[]) => { dizin(veri); };
 
 /** a ile b arasında en çok 1 düzenleme var mı (Damerau: komşu harf yer değişimi de 1 sayılır) */
-export function birFark(a: string, b: string): boolean {
+function birFark(a: string, b: string): boolean {
   if (a === b) return true;
   const la = a.length, lb = b.length;
   if (Math.abs(la - lb) > 1) return false;
@@ -50,6 +50,9 @@ function yakinlar(w: string, d: Dizin): string[] {
   }
   return r.slice(0, 12);
 }
+
+/** Arama anahtarının fakülte ve koddan önceki kısmı: program, üniversite, şehir (data.ts: sade(ad uni sehir fak kod); sade uzunluğu korur) */
+export const adKismi = (p: Pick<Program, "ara" | "ad" | "uni" | "sehir">) => p.ara.slice(0, p.ad.length + p.uni.length + p.sehir.length + 2);
 
 export interface Sozcuk {
   /** Sade biçimli sorgu sözcüğü */ w: string;
@@ -78,6 +81,7 @@ const EK = /^(\p{L}{3,}?)(?:da|de|ta|te|dan|den|tan|ten)$/u;
 export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] {
   // Kesme işaretinden sonraki ek atılır ("Ankara'da" → ankara); noktalama sözcük ayırır ("odtü," "tıp." "elektrik-elektronik"); % korunur ("%50 indirimli")
   const d = veri ? dizin(veri) : null;
+  const fakulteAraniyor = /fakulte/.test(sade(q));
   return sade(q.replace(/['’‘`´]\p{L}*/gu, "")).split(/[^\p{L}\p{N}%]+/u).filter(Boolean)
     .filter((w, _, hepsi) => hepsi.length === 1 || !DOLGU.has(w) || !!d?.hepsi.includes(w))
     .map((w0) => {
@@ -86,7 +90,10 @@ export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] 
     const k = kisaltma(w), kt = kisaltmaTesti(w);
     if (kt) return { w, k, duzeltme: [], test: kt };
     const es = tamlama(w), esVar = !!es && (!d || d.hepsi.includes(es));
-    const duz = esVar ? (p: Program) => p.ara.includes(w) || p.ara.includes(es!) : (p: Program) => p.ara.includes(w);
+    // Tamlamalı sözcük ("mühendislik") fakülte adında aranmaz: "Mühendislik ve Doğa Bilimleri Fakültesi"ndeki Fizik gelmesin.
+    // Sorguda "fakülte" geçiyorsa kullanıcı fakülteyi arıyordur: tüm anahtar
+    const alan = esVar && !fakulteAraniyor ? adKismi : (p: Program) => p.ara;
+    const duz = esVar ? (p: Program) => alan(p).includes(w) || alan(p).includes(es!) : (p: Program) => p.ara.includes(w);
     if (!d || w.length < 5 || !/^\p{L}+$/u.test(w)) return { w, k, duzeltme: [], test: duz };
     if (d.hepsi.includes(w) || esVar) return { w, k, duzeltme: [], test: duz };
     const y = yakinlar(w, d);
