@@ -148,7 +148,15 @@ html[data-onay] [data-cerez-bandi] { display: none; }
 /* Ana sayfa ipucu: telefonda sıra girilmişse ilk ekran sonuçlara kalır (html[data-sira] layout betiğinde boyamadan önce kurulur) */
 @media (max-width: 767px) { html[data-sira] [data-ipucu] { display: none; } }
 
-/* Özet şeridi yüklenirken dolu hâlinin yüksekliğini ayırır (telefonda iki-üç satıra sarar; veri gelince kayma olmasın).
-   Ölçülen dolu yükseklikler: <640px sıralı 61px; <430px sırasız 81px, 430–639px sırasız 61px. */
-@media (max-width: 639px) { .bant:has([data-ozet-yuk]) > div { min-height: 61px; } }
-@media (max-width: 429px) { html:not([data-sira]) .bant:has([data-ozet-yuk]) > div { min-height: 81px; } }
+/* Özet şeridinin yüksekliği dar ekranda baştan ayrılır (iki-üç satıra sarar; yüklenince ya da sayılar değişince kayma olmasın).
+   Ölçülen dolu yükseklikler: sıralı <490px 61px; sırasız <430px 81px, 430–519px 61px; daha genişte tek satır (44px). */
+@media (max-width: 489px) { html[data-sira] [data-ozet-seridi] > div { min-height: 61px; } }
+@media (max-width: 519px) { html:not([data-sira]) [data-ozet-seridi] > div { min-height: 61px; } }
+@media (max-width: 429px) { html:not([data-sira]) [data-ozet-seridi] > div { min-height: 81px; } }
+
+/* Ana sayfa "2025 son sırası … olan programlar" satırı: sırası kayıtlı kullanıcıda yeri baştan ayrılır.
+   Değerler ölçülen en yüksek satır + 12px üst boşluk (320px: 82, 360–599: 62, 600–799: 41, ≥800: 42). */
+html[data-sira] [data-aralik] { min-height: 54px; }
+@media (max-width: 799px) { html[data-sira] [data-aralik] { min-height: 53px; } }
+@media (max-width: 599px) { html[data-sira] [data-aralik] { min-height: 74px; } }
+@media (max-width: 359px) { html[data-sira] [data-aralik] { min-height: 94px; } }

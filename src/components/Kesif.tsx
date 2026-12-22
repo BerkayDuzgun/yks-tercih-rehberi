@@ -1,7 +1,7 @@
 "use client";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, LayoutList, Search, Table2, X } from "lucide-react";
 import { VERI_TARIHI } from "@/components/VeriDamgasi";
-import { VERI_GUNCELLEME } from "@/lib/site";
+import { REKLAM_ONIZLEME, REKLAM_SLOT, SITE, VERI_GUNCELLEME } from "@/lib/site";
 import Link from "next/link";
 import { Fragment, startTransition, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { PUAN_TURLERI, PUAN_YILI, PUAN_YILLARI, SIRA_YILI, araligi, geride, olasilik, programlar, sade, sayi, veriAdresi, type Program, type PuanTuru } from "@/lib/data";
@@ -26,6 +26,13 @@ interface Durum extends Filtre { sirala: Sirala; yon: Yon; gorunum: Gorunum; pt:
 const BOS: Filtre = { q: "", tur: [], ucret: [], dil: [], sure: [], sehir: [], haric: [], aralik: "akilli", enAz: "", enCok: "", dol: "goster" };
 const VARSAYILAN: Durum = { ...BOS, sirala: "sira", yon: "artan", gorunum: "kart", pt: null, sira: null };
 const SAYFA = 24;
+/*
+ * Yan reklam sütunu (≥1280px) hidrasyonu beklemeden açılır, yoksa sonuçlar sonradan 60px sağa kayıyordu (masaüstü CLS).
+ * Önizleme derlemesinde hep; canlıda reklam yeri tanımlıysa ve onay "kabul" ise (layout betiği <html data-onay>'ı boyamadan önce yazar).
+ * Oturum içinde verilen onay için useReklam'ın sınıfı da kalır.
+ */
+const YAN_SUTUN = REKLAM_ONIZLEME ? "xl:grid-cols-[300px_minmax(0,1fr)]" : SITE.adClient && REKLAM_SLOT.yan ? "[html[data-onay=kabul]_&]:xl:grid-cols-[300px_minmax(0,1fr)]" : "";
+const YAN_KENAR = REKLAM_ONIZLEME ? "xl:static xl:max-h-none xl:overflow-visible" : SITE.adClient && REKLAM_SLOT.yan ? "[html[data-onay=kabul]_&]:xl:static [html[data-onay=kabul]_&]:xl:max-h-none [html[data-onay=kabul]_&]:xl:overflow-visible" : "";
 /** YKS puanlarının üst sınırı: sıra kutusundaki bu kadar küçük bir sayı büyük olasılıkla puandır */
 const PUAN_UST = 600;
 const TR = new Intl.Collator("tr");
@@ -299,7 +306,10 @@ export function Kesif() {
       // Aranan kelimeyi bırakmak en son öneri: öğrenci aradığı bölümden vazgeçmek istemez
       .sort((a, b) => Number(a.id === "q") - Number(b.id === "q") || b.n - a.n)
     : []), [veri, sonuc, aktif, setD]);
+  // Boş sonuçtan çıkış: her şeyi kaldırıp bütün programları gösterir
   const temizle = () => guncelle({ ...BOS, aralik: "tumu" });
+  // Araç çubuğu ve filtre paneli: arama ve filtreler varsayılana ("Bana uygun") döner; sıra kullanıcının verisidir, silinmez
+  const sifirla = () => guncelle({ ...BOS });
   // Arama bu puan türünde hiç sonuç vermezse: aranan bölüm başka bir puan türünde var mı (küçük ad dosyası yalnızca o an yüklenir)
   const [adlar, setAdlar] = useState<Record<string, Record<string, number>> | null>(null);
   const bosArama = !!veri && !sonuc.length && !!f.q.trim();
@@ -333,7 +343,7 @@ export function Kesif() {
     ...(f.dol !== "goster"
       ? [kaldirCip(f.dol === "gizle" ? "Dolmayan/yeni gizli" : "Yalnızca dolmayan/yeni", "Dolmayan / yeni açılan süzgecini kaldır", () => guncelle({ dol: "goster" }))] : []),
   ];
-  const temizlenecek = cipler.length > 0 || !!f.q.trim() || (f.aralik === "akilli" && !!sira);
+  const temizlenecek = cipler.length > 0 || !!f.q.trim() || f.aralik === "tumu";
   const yorum = sozcukler(f.q, veri);
   const acilimlar = yorum.filter((x) => x.k);
   const duzeltmeler = yorum.filter((x) => x.duzeltme.length);
@@ -390,7 +400,7 @@ export function Kesif() {
               {cipler.map((c) => (
                 <button key={c.etiket} type="button" aria-label={c.etiket} onClick={c.yap}
                   className={`hap border-white/70 text-white hover:bg-white/10 ${GIRIS}`}>{c.ad}<X size={15} aria-hidden /></button>))}
-              <button type="button" className="btn shrink-0 px-2 font-medium text-white underline underline-offset-4" onClick={temizle} disabled={!temizlenecek}>Tümünü temizle</button>
+              <button type="button" className="btn shrink-0 px-2 font-medium text-white underline underline-offset-4" onClick={sifirla} disabled={!temizlenecek}>Arama ve filtreleri sıfırla</button>
             </div>
           </div>
         </div>
@@ -398,12 +408,13 @@ export function Kesif() {
       <OzetSeridi ozet={ozet} sira={sira} pt={pt} yukleniyor={!veri && !hata} />
 
       {/* ≥1280px'te yan reklam varsa sol sütun 300px olur: filtreler akar, reklam altında yapışkan kalır */}
-      <div className={`mx-auto max-w-6xl px-4 pb-4 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10 md:pt-6 ${yanReklam ? "xl:grid-cols-[300px_minmax(0,1fr)]" : ""}`}>
+      <div className={`mx-auto max-w-6xl px-4 pb-4 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10 md:pt-6 ${YAN_SUTUN} ${yanReklam ? "xl:grid-cols-[300px_minmax(0,1fr)]" : ""}`}>
         <div className="hidden md:block">
-        <aside aria-label="Filtreler" className={`md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:overflow-y-auto md:overscroll-contain md:border-r md:border-cizgi md:pr-6 ${yanReklam ? "xl:static xl:max-h-none xl:overflow-visible" : ""}`}>
+        <aside aria-label="Filtreler" className={`md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:overflow-y-auto md:overscroll-contain md:border-r md:border-cizgi md:pr-6 ${YAN_KENAR} ${yanReklam ? "xl:static xl:max-h-none xl:overflow-visible" : ""}`}>
           <div className="mb-1 flex items-center justify-between"><h2 className="text-base font-bold">Filtreler</h2>
-            <button className="btn px-2 font-medium underline underline-offset-4" onClick={temizle}>Temizle</button></div>
-          <FiltreFormu f={f} guncelle={guncelle} veri={veri ?? []} />
+            <button className="btn px-2 font-medium underline underline-offset-4" onClick={sifirla}>Sıfırla</button></div>
+          {/* Veri gelmeden boş sayılarla çizilip sonra uzayan form altındakileri kaydırıyordu (masaüstü CLS): veriyle birlikte çizilir */}
+          {veri ? <FiltreFormu f={f} guncelle={guncelle} veri={veri} /> : !hata && <p className="text-sm text-soluk">Filtreler yükleniyor…</p>}
         </aside>
         <AdSlot yer="yan" className="sticky top-4 mt-8" />
         </div>
@@ -413,7 +424,7 @@ export function Kesif() {
           </div>
           <div id="sonuclar" className="flex scroll-mt-32 flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-metin pb-3 md:scroll-mt-4">
             <div className="min-w-0">
-              <p aria-live="polite" className="text-sm">{veri ? <><b className="rakam text-2xl font-semibold">{sayi(sonuc.length)}</b> program</> : hata ? "" : "Yükleniyor…"}</p>
+              <p aria-live="polite" className="text-sm leading-8">{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sonuc.length)}</b> program</> : hata ? "" : "Yükleniyor…"}</p>
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>
             </div>
             <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
@@ -436,13 +447,16 @@ export function Kesif() {
               </div>
             </div>
           </div>
-          {sira && f.aralik === "akilli" && <p className="mt-3 border-l-2 border-vurgu pl-3 text-sm">
+          {/* Sıra satırı için yer: sırası kayıtlı kullanıcıda boyamadan önce ayrılır (globals.css, html[data-sira]); hidrasyonda kayma olmaz */}
+          <div data-aralik className="pt-3 empty:pt-0">
+          {sira && f.aralik === "akilli" && <p className="border-l-2 border-vurgu pl-3 text-sm">
             {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar.{" "}
             {gizli && <>Baraj dışı <b className="rakam">{sayi(gizli.n)}</b> program ({gizli.barajlar.length > 2 ? `ilk ${sayi(gizli.barajlar[0])} – ${sayi(gizli.barajlar.at(-1))}` : `ilk ${gizli.barajlar.map(sayi).join(", ")}`}) gizli. </>}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
-          {sira && f.aralik === "tumu" && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm" data-tumu>
+          {sira && f.aralik === "tumu" && <p className="border-l-2 border-cizgi-alan pl-3 text-sm" data-tumu>
             Sıran ne olursa olsun bütün {pt} programları gösteriliyor.{" "}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "akilli" })}>Yalnızca sana uygun olanlara dön</button></p>}
+          </div>
           {/* "Tam burslu" = ÖSYM "Burslu" etiketi; ücretsiz devlet programları ayrı (kaynak denetimi: 2026 tercih kılavuzu s.564) */}
           {f.ucret.includes("Burslu") && <p className="mt-3 border-l-2 border-cizgi-alan pl-3 text-sm text-soluk">Tam burslu: ÖSYM tablosunda “Burslu” yazan programlar; öğrenim ücretinin tamamı burslu. Çoğu vakıf ve KKTC üniversitelerinde. Kayıt ücreti, hazırlık, yurt ve harçlık üniversiteye göre değişir; üniversitenin aday sayfasına bak. Ücret etiketi olmayan devlet programları Filtrele → Ücret durumu → Ücretsiz altında.</p>}
           {/* Pasif "ekle" düğmelerinin nedeni: dokunmatik ekranda title görünmediği için bir kez yazılır */}
@@ -478,7 +492,7 @@ export function Kesif() {
 
       {kiyas.length > 0 && <Link href="/karsilastir/" className="btn-ana fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border border-zemin md:bottom-6"><span>Karşılaştır (<span className="rakam">{kiyas.length}</span>)</span></Link>}
       {cekmece && <Pencere baslik="Filtreler" kapat={() => setCekmece(false)} alt={<>
-        <button className="btn-sade" onClick={temizle}>Temizle</button>
+        <button className="btn-sade" onClick={sifirla}>Sıfırla</button>
         <button className="btn-ana flex-1" onClick={() => setCekmece(false)}><span className="rakam">{sayi(sonuc.length)}</span> sonucu göster</button></>}>
         <FiltreFormu f={f} guncelle={guncelle} veri={veri ?? []} /></Pencere>}
     </>

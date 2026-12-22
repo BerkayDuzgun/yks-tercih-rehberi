@@ -13,9 +13,9 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><i aria-hidden className={`size-2 ${renk}`} /><Sayac n={n} className="text-white" /> {ad}</span>
   );
   return (
-    <div style={{ "--bant-yan": "var(--bant-derin)" } as CSSProperties} className="bant yazdirma bg-bant-derin text-bant-soluk">
+    <div style={{ "--bant-yan": "var(--bant-derin)" } as CSSProperties} className="bant yazdirma bg-bant-derin text-bant-soluk" data-ozet-seridi>
       <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
-        {yukleniyor ? <span data-ozet-yuk>Programlar yükleniyor…</span>
+        {yukleniyor ? <span>Programlar yükleniyor…</span>
           : sira ? <>
             <span className="whitespace-nowrap">Sıralamanla <Sayac n={ozet.toplam} className="text-white" /> program</span>
             {parca(ozet.guvenli, "güvenli", "bg-[#7cc191]")}
