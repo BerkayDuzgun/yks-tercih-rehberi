@@ -40,7 +40,7 @@ export function BrandLogo({ surum = "tam", zemin = "acik", className, dekoratif 
     <span {...erisim} className={`inline-flex items-center gap-2 ${className ?? ""}`}>
       <Amblem zemin={zemin} className="block size-8 shrink-0" />
       <span className={`text-[19px] leading-none font-bold tracking-[-0.02em] whitespace-nowrap ${koyu ? "text-white" : "text-[#121212]"}`}>Üniversite Yolu</span>
-      <span className={`rounded-sm border px-1 py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] ${koyu ? "border-white/40 text-white/85" : "border-[#121212]/30 text-[#5f5b54]"}`}>YKS</span>
+      <span className={`shrink-0 rounded-sm border px-1 py-0.5 font-mono text-[10px] leading-none font-medium tracking-[0.12em] ${koyu ? "border-white/40 text-white/85" : "border-[#121212]/30 text-[#5f5b54]"}`}>YKS</span>
     </span>
   );
 }

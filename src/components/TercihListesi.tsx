@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { dengeAnalizi } from "@/lib/denge";
-import { TERCIH_SINIRI, listeDegistir, tasi, useListe, useSiralar, yaz } from "@/lib/store";
+import { TERCIH_SINIRI, listeDegistir, tasi, useBozuk, useListe, useSiralar, yaz } from "@/lib/store";
 import type { Kayit } from "@/lib/store";
 import { useKayitlar } from "@/lib/useKayitlar";
 import { ayrintiAc } from "@/lib/ayrintiUrl";
@@ -28,7 +28,7 @@ function Etiketler({ p, sira }: { p: Program; sira: number | null }) {
 }
 
 export function TercihListesi() {
-  const liste = useListe(), siralar = useSiralar();
+  const liste = useListe(), siralar = useSiralar(), bozuk = useBozuk("liste");
   const sira = (k: Kayit) => siralar[k.pt] ?? null;
   const { harita, hata } = useKayitlar(liste);
   const [durum, setDurum] = useState("");
@@ -73,6 +73,7 @@ export function TercihListesi() {
 
   if (!liste.length) return (
     <div className="mt-6 border-t border-cizgi pt-6">
+      {bozuk && <p role="status" className="mt-4 border-l-2 border-vurgu pl-3 text-sm">Bu cihazdaki kayıtlı listenin bir kısmı okunamadı (eski sürümden ya da bozulmuş). Okunabilen tercihler korundu; eksik varsa yeniden ekle.</p>}
       <h2 className="text-lg font-bold">Listen henüz boş</h2>
       <p className="mt-2 mb-5 max-w-prose text-soluk">Program satırlarındaki “Listeye ekle” düğmesiyle en fazla <span className="rakam">{TERCIH_SINIRI}</span> tercih ekleyebilirsin. Listen yalnızca bu cihazda saklanır.</p>
       <Link className="btn-ana" href="/">Program ara</Link>
@@ -81,6 +82,7 @@ export function TercihListesi() {
   return (
     <>
       <div className="yazdirma">
+        {bozuk && <p role="status" className="mt-4 border-l-2 border-vurgu pl-3 text-sm">Bu cihazdaki kayıtlı listenin bir kısmı okunamadı (eski sürümden ya da bozulmuş). Okunabilen tercihler korundu; eksik varsa yeniden ekle.</p>}
         <p className="mt-2 text-soluk"><span className="rakam text-metin">{liste.length}/{TERCIH_SINIRI}</span> tercih. En çok istediğin program en üstte dursun.</p>
 
         {bilinen > 0 && <div className="mt-6">
@@ -119,7 +121,7 @@ export function TercihListesi() {
                     <span>{PUAN_YILI} taban <span className="rakam text-metin">{puan(p.son.min)}</span></span>
                   </p>
                   <Etiketler p={p} sira={sira(k)} /></>
-                  : harita || hata ? <p>{k.kod} kodlu programın bilgisi gösterilemiyor.</p> : <div className="h-14 animate-pulse rounded-kose bg-cizgi" />}</div>
+                  : harita ? <p data-eksik><span className="rakam">{k.kod}</span> kodlu program güncel {PUAN_YILI} verisinde yok: kapanmış ya da kodu değişmiş olabilir. Satırı silip programı aramadan yeniden ekleyebilirsin.</p> : hata ? <p><span className="rakam">{k.kod}</span> kodlu programın bilgisi yüklenemedi.</p> : <div className="h-14 animate-pulse rounded-kose bg-cizgi" />}</div>
                 <div className="col-start-2 mt-3 flex justify-end gap-1 sm:col-start-3 sm:mt-0">
                   <button className="btn-sade border-cizgi px-0" disabled={i === 0} onClick={() => tasiDuyur(k, i, -1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} aria-hidden /></button>
                   <button className="btn-sade border-cizgi px-0" disabled={i === liste.length - 1} onClick={() => tasiDuyur(k, i, 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} aria-hidden /></button>

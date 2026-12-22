@@ -47,7 +47,12 @@ async function onbellektenGetir(istek, ad, enCok) {
   const c = await caches.open(ad), v = await c.match(istek);
   if (v) return v;
   const r = await fetch(istek);
-  if (r.ok) { await c.put(istek, r.clone()); await buda(ad, enCok); }
+  if (r.ok) {
+    await c.put(istek, r.clone());
+    // Veri dosyasının yeni sürümü geldiyse aynı dosyanın eski sürümleri silinir (eski veri yer kaplamasın)
+    if (ad === VERI) { const y = new URL(istek.url ?? istek); for (const k of await c.keys()) { const x = new URL(k.url); if (x.pathname === y.pathname && x.search !== y.search) await c.delete(k); } }
+    await buda(ad, enCok);
+  }
   return r;
 }
 self.addEventListener("fetch", (e) => {

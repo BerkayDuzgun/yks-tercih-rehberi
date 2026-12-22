@@ -1,5 +1,5 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { PUAN_TURLERI, type PuanTuru } from "./data";
 
 export interface Kayit { kod: string; pt: PuanTuru }
@@ -9,6 +9,8 @@ const dinleyen = new Set<() => void>();
 const bellek = new Map<string, { ham: string | null; deger: unknown }>();
 /** localStorage'a yazılamayan anahtarlar: bu oturumda bellekteki değer geçerli */
 const yazilamadi = new Set<string>();
+/** Okunurken bozuk/eski biçimli bulunan anahtarlar (geçerli kısmı kurtarıldı ya da varsayılana dönüldü) */
+const bozuk = new Set<string>();
 
 const ptMi = (x: unknown): x is PuanTuru => (PUAN_TURLERI as readonly unknown[]).includes(x);
 const siraMi = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x > 0;
@@ -31,14 +33,20 @@ function hamOku(ad: string): string | null {
     return yeni;
   } catch { return null; }
 }
-function oku<T>(ad: string, bos: T, gecerli: (x: unknown) => x is T): T {
+function oku<T>(ad: string, bos: T, gecerli: (x: unknown) => x is T, onar?: (x: unknown) => T | null): T {
   if (yazilamadi.has(ad) && bellek.has(ad)) return bellek.get(ad)!.deger as T;
   let ham: string | null = null;
   try { ham = hamOku(ad); } catch { return (bellek.get(ad)?.deger as T) ?? bos; }
   const b = bellek.get(ad);
   if (b && b.ham === ham) return b.deger as T;
   let deger = bos;
-  try { if (ham !== null) { const v: unknown = JSON.parse(ham); if (gecerli(v)) deger = v; } } catch { /* bozuk kayıt: varsayılan */ }
+  try {
+    if (ham !== null) {
+      const v: unknown = JSON.parse(ham);
+      if (gecerli(v)) deger = v;
+      else { bozuk.add(ad); deger = onar?.(v) ?? bos; }
+    }
+  } catch { bozuk.add(ad); /* geçersiz JSON: varsayılan */ }
   bellek.set(ad, { ham, deger });
   return deger;
 }
@@ -53,8 +61,8 @@ function abone(f: () => void) {
   window.addEventListener("storage", f);
   return () => { dinleyen.delete(f); window.removeEventListener("storage", f); };
 }
-function kalici<T>(ad: string, bos: T, gecerli: (x: unknown) => x is T) {
-  const al = () => oku(ad, bos, gecerli);
+function kalici<T>(ad: string, bos: T, gecerli: (x: unknown) => x is T, onar?: (x: unknown) => T | null) {
+  const al = () => oku(ad, bos, gecerli, onar);
   return Object.assign(() => useSyncExternalStore(abone, al, () => bos), { al });
 }
 
@@ -63,10 +71,28 @@ const BOS_SIRA: Siralar = {};
 export const TERCIH_SINIRI = 24;
 export const KIYAS_SINIRI = 3;
 const ONAYLAR = ["kabul", "gerekli", null, "bekliyor"] as const;
-export const useListe = kalici<Kayit[]>("liste", BOS, kayitlarMi);
-export const useKiyas = kalici<Kayit[]>("kiyas", BOS, kayitlarMi);
+/** Eski/bozuk listeden geçerli satırları kurtarır: kod 9 haneli, puan türü bilinen, yinelenmeyen, sınır kadar */
+const kayitOnar = (sinir: number) => (x: unknown): Kayit[] | null => {
+  if (!Array.isArray(x)) return null;
+  const g = x.filter((k): k is Kayit => !!k && typeof k === "object" && typeof k.kod === "string" && /^\d{9}$/.test(k.kod) && ptMi(k.pt))
+    .map((k) => ({ kod: k.kod, pt: k.pt }));
+  return g.filter((k, i) => g.findIndex((y) => y.kod === k.kod) === i).slice(0, sinir);
+};
+const kayitlarSinirli = (sinir: number) => (x: unknown): x is Kayit[] => kayitlarMi(x) && x.length <= sinir && new Set(x.map((k) => k.kod)).size === x.length;
+export const useListe = kalici<Kayit[]>("liste", BOS, kayitlarSinirli(TERCIH_SINIRI), kayitOnar(TERCIH_SINIRI));
+export const useKiyas = kalici<Kayit[]>("kiyas", BOS, kayitlarSinirli(KIYAS_SINIRI), kayitOnar(KIYAS_SINIRI));
 /** Başarı sırası her puan türü için ayrı saklanır */
-export const useSiralar = kalici<Siralar>("siralar", BOS_SIRA, siralarMi);
+export const useSiralar = kalici<Siralar>("siralar", BOS_SIRA, siralarMi,
+  (x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).filter(([k, v]) => ptMi(k) && siraMi(v))) : null);
+/**
+ * Bu anahtar okunurken bozuk bulundu mu (kullanıcıya bir kez kısa açıklama için).
+ * Etkiden sonra okunur: sunucu çıktısıyla ilk istemci çizimi aynı kalsın.
+ */
+export function useBozuk(ad: "liste" | "kiyas"): boolean {
+  const [b, setB] = useState(false);
+  useEffect(() => { (ad === "liste" ? useListe : useKiyas).al(); setB(bozuk.has(ad)); }, [ad]);
+  return b;
+}
 export const usePuanTuru = kalici<PuanTuru>("puanTuru", "SAY", ptMi);
 export const useOnay = kalici<(typeof ONAYLAR)[number]>("cerez", "bekliyor",
   (x): x is (typeof ONAYLAR)[number] => (ONAYLAR as readonly unknown[]).includes(x));

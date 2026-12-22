@@ -32,8 +32,8 @@ export function UstCubuk() {
   const git = (h: string) => ({ href: h, "aria-current": etkin(yol, h) ? ("page" as const) : undefined });
   return (
     <header className="bant yazdirma bg-bant text-bant-metin">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-h-14 items-center" aria-label="Üniversite Yolu ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4">
+        <Link href="/" className="mr-auto flex min-h-14 min-w-0 items-center" aria-label="Üniversite Yolu ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
         <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a]:text-bant-soluk [&_a:hover]:text-white [&_a[aria-current=page]]:text-white [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-white [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
           <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/hesapla/")}>Puan hesapla</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim<span className="rakam rounded-sm bg-white/15 px-1.5 py-0.5 text-xs text-white">{n}/{TERCIH_SINIRI}</span></Link>
           <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" {...git("/sss/")}>Rehber</Link>
@@ -52,9 +52,9 @@ export function AltCubuk() {
     window.addEventListener("yks:filtre-sayisi", f);
     return () => window.removeEventListener("yks:filtre-sayisi", f);
   }, []);
-  const sinif = (a: boolean) => `flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${a ? "text-metin [&_svg]:text-vurgu" : "text-soluk"}`;
+  const sinif = (a: boolean) => `flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 text-center text-xs leading-tight font-semibold [overflow-wrap:anywhere] ${a ? "text-metin [&_svg]:text-vurgu" : "text-soluk"}`;
   return (
-    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-cizgi bg-zemin pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Alt menü" className="yazdirma fixed inset-x-0 bottom-0 z-30 grid grid-cols-[repeat(5,minmax(0,1fr))] border-t border-cizgi bg-zemin pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link href="/" className={sinif(yol === "/")} aria-current={yol === "/" ? "page" : undefined}><Search size={21} />Ara</Link>
       {yol === "/"
         ? <button className={sinif(false)} onClick={() => window.dispatchEvent(new Event("yks:filtre"))}><span className="relative"><SlidersHorizontal size={21} /><Rozet n={filtre} ne="etkin filtre" /></span>Filtrele</button>
@@ -72,8 +72,8 @@ export function CerezBandi() {
   const onay = useOnay(), hazir = useHazir();
   if (hazir && onay !== "bekliyor") return null;
   return (
-    <div role="region" aria-label="Çerez bilgilendirmesi" data-cerez-bandi className={`yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart px-3 py-1.5 md:bottom-4 ${REKLAM ? "" : "flex items-center gap-3"}`}>
-      <p className="min-w-0 flex-1 text-sm leading-snug">{REKLAM ? "Listen ve ayarların bu cihazda saklanır. Reklam çerezleri yalnızca onayınla çalışır." : "Listen bu cihazda kalır; takip çerezi yok."}{" "}
+    <div role="region" aria-label="Çerez bilgilendirmesi" data-cerez-bandi className={`yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-2xl rounded-kose border border-metin bg-kart px-3 py-1.5 md:bottom-4 ${REKLAM ? "" : "flex flex-wrap items-center gap-x-3"}`}>
+      <p className="min-w-0 flex-1 basis-48 text-sm leading-snug">{REKLAM ? "Listen ve ayarların bu cihazda saklanır. Reklam çerezleri yalnızca onayınla çalışır." : "Listen bu cihazda kalır; takip çerezi yok."}{" "}
         <Link className="inline-flex min-h-11 items-center underline" href="/cerez-politikasi/">Ayrıntılar</Link></p>
       <div className={REKLAM ? "mt-1 mb-1.5 flex gap-2" : "shrink-0"}>{REKLAM
         ? <><button className="btn-sade flex-1" onClick={() => yaz("cerez", "gerekli")}>Reddet</button><button className="btn-sade flex-1" onClick={() => yaz("cerez", "kabul")}>Kabul et</button></>
