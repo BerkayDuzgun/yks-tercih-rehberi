@@ -18,5 +18,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: `${b}/ekran/hesapla.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Puan ve sıra hesaplama" },
       { src: `${b}/ekran/tercihlerim.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "24'lük tercih listesi" },
     ],
+    shortcuts: [
+      { name: "Tercihlerim", short_name: "Tercihlerim", url: `${b}/tercihlerim/`, icons: [{ src: `${b}/simge/kisayol-tercihlerim-96.png`, sizes: "96x96", type: "image/png" }] },
+      { name: "Puan hesapla", short_name: "Hesapla", url: `${b}/hesapla/`, icons: [{ src: `${b}/simge/kisayol-hesapla-96.png`, sizes: "96x96", type: "image/png" }] },
+    ],
   };
 }

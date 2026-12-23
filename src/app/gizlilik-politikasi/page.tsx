@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { REKLAM, SITE, YASAL_GUNCELLEME, pageMeta } from "@/lib/site";
+import { GIZLILIK_GUNCELLEME, REKLAM, SITE, pageMeta } from "@/lib/site";
 export const metadata = pageMeta("Gizlilik politikası – Üniversite Yolu", "Üniversite Yolu'nda hangi bilgiler cihazında kalır, Google reklam çerezleri ne zaman çalışır ve onayını nasıl geri alırsın.", "/gizlilik-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><p className="ust">Yasal</p><h1>Gizlilik politikası</h1>
@@ -26,7 +26,9 @@ export default function Sayfa() {
     <p>Verdiğin onayı istediğin zaman <Link href="/cerez-politikasi/#tercih">çerez tercihleri</Link> bölümünden geri alabilirsin; bu bağlantı her sayfanın altında da var.</p>
     <h2>Paylaşma düğmeleri</h2>
     <p>WhatsApp düğmesine bastığında listenin metni WhatsApp&apos;a aktarılır. Sen basmadıkça hiçbir bilgi gönderilmez.</p>
+    <h2>Android uygulaması</h2>
+    <p>Google Play&apos;deki Üniversite Yolu uygulaması bu siteyi Chrome üzerinden (Trusted Web Activity) açar. Uygulama kendi başına ayrıca veri toplamaz; sıralaman ve listelerin yine yalnızca cihazında durur. Çerez ve reklam tercihlerin sitedekiyle aynıdır ve aynı <Link href="/cerez-politikasi/#tercih">çerez tercihleri</Link> bölümünden değiştirilebilir.</p>
     <h2>Hakların</h2>
     <p>KVKK&apos;nin 11. maddesindeki haklarını (bilgi isteme, düzeltme, silme, itiraz) kullanmak için <Link href="/iletisim/">İletişim</Link> sayfasından bize ulaşabilirsin.</p>
-    <p className="text-sm text-soluk">Son güncelleme: {YASAL_GUNCELLEME}</p></article>;
+    <p className="text-sm text-soluk">Son güncelleme: {GIZLILIK_GUNCELLEME}</p></article>;
 }

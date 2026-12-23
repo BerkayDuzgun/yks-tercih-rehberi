@@ -24,6 +24,8 @@ export const KOK = SITE.url + SITE.base;
 export const REKLAM = !!SITE.adClient && Object.values(REKLAM_SLOT).some(Boolean);
 /** Yasal sayfaların son güncellenme tarihi */
 export const YASAL_GUNCELLEME = "22 Aralık 2026";
+/** Gizlilik politikasının son güncellenme tarihi (Android uygulaması bölümü eklendi) */
+export const GIZLILIK_GUNCELLEME = "24 Aralık 2026";
 
 if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_SITE_URL && typeof window === "undefined")
   console.warn("UYARI: NEXT_PUBLIC_SITE_URL boş; canonical, sitemap ve og adresleri localhost olacak.");
