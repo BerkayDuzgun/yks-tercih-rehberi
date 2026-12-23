@@ -6,6 +6,7 @@
  * KUME_UNI üniversite içeriyorsa üretilir. Altındaki kesişim hiç üretilmez ve haritaya girmez.
  */
 import { PUAN_TURLERI, PUAN_YILI, SIRA_YILI, type PuanTuru } from "./data";
+import { yillariCoz } from "./kaynakYili";
 import { puan, sayi } from "./bicim";
 import { enSon, gruplar, ozelProgram, type Kayit } from "./acilis";
 import { tabloSikistir, type TabloSatiri } from "./baglanti";
@@ -17,13 +18,13 @@ export const KUME_PROGRAM = 30, KUME_BOLUM = 5, KUME_UNI = 3;
 export const PT_AD: Record<PuanTuru, string> = { SAY: "Sayısal (SAY)", EA: "Eşit ağırlık (EA)", "SÖZ": "Sözel (SÖZ)", "DİL": "Yabancı dil (DİL)", TYT: "2 yıllık (önlisans, TYT)" };
 const PT_KISA: Record<PuanTuru, string> = { SAY: "SAY", EA: "EA", "SÖZ": "SÖZ", "DİL": "DİL", TYT: "2 yıllık" };
 /** Puan türlerindeki test ağırlıkları: 2026-YKS Kılavuzu s.47–48 (Tablo 1C, 1E); rehberdeki tabloyla aynı */
-export const PT_TANIM: Record<PuanTuru, string> = {
-  SAY: "SAY puanında testlerin ağırlığı: TYT %40, Matematik %30, Fizik, Kimya ve Biyoloji %10'ar (2026-YKS Kılavuzu).",
-  EA: "EA puanında testlerin ağırlığı: TYT %40, Matematik %30, Türk Dili ve Edebiyatı %18, Tarih-1 %7, Coğrafya-1 %5 (2026-YKS Kılavuzu).",
-  "SÖZ": "SÖZ puanında testlerin ağırlığı: TYT %40, Türk Dili ve Edebiyatı %18, Tarih-1 %7, Coğrafya-1 %5, Tarih-2 %8, Coğrafya-2 %8, Felsefe Grubu %9, Din Kültürü/ek Felsefe %5 (2026-YKS Kılavuzu).",
-  "DİL": "DİL puanında testlerin ağırlığı: TYT %40, Yabancı Dil %60 (2026-YKS Kılavuzu).",
-  TYT: "TYT puanıyla öğrenci alan programların hepsi 2 yıllık ön lisans programıdır. TYT puanında testlerin ağırlığı: Türkçe %33, Sosyal Bilimler %17, Temel Matematik %33, Fen Bilimleri %17 (2026-YKS Kılavuzu).",
-};
+export const PT_TANIM: Record<PuanTuru, string> = yillariCoz({
+  SAY: "SAY puanında testlerin ağırlığı: TYT %40, Matematik %30, Fizik, Kimya ve Biyoloji %10'ar ({Y}-YKS Kılavuzu).",
+  EA: "EA puanında testlerin ağırlığı: TYT %40, Matematik %30, Türk Dili ve Edebiyatı %18, Tarih-1 %7, Coğrafya-1 %5 ({Y}-YKS Kılavuzu).",
+  "SÖZ": "SÖZ puanında testlerin ağırlığı: TYT %40, Türk Dili ve Edebiyatı %18, Tarih-1 %7, Coğrafya-1 %5, Tarih-2 %8, Coğrafya-2 %8, Felsefe Grubu %9, Din Kültürü/ek Felsefe %5 ({Y}-YKS Kılavuzu).",
+  "DİL": "DİL puanında testlerin ağırlığı: TYT %40, Yabancı Dil %60 ({Y}-YKS Kılavuzu).",
+  TYT: "TYT puanıyla öğrenci alan programların hepsi 2 yıllık ön lisans programıdır. TYT puanında testlerin ağırlığı: Türkçe %33, Sosyal Bilimler %17, Temel Matematik %33, Fen Bilimleri %17 ({Y}-YKS Kılavuzu).",
+});
 export const ptSlug = (pt: PuanTuru) => slug(pt);
 
 export interface Kapsam { slug: string; ad: string; /** arama ekranı süzgeci */ ara: string; uygun: (k: Kayit) => boolean }

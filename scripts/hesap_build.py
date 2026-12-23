@@ -15,8 +15,10 @@ import sys
 import fitz
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SB = ROOT / "data/raw/sb/yks2026_sayisal_bilgiler.pdf"
-KILAVUZ = ROOT / "data/raw/sb/yks2026_basvuru_kilavuzu.pdf"
+# Yıl ve belgenin yayım tarihi tek yerde: yeni yılın Sayısal Bilgiler belgesi gelince ikisi ve kalibrasyon.json güncellenir (README)
+HESAP_YILI, SB_TARIHI = 2026, "21.07.2026"
+SB = ROOT / f"data/raw/sb/yks{HESAP_YILI}_sayisal_bilgiler.pdf"
+KILAVUZ = ROOT / f"data/raw/sb/yks{HESAP_YILI}_basvuru_kilavuzu.pdf"
 # Gerçek ÖSYM sonuç belgelerinden alınan (net → ham puan) örnekleri; yoksa ölçek bilinmez ve net→puan kapalı kalır
 KALIBRASYON = ROOT / "data/raw/sb/kalibrasyon.json"
 OUT = ROOT / "public/data/hesap.json"
@@ -266,14 +268,14 @@ def main():
         bolumler.append(dict(ad=ad, kitapcik=k, gecerli=gecerli, iptal=k - gecerli, testler=keys))
     sinav, yer = dagilim(hucreler(d[11])), dagilim(hucreler(d[12]))
     out = dict(
-        kaynak="ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)",
-        yil=2026, testler=t, bolumler=bolumler, sinavDagilim=sinav, yerlestirmeDagilim=yer,
+        kaynak=f"ÖSYM, {HESAP_YILI}-YKS Sayısal Bilgiler ({SB_TARIHI})",
+        yil=HESAP_YILI, testler=t, bolumler=bolumler, sinavDagilim=sinav, yerlestirmeDagilim=yer,
         agirlik=None, standartGrup="sonSinif",
     )
     if KILAVUZ.exists():
         y = agirlik_yuzde()
         out["agirlikYuzde"] = y
-        out["agirlikKaynak"] = "ÖSYM 2026-YKS Kılavuzu, Tablo 1C ve 1E (s.47-48); yöntem 3.10.1 (s.29)"
+        out["agirlikKaynak"] = f"ÖSYM {HESAP_YILI}-YKS Kılavuzu, Tablo 1C ve 1E (s.47-48); yöntem 3.10.1 (s.29)"
         ol = olcek(y, t)
         tah = tahmini_olcek(y, t, sinav)
         for pt, o in tah.items():

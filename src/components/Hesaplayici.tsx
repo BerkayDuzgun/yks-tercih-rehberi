@@ -18,6 +18,7 @@ import { useBugun } from "@/lib/useBugun";
 import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 
 /** Veri yüklenmeden önceki (sunucuda üretilen) kaynak satırı: public/data/hesap.json "kaynak" alanıyla aynı olmalı (validate_data.py denetler) */
+// hesap.json "kaynak" ile birebir aynı olmalı (validate_data.py denetler; yıl scripts/hesap_build.py HESAP_YILI)
 const HESAP_KAYNAGI = "ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)";
 
 /** Puan türüne giren testler (sınav yapısı; katsayı değil). Ağırlıklar gelince katsayı anahtarları esas alınır. */

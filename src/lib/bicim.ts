@@ -15,3 +15,9 @@ export function yilda(yil: number) {
   const ONLAR = ["de", "da", "de", "da", "ta", "de", "ta", "te", "de", "da"]; // (bin), on … doksan
   return `${yil}'${yil % 10 ? BIRLER[yil % 10] : ONLAR[Math.floor(yil / 10) % 10]}`;
 }
+/** Yıla yönelme eki: "2027'ye", "2026'ya", "2025'e", "2030'a" (son okunan sayı sözcüğüne göre; 2000 → "bin" → 'e) */
+export function yile(yil: number) {
+  const BIRLER = ["", "e", "ye", "e", "e", "e", "ya", "ye", "e", "a"]; // bir … dokuz
+  const ONLAR = ["e", "a", "ye", "a", "a", "ye", "a", "e", "e", "a"]; // (bin), on, yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan
+  return `${yil}'${yil % 10 ? BIRLER[yil % 10] : ONLAR[Math.floor(yil / 10) % 10]}`;
+}

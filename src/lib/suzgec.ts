@@ -45,6 +45,19 @@ export function kurallar(f: Filtre, sira: number | null, veri: Program[] | null)
   return k;
 }
 
+/**
+ * Arama sonucunu ikiye ayırır: adı (program, üniversite, şehir ya da kod) eşleşenler önde; sözcüklerden biri yalnızca
+ * fakülte adında geçtiği için gelenler ("bilgisayar mühendisliği" → Bilgisayar ve Bilişim Fakültesi'ndeki Yapay Zeka
+ * Mühendisliği) ayrı. Sıra her grupta korunur; toplam değişmez.
+ */
+export function adaGoreAyir<T extends Program>(sonuc: readonly T[], q: string, veri: readonly Program[] | null): { ad: T[]; fakulte: T[] } {
+  const s = sozcukler(q, veri);
+  if (!s.length) return { ad: [...sonuc], fakulte: [] };
+  const ad: T[] = [], fakulte: T[] = [];
+  for (const p of sonuc) (s.every((x) => x.adda(p)) ? ad : fakulte).push(p);
+  return { ad, fakulte };
+}
+
 /** Sonuç özeti: güvenli + hedef + iddialı + baraj dışı + sırası olmayan = toplam (sıra yoksa yalnız toplam) */
 export interface Ozet { toplam: number; guvenli: number; hedef: number; surpriz: number; baraj: number; sirasiz: number }
 export function ozetSay(sonuc: readonly Program[], sira: number | null): Ozet {

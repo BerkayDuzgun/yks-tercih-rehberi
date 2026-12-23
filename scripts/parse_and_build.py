@@ -1,4 +1,13 @@
-"""data/raw içindeki ÖSYM dosyalarını data/processed ve public/data JSON'larına çevirir."""
+"""data/raw içindeki ÖSYM dosyalarını data/processed ve public/data JSON'larına çevirir.
+
+Yıllar elle yazılmaz: data/raw'da iki puan tablosu (yksYYYY_puan_tablo3/4.xlsx) bulunan en yeni yıl Y seçilir,
+Y, Y-1, Y-2 puan tabloları; Y ve Y-1 kılavuz tabloları (yksYYYY_kilavuz_tablo3/4.xls); Y kılavuz PDF'i gerekir.
+Her dosyanın içindeki yıl adındaki yılla karşılaştırılır (yanlış adlandırılmış dosya reddedilir).
+
+  py -I scripts/parse_and_build.py            # veriyi üretir (data/processed, public/data, src/lib/yillar.json, hesap.json)
+  py -I scripts/parse_and_build.py --kuru     # yalnızca okur ve özet basar; hiçbir dosya yazılmaz
+  py -I scripts/parse_and_build.py --yil 2026 # en yeni yıl yerine belirli bir yıl
+"""
 import collections
 import json
 import pathlib
@@ -12,7 +21,7 @@ import xlrd
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW, OUT, PUB = ROOT / "data/raw", ROOT / "data/processed", ROOT / "public/data"
-YEARS = (2026, 2025, 2024)
+YEARS: tuple = ()  # main() data/raw'dan bulur: (Y, Y-1, Y-2)
 CODE = re.compile(r"\d{9}")
 TYPES = {"DEVLET": "Devlet", "VAKIF": "Vakıf", "KKTC": "KKTC",
          "YURTDISI KAMU": "Yurt Dışı", "YURTDISI VAKIF": "Yurt Dışı"}
@@ -74,6 +83,8 @@ def scores(year: int) -> dict:
     for t in (3, 4):
         ws = openpyxl.load_workbook(RAW / f"yks{year}_puan_tablo{t}.xlsx", read_only=True).active
         rows = list(ws.iter_rows(values_only=True))
+        baslik = " ".join(str(x) for x in rows[0] if x)
+        assert re.search(rf"TABLO-{t} {year} Y", baslik), f"yks{year}_puan_tablo{t}.xlsx: başlıkta '{year} Yılı' yok, dosya adındaki yılla içerik uyuşmuyor: {baslik[:70]!r}"
         assert rows[1][6] == "Genel Kontenjan" and rows[2][8] == "En Küçük Puan", f"{year}/{t}: sütun yapısı değişmiş"
         for r in rows[3:]:
             c = str(r[0] or "").strip()
@@ -96,7 +107,9 @@ def guide(year: int) -> dict:
         # Sütunlar yıla göre kayar (ör. 2025'te ek "depremzede kontenjanı"): üç başlık satırının metniyle bulunur
         head = [" ".join(str(sh.cell_value(i, c)) for i in range(3)) for c in range(sh.ncols)]
         cond = next(c for c, h in enumerate(head) if "ÖZEL KOŞUL" in h)
-        rank = next(c for c, h in enumerate(head) if f"{year - 1}-YKS" in h and "SIRASI" in h)
+        rank = next((c for c, h in enumerate(head) if f"{year - 1}-YKS" in h and "SIRASI" in h), None)
+        # Y kılavuzu Y-1 sıralarını verir: başlıkta "Y-1-YKS ... SIRASI" yoksa dosya adındaki yıl içerikle uyuşmuyor
+        assert rank is not None, f"{path.name}: başlıkta '{year - 1}-YKS … BAŞARI SIRASI' sütunu yok; dosya adındaki yılla içerik uyuşmuyor"
         assert "PUAN" in head[rank + 1] and "SÜRE" in head[2], f"{path.name}: sütun yapısı değişmiş"
         for i in range(3, sh.nrows):
             v = sh.row_values(i)
@@ -156,8 +169,26 @@ Malatya Manisa Mardin Mersin Muğla Muş Nevşehir Niğde Ordu Osmaniye Rize Sak
 Şırnak Tekirdağ Tokat Trabzon Tunceli Uşak Van Yalova Yozgat Zonguldak""".split())
 
 
+def yillari_bul(istenen: int | None = None) -> tuple:
+    """data/raw'daki dosya adlarından (Y, Y-1, Y-2); eksik dosya varsa hangisi olduğunu söyler."""
+    adaylar = sorted({int(m[1]) for p in RAW.glob("yks*_puan_tablo3.xlsx") if (m := re.fullmatch(r"yks(\d{4})_puan_tablo3\.xlsx", p.name))
+                      if (RAW / f"yks{m[1]}_puan_tablo4.xlsx").exists()}, reverse=True)
+    y = istenen or (adaylar[0] if adaylar else None)
+    assert y, "data/raw'da yksYYYY_puan_tablo3.xlsx ve tablo4.xlsx bulunamadı"
+    gerekli = [f"yks{x}_puan_tablo{t}.xlsx" for x in (y, y - 1, y - 2) for t in (3, 4)] + \
+              [f"yks{x}_kilavuz_tablo{t}.xls" for x in (y, y - 1) for t in (3, 4)] + [f"yks{y}_kilavuz.pdf"]
+    eksik = [g for g in gerekli if not (RAW / g).exists()]
+    assert not eksik, f"{y} için data/raw'da eksik dosya: {', '.join(eksik)}"
+    return (y, y - 1, y - 2)
+
+
 def main():
+    global YEARS
     sys.stdout.reconfigure(encoding="utf-8")
+    kuru = "--kuru" in sys.argv
+    istenen = int(sys.argv[sys.argv.index("--yil") + 1]) if "--yil" in sys.argv else None
+    YEARS = yillari_bul(istenen)
+    print("yıllar:", YEARS, "(kuru çalıştırma: dosya yazılmaz)" if kuru else "")
     sc = {y: scores(y) for y in YEARS}
     gd = {y: guide(y) for y in YEARS[:2]}
     cur, records, dropped, ek_baglanan = YEARS[0], [], collections.Counter(), []
@@ -207,6 +238,13 @@ def main():
              if (m := re.search(r"başarı sırası (\d+) bininci sırada", t))}
     for r in records:  # Resmî başarı sırası barajı; birden fazlaysa en sıkısı geçerlidir
         r["baraj"] = min((limit[k] for k in r["kosul"] if k in limit), default=None)
+    if kuru:
+        sayac = collections.Counter(r["pt"] for r in records)
+        print("puan yılı", cur, "| sıra yılı", cur - 1, "| program", len(records), dict(sayac))
+        print("koşul metni", len({k for r in records for k in r["kosul"]} & cond_all.keys()), "| baraj", len(limit),
+              "| geçmiş bağlanamayan:", dict(dropped), "| ikinci geçiş:", len(ek_baglanan))
+        print("kuru çalıştırma bitti: hiçbir dosya yazılmadı")
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     PUB.mkdir(parents=True, exist_ok=True)
     dump = lambda p, o: p.write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), "utf-8")

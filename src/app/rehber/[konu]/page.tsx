@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { JsonLd, Kirinti } from "@/components/Acilis";
 import { BELGE, YAZILAR, yaziBul } from "@/lib/rehber";
-import { pageMeta } from "@/lib/site";
+import { KOK, SITE, VERI_GUNCELLEME, pageMeta } from "@/lib/site";
 
 type P = { params: Promise<{ konu: string }> };
 export const dynamicParams = false;
@@ -17,8 +17,13 @@ export default async function Sayfa({ params }: P) {
   const y = await bul(params), digerleri = YAZILAR.filter((x) => x !== y);
   // FAQPage yalnızca sayfanın altında görünen soru-cevaplardan
   const sss = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: y.sorular.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  // Article: başlık h1, tarih sayfada görünen güncelleme tarihi (VeriDamgasi); görünür yayın tarihi olmadığı için datePublished yok
+  const adres = `${KOK}/rehber/${y.slug}/`, kurum = { "@type": "Organization", "@id": `${KOK}/#kurum`, name: SITE.name, url: `${KOK}/` };
+  const yazi = { "@context": "https://schema.org", "@type": "Article", headline: y.h1, description: y.aciklama, inLanguage: "tr", dateModified: VERI_GUNCELLEME,
+    author: kurum, publisher: kurum, mainEntityOfPage: adres, url: adres };
   return (
     <article className="yazi">
+      <JsonLd veri={yazi} />
       <JsonLd veri={sss} />
       <Kirinti yol={[["Rehber", "/rehber/"], [y.h1, `/rehber/${y.slug}/`]]} />
       <h1>{y.h1}</h1>

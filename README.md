@@ -46,11 +46,36 @@ npm run update-data     # indir → dönüştür → doğrula
 npm run validate-data   # yalnızca doğrula
 ```
 
-Aynı dönemi yeniden üretmek için tek komut yeter. **Yeni yılda** önce şunlar güncellenir:
+Aynı dönemi yeniden üretmek için tek komut yeter.
 
-1. `scripts/sources.json`: ÖSYM dosya adresleri her yıl değişir, yenileri yazılır.
-2. `scripts/parse_and_build.py` içindeki `YEARS`.
-3. `src/lib/site.ts` içindeki `VERI_GUNCELLEME` (site haritası `lastmod`), ayrıca rehber metinlerindeki yıl ve kurallar. Puan ve sıra yılları `src/lib/yillar.json`'dan kendiliğinden gelir.
+### Yeni yıl verisi geldiğinde
+
+Yıllar kodda elle yazılmaz. Ayrıştırıcı en yeni yılı (Y) `data/raw`'daki dosya adlarından bulur ve her dosyanın içindeki yılı adındaki yılla karşılaştırır. Yanlış adlandırılmış ya da eksik dosyada durur ve hangi dosyanın sorunlu olduğunu söyler. Puan ve sıra yılları (`PUAN_YILI`, `SIRA_YILI`) ayrıştırıcının yazdığı `src/lib/yillar.json`'dan gelir.
+
+1. **Dosyalar** (`data/raw`, ad düzeni sabit):
+   - `yksY_puan_tablo3.xlsx` ve `yksY_puan_tablo4.xlsx`: Y yerleştirme en küçük/en büyük puanları.
+   - `yksY_kilavuz_tablo3.xls`, `yksY_kilavuz_tablo4.xls`, `yksY_kilavuz.pdf`: Y tercih kılavuzu; Y-1 başarı sıraları buradan okunur.
+   - Y-1 ve Y-2 dosyaları zaten vardır.
+   - Adresler `scripts/sources.json`'a yazılır. ÖSYM sunucusu otomatik indirmeyi engellerse dosyalar elle indirilip bu adlarla konur.
+2. **Kuru çalıştırma:** `py -I scripts/parse_and_build.py --kuru`. Hiçbir dosya yazmaz. Bulduğu yılları, program sayısını, koşul ve baraj sayısını ve bağlanamayan geçmiş kayıtları yazar. Belirli bir yıl için `--yil 2027`.
+3. **Üret ve doğrula:** `npm run update-data` ya da `py -I scripts/parse_and_build.py`, ardından `npm run validate-data`. Bu adım şu dosyaları yeniler:
+   - `data/processed`
+   - `public/data/*.json`
+   - `src/lib/yillar.json`
+   - `public/data/hesap.json`
+4. **Önceden bağlı yıllar:** `data/bagli_yillar.json` yeni Y-1 ve Y-2 için yeniden yazılır. Böylece sonraki çalıştırmalar bağlantı kaybını yakalar:
+   `py -I -c "import json;r=json.load(open('data/processed/programlar.json',encoding='utf-8'));y=json.load(open('src/lib/yillar.json'))['puanYili'];o={'aciklama':json.load(open('data/bagli_yillar.json',encoding='utf-8'))['aciklama']};o.update({str(x):sorted(p['kod'] for p in r if str(x) in p['yil']) for x in (y-1,y-2)});json.dump(o,open('data/bagli_yillar.json','w',encoding='utf-8'),ensure_ascii=False)"`
+5. **Puan hesabı:** Y Sayısal Bilgiler ve başvuru kılavuzu `data/raw/sb/yksY_sayisal_bilgiler.pdf` ve `yksY_basvuru_kilavuzu.pdf` adlarıyla konur. Sonra:
+   - `scripts/hesap_build.py` içinde `HESAP_YILI` ve `SB_TARIHI` güncellenir.
+   - `data/raw/sb/kalibrasyon.json` yeni belgedeki örneklerle güncellenir.
+   - `src/components/Hesaplayici.tsx` içindeki `HESAP_KAYNAGI`, hesap.json'daki `kaynak` ile birebir aynı yapılır (validate-data bunu denetler).
+6. **Rehber, SSS ve kaynak metinleri:** Metinlerdeki yıllar `{Y}`, `{Y-1:da}`, `{Y+1:e}` yer tutucularıyla yazılır (`src/lib/kaynakYili.ts`).
+   - Önce `src/lib/rehber.ts`, `src/app/sss/page.tsx` ve `src/lib/kume.ts`'teki tarih, ücret, sayfa numarası ve kural değerleri yeni kılavuzla tek tek doğrulanır.
+   - Gün.ay.yıl biçimli belge tarihleri (ör. `16.07.2026`) yer tutucuya bağlı değildir; elle değişir.
+   - En son `KAYNAK_YILI` artırılır.
+   - `tests/kaynakYili.test.mjs`, `KAYNAK_YILI` veri yılına eşit değilse kırılır. Metinler doğrulanmadan site yeni yılla derlenemez.
+7. **Tarihler:** `src/lib/site.ts` içindeki `VERI_GUNCELLEME` (site haritası `lastmod`, veri damgası).
+8. **Denetim:** `npx tsc --noEmit`, `npm test` (özellikle `kaynakYili`, `kume`, `arama`, `benzer`), `npm run build`. Ardından 360, 430 ve 1280 px'te ana sayfa, bir program ayrıntısı ve /hesapla/ gözle kontrol edilir.
 
 ÖSYM sunucusu otomatik indirmeyi engellerse script durur, elle indirilecek adresi ve dosya adını yazar. Kaynakların ayrıntısı: [DATA_SOURCES.md](DATA_SOURCES.md).
 

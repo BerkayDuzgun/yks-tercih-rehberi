@@ -14,7 +14,7 @@ import { AdSlot, useReklam } from "./AdSlot";
 import { GENEL_KONTENJAN_NOTU } from "./Ayrinti";
 import { BosDurum, type Oneri, type PtOnerisi } from "./BosDurum";
 import { OzetSeridi } from "./OzetSeridi";
-import { barajGizli, kurallar, ozetSay, rakam, type Aralik, type Dol, type Filtre, type Gorunum } from "@/lib/suzgec";
+import { adaGoreAyir, barajGizli, kurallar, ozetSay, rakam, type Aralik, type Dol, type Filtre, type Gorunum } from "@/lib/suzgec";
 import { Pencere } from "./Pencere";
 import { ProgramKarti } from "./ProgramKarti";
 import { ProgramTablosu } from "./ProgramTablosu";
@@ -36,6 +36,16 @@ const YAN_KENAR = REKLAM_ONIZLEME ? "xl:static xl:max-h-none xl:overflow-visible
 /** YKS puanlarının üst sınırı: sıra kutusundaki bu kadar küçük bir sayı büyük olasılıkla puandır */
 const PUAN_UST = 600;
 const TR = new Intl.Collator("tr");
+/** Yalnızca fakülte adından eşleşen programların ayracı: aramanın kapsamı dürüstçe söylenir */
+function BenzerBaslik({ n, q, ilk, ornek }: { n: number; q: string; ilk: boolean; ornek?: Program }) {
+  return (
+    <div data-benzer className="mt-6 mb-1 border-l-2 border-cizgi-alan pl-3">
+      <h2 className="text-base font-bold">Benzer programlar <span className="rakam font-semibold text-soluk">({sayi(n)})</span></h2>
+      <p className="mt-0.5 max-w-prose text-sm text-soluk">{ilk ? <>Adında “{q.trim()}” geçen program yok. </> : <>Adında “{q.trim()}” geçmiyor. </>}Aradığın sözcüklerden biri fakültesinin adında geçtiği için listeleniyor{ornek && <> (ör. {ornek.ad.replace(/ \(.*$/, "")}: {ornek.fak})</>}.</p>
+    </div>
+  );
+}
+
 /** "Sıra 50.000–120.000"; ters girilen sınırlar süzgeçle aynı biçimde sıraya konur */
 function elleEtiket(x: number | null, y: number | null) {
   const [a, b] = x && y ? [Math.min(x, y), Math.max(x, y)] : [x, y];
@@ -286,6 +296,10 @@ export function Kesif() {
     : []), [veri, d.sirala, d.yon, durumSirasi, durumPuani]);
   const sonuc = useMemo(() => (aktif.length ? sirali.filter((p) => aktif.every((k) => k.test(p))) : sirali), [sirali, aktif]);
   const ozet = useMemo(() => ozetSay(sonuc, sira), [sonuc, sira]);
+  // Adı eşleşenler önde, yalnız fakülte adından gelenler ayrı başlık altında sonda (toplam aynı)
+  const ayrim = useMemo(() => adaGoreAyir(sonuc, fd.q, veri), [sonuc, fd.q, veri]);
+  const gosterilen = useMemo(() => (ayrim.fakulte.length ? [...ayrim.ad, ...ayrim.fakulte] : sonuc), [ayrim, sonuc]);
+  const sinir = ayrim.fakulte.length ? ayrim.ad.length : -1;
   // Rozet yalnızca kullanıcının seçtiği filtreleri sayar: varsayılan "Bana uygun" aralığı sayılmaz
   const gizli = useMemo(() => barajGizli(sirali, aktif, sira, f.aralik), [sira, f.aralik, aktif, sirali]);
   const sayac = aktif.filter((k) => k.id !== "q" && !(k.id === "aralik" && f.aralik === "akilli")).length;
@@ -424,7 +438,7 @@ export function Kesif() {
           </div>
           <div id="sonuclar" className="flex scroll-mt-32 flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-metin pb-3 md:scroll-mt-4">
             <div className="min-w-0">
-              <p aria-live="polite" className="text-sm leading-8">{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sonuc.length)}</b> program</> : hata ? "" : "Yükleniyor…"}</p>
+              <p aria-live="polite" className="text-sm leading-8">{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sinir >= 0 ? ayrim.ad.length : sonuc.length)}</b> program{sinir >= 0 && <span className="text-soluk"> + <span className="rakam">{sayi(ayrim.fakulte.length)}</span> benzer</span>}</> : hata ? "" : "Yükleniyor…"}</p>
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>
             </div>
             <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
@@ -466,13 +480,17 @@ export function Kesif() {
           {hata && !veri && <div role="alert" className="border-b border-cizgi py-6"><p className="mb-3">Program verisi yüklenemedi. Bağlantını kontrol edip yeniden dene.</p>
             <button className="btn-ana" onClick={() => { setHata(false); setDeneme((n) => n + 1); }}>Yeniden dene</button></div>}
           {tablo && veri && sonuc.length > 0
-            ? <div className="mt-3"><ProgramTablosu liste={sonuc.slice(0, adet)} sira={sira} olcut={d.sirala} yon={d.yon} sec={siraSec} ac={ac}
+            ? <div className="mt-3">{[[0, sinir >= 0 ? sinir : adet], [sinir, adet]].map(([a, b], j) => (j === 0 || sinir >= 0) && a! < Math.min(b!, adet) && (
+              <Fragment key={j}>
+                {j === 1 && <BenzerBaslik n={ayrim.fakulte.length} q={fd.q} ilk={sinir === 0} ornek={ayrim.fakulte[0]} />}
+                <ProgramTablosu liste={gosterilen.slice(a, Math.min(b!, adet))} sira={sira} olcut={d.sirala} yon={d.yon} sec={siraSec} ac={ac}
                 listedekiler={listedekiler} listeDolu={listeK.length >= TERCIH_SINIRI}
-                kiyastakiler={kiyastakiler} kiyasDolu={kiyas.length >= KIYAS_SINIRI} /></div>
+                kiyastakiler={kiyastakiler} kiyasDolu={kiyas.length >= KIYAS_SINIRI} /></Fragment>))}</div>
             : <ul>
               {!veri && !hata && Array.from({ length: 6 }, (_, i) => <li key={i} aria-hidden className="h-36 border-b border-cizgi bg-kart/60 motion-safe:animate-pulse" />)}
-              {!tablo && sonuc.slice(0, adet).map((p, i) => (
+              {!tablo && gosterilen.slice(0, adet).map((p, i) => (
                 <Fragment key={p.kod}>
+                {i === sinir && <li className="list-none"><BenzerBaslik n={ayrim.fakulte.length} q={fd.q} ilk={sinir === 0} ornek={ayrim.fakulte[0]} /></li>}
                 <ProgramKarti p={p} sira={sira} aday={aday} ac={() => ac(p)} listede={listedekiler.has(p.kod)} kiyasta={kiyastakiler.has(p.kod)}
                   listeDolu={listeK.length >= TERCIH_SINIRI} kiyasDolu={kiyas.length >= KIYAS_SINIRI} />
                 {/* Araya giren reklam: 6. karttan sonra, sonra her 12 kartta bir, en çok 3; sonraki kart varsa */}

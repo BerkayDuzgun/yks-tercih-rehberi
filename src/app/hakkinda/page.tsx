@@ -7,8 +7,8 @@ export const metadata = pageMeta("Hakkında ve veri kaynakları – Üniversite 
 export default function Sayfa() {
   const ld = { "@context": "https://schema.org", "@type": "Dataset", name: `YKS ${PUAN_YILLARI[0]}–${PUAN_YILI} taban puanları, kontenjanları ve başarı sıraları`,
     description: "ÖSYM yerleştirme sonuçları ve tercih kılavuzlarından derlenen, programa göre taban puanı, kontenjan, yerleşen sayısı ve başarı sırası (genel kontenjan).",
-    url: `${KOK}/hakkinda/`, inLanguage: "tr", temporalCoverage: `${PUAN_YILLARI[0]}/${PUAN_YILI}`, spatialCoverage: "Türkiye", dateModified: VERI_GUNCELLEME, isAccessibleForFree: true,
-    creator: { "@type": "Organization", name: SITE.name, url: `${KOK}/` }, isBasedOn: "https://www.osym.gov.tr" };
+    url: `${KOK}/hakkinda/`, inLanguage: "tr", temporalCoverage: `${PUAN_YILLARI[0]}/${PUAN_YILI}`, dateModified: VERI_GUNCELLEME, isAccessibleForFree: true,
+    creator: { "@type": "Organization", "@id": `${KOK}/#kurum`, name: SITE.name, url: `${KOK}/` }, isBasedOn: "https://www.osym.gov.tr" };
   return <article className="yazi"><JsonLd veri={ld} /><p className="ust">Künye</p><h1>Hakkında</h1>
     <p>Üniversite Yolu, üniversite adaylarının kalabalık kılavuz tablolarında kaybolmadan kendi sıralamalarına uygun programları bulması için hazırlandı. Üyelik istemez; listen yalnızca senin cihazında durur.</p>
     <h2>Kimin için?</h2>

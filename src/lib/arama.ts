@@ -59,7 +59,12 @@ export interface Sozcuk {
   /** Kısaltmaysa karşılığı */ k: Kisaltma | null;
   /** Yazım hatası düzeltmesiyle eşleştiyse önerilen sözcükler */ duzeltme: string[];
   test: (p: Program) => boolean;
+  /** Fakülte adı dışında (program adı, üniversite, şehir, kod) eşleşiyor mu: yalnız fakülte adından gelenler ayrı gösterilir */
+  adda: (p: Program) => boolean;
 }
+
+/** Fakülte adı çıkarılmış arama metni: program + üniversite + şehir + kod */
+const adMetni = (p: Program) => `${adKismi(p)} ${p.kod}`;
 
 /** Sorgudaki her sözcük: kısaltmaysa (odtü, ceng, tıp…) karşılığıyla, değilse metin içinde aranır; gerekirse yazım toleransı */
 /** Aramayı daraltmayan dolgu sözcükleri ("Ankara'da hemşirelik bölümü"); veride geçmiyorlarsa atlanır */
@@ -90,17 +95,20 @@ export function sozcukler(q: string, veri: readonly Program[] | null): Sozcuk[] 
     const kok = d && !d.hepsi.includes(w0) ? EK.exec(w0)?.[1] : undefined;
     const w = kok && d!.hepsi.includes(kok) ? kok : w0;
     const k = kisaltma(w), kt = kisaltmaTesti(w);
-    if (kt) return { w, k, duzeltme: [], test: kt };
+    if (kt) return { w, k, duzeltme: [], test: kt, adda: kt };
     const es = tamlama(w), esVar = !!es && (!d || d.hepsi.includes(es));
     // Tamlamalı sözcük ("mühendislik") fakülte adında aranmaz: "Mühendislik ve Doğa Bilimleri Fakültesi"ndeki Fizik gelmesin.
     // Sorguda "fakülte" geçiyorsa kullanıcı fakülteyi arıyordur: tüm anahtar
     const alan = esVar && !fakulteAraniyor ? adKismi : (p: Program) => p.ara;
     const duz = esVar ? (p: Program) => alan(p).includes(w) || alan(p).includes(es!) : (p: Program) => p.ara.includes(w);
-    if (!d || w.length < 5 || !/^\p{L}+$/u.test(w)) return { w, k, duzeltme: [], test: duz };
-    if (d.hepsi.includes(w) || esVar) return { w, k, duzeltme: [], test: duz };
+    // Sorguda "fakülte" varsa fakülte adı aranan şeydir: ayrı gösterilmez
+    const adda = fakulteAraniyor ? duz : esVar ? (p: Program) => adMetni(p).includes(w) || adMetni(p).includes(es!) : (p: Program) => adMetni(p).includes(w);
+    if (!d || w.length < 5 || !/^\p{L}+$/u.test(w)) return { w, k, duzeltme: [], test: duz, adda };
+    if (d.hepsi.includes(w) || esVar) return { w, k, duzeltme: [], test: duz, adda };
     const y = yakinlar(w, d);
-    if (!y.length) return { w, k, duzeltme: [], test: duz };
-    return { w, k, duzeltme: y, test: (p: Program) => y.some((x) => p.ara.includes(x)) };
+    if (!y.length) return { w, k, duzeltme: [], test: duz, adda };
+    return { w, k, duzeltme: y, test: (p: Program) => y.some((x) => p.ara.includes(x)),
+      adda: fakulteAraniyor ? (p: Program) => y.some((x) => p.ara.includes(x)) : (p: Program) => y.some((x) => adMetni(p).includes(x)) };
   });
 }
 
