@@ -16,7 +16,7 @@ export function VeriDamgasi({ kaynak, className = "mt-2" }: { kaynak?: string; c
     <p className={`text-xs text-soluk ${className}`} data-veri-damgasi>
       Kaynak: {kaynak ?? `ÖSYM ${PUAN_YILI}-YKS yerleştirme tabloları ve tercih kılavuzu`} · güncelleme{" "}
       <time dateTime={VERI_GUNCELLEME}>{VERI_TARIHI}</time> ·{" "}
-      <Link prefetch={false} href="/hakkinda/" className="underline underline-offset-4">veri kaynakları</Link>
+      <Link prefetch={false} href="/hakkinda/" className="underline decoration-cizgi-alan underline-offset-4 hover:decoration-metin">veri kaynakları</Link>
     </p>
   );
 }

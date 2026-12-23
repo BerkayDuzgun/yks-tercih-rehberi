@@ -129,10 +129,9 @@ export function TercihListesi() {
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button className="btn-ana" onClick={() => window.print()}><Printer size={18} aria-hidden />PDF / Yazdır</button>
-          <button className="btn-sade" onClick={baglantiPaylas}>{baglantiKopya ? <><Check size={18} aria-hidden />Bağlantı kopyalandı</> : <><Link2 size={18} aria-hidden />Bağlantıyı paylaş</>}</button>
+          <button className="btn-sade max-sm:gap-1.5 max-sm:px-2" onClick={baglantiPaylas}>{baglantiKopya ? <><Check size={18} aria-hidden />Bağlantı kopyalandı</> : <><Link2 size={18} aria-hidden />Bağlantıyı paylaş</>}</button>
           <a className="btn-sade" href={`https://wa.me/?text=${encodeURIComponent(metin)}`} target="_blank" rel="noreferrer">WhatsApp<span className="sr-only"> (yeni sekmede açılır)</span></a>
           <button className="btn-sade" onClick={kopyala}>{kopyalandi ? <><Check size={18} aria-hidden />Kopyalandı</> : <><Copy size={18} aria-hidden />Kopyala</>}</button>
-          <button className="btn-sade col-span-2" onClick={() => window.confirm("Listedeki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
         </div>
         <p aria-live="polite" className="mt-2 min-h-5 text-sm text-soluk">{durum}</p>
         {hata && <p role="alert" className="mb-3 border-l-2 border-vurgu pl-3">Program bilgileri yüklenemedi; sayfayı yenile. Listen silinmedi.</p>}
@@ -173,7 +172,9 @@ export function TercihListesi() {
               </li>))}
           </ul> : <p className="mt-2 max-w-prose text-sm">Belirgin bir denge sorunu görünmüyor. Yine de her satıra gerçekten gitmek isteyeceğin bir program yaz.</p>}
         </section>}
-        <p className="mt-4 text-sm text-soluk">Bu bir taslaktır. Resmî tercihini yalnızca ÖSYM Aday İşlemleri Sistemi üzerinden yapabilirsin.</p>
+        {/* Geri dönüşü olmayan eylem listenin altında, eylem düğmelerinden ayrı */}
+        <button className="btn mt-4 px-0 font-medium text-vurgu-metin underline-offset-4 hover:underline" onClick={() => window.confirm("Listedeki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>
+        <p className="mt-2 text-sm text-soluk">Bu bir taslaktır. Resmî tercihini yalnızca ÖSYM Aday İşlemleri Sistemi üzerinden yapabilirsin.</p>
       </div>
       <TercihYazdirma liste={liste} harita={harita} siralar={siralar} />
     </>

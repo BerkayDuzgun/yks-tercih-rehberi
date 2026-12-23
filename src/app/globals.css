@@ -4,7 +4,7 @@
    Durum renkleri: güvenli yeşil, hedef kobalt, iddialı vermilyon; her zaman metinle birlikte. */
 :root {
   --zemin: #f7f6f3; --kart: #ffffff; --metin: #121212; --soluk: #5f5b54; --cizgi: #e2dfd9; --cizgi-alan: #8c877e;
-  --marka: #1d3faf; --marka-zemin: #e8ecf9;
+  --marka: #1d3faf; --marka-zemin: #e8ecf9; --marka-koyu: #14256b;
   --bant: #1d3faf; --bant-derin: #14256b; --bant-metin: #ffffff; --bant-soluk: #c9d3f5; --bant-cizgi: #4a64c2;
   --vurgu: #d9480f; --vurgu-metin: #b13a0a; --vurgu-zemin: #fbede6; --odak: #d9480f;
   --guvenli: #2d6a3e; --hedef: #1d3faf; --surpriz: #b13a0a;
@@ -12,7 +12,7 @@
 }
 :root[data-tema="koyu"] {
   --zemin: #0e1220; --kart: #161b2c; --metin: #f2f0ec; --soluk: #a9afc2; --cizgi: #262d44; --cizgi-alan: #5d6685;
-  --marka: #9db1ff; --marka-zemin: #1a2446;
+  --marka: #9db1ff; --marka-zemin: #1a2446; --marka-koyu: #c3d0ff;
   --bant: #14256b; --bant-derin: #0c1640; --bant-metin: #ffffff; --bant-soluk: #b6c2ee; --bant-cizgi: #33468f;
   --vurgu: #f26b35; --vurgu-metin: #f58a5c; --vurgu-zemin: #2a1a12; --odak: #f26b35;
   --guvenli: #7cc191; --hedef: #9db1ff; --surpriz: #f58a5c;
@@ -21,7 +21,7 @@
 @theme inline {
   --color-zemin: var(--zemin); --color-kart: var(--kart); --color-metin: var(--metin); --color-soluk: var(--soluk);
   --color-cizgi: var(--cizgi); --color-cizgi-alan: var(--cizgi-alan);
-  --color-marka: var(--marka); --color-marka-zemin: var(--marka-zemin);
+  --color-marka: var(--marka); --color-marka-zemin: var(--marka-zemin); --color-marka-koyu: var(--marka-koyu);
   --color-bant: var(--bant); --color-bant-derin: var(--bant-derin); --color-bant-metin: var(--bant-metin); --color-bant-soluk: var(--bant-soluk); --color-bant-cizgi: var(--bant-cizgi);
   --color-vurgu: var(--vurgu); --color-vurgu-metin: var(--vurgu-metin); --color-vurgu-zemin: var(--vurgu-zemin);
   --color-guvenli: var(--guvenli); --color-hedef: var(--hedef); --color-surpriz: var(--surpriz);
@@ -55,24 +55,29 @@
   input.bg-white:-webkit-autofill { -webkit-text-fill-color: #121212; caret-color: #121212; box-shadow: 0 0 0 1000px #fff inset; }
 }
 @layer components {
-  /* Düğmeler: dolu mürekkep (birincil) ve çizgili (ikincil); ikisi de ≥44 px */
+  /* Düğmeler: dolu kobalt (birincil eylem) ve çizgili (ikincil); ikisi de ≥44 px. Kontrast: zemin rengi yazı kobalt üstünde ≥8:1 (iki tema) */
   .btn, .btn-ana, .btn-sade { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-kose px-4 text-sm font-semibold; }
-  .btn-ana { @apply bg-metin text-zemin hover:bg-vurgu-metin; }
+  .btn-ana { @apply bg-marka text-zemin hover:bg-marka-koyu; }
+  /* Seçili durum (çip, görünüm, oturum): eylemden ayrı; açık kobalt zemin + kobalt kenar ve yazı (≥7:1) */
+  .secim { @apply bg-marka-zemin text-marka; box-shadow: inset 0 0 0 1.5px var(--marka); }
   .btn-sade { @apply border border-cizgi-alan bg-transparent text-metin hover:border-metin; }
   .alan { @apply min-h-12 w-full rounded-kose border border-cizgi-alan bg-kart px-3 text-metin; }
   /* Seçim çipi: hap yağmuru değil, ince çizgili köşeli etiket */
   .hap { @apply inline-flex min-h-11 shrink-0 items-center gap-1 rounded-kose border border-cizgi px-3 text-sm font-medium; }
-  .hap[aria-pressed="true"] { @apply border-metin bg-metin text-zemin; }
+  .hap[aria-pressed="true"] { @apply border-marka bg-marka-zemin text-marka; box-shadow: inset 0 0 0 .5px var(--marka); }
   /* Sayılar: sıra, puan, kontenjan, kod */
   .rakam { @apply font-mono tabular-nums tracking-tight whitespace-nowrap; overflow-wrap: normal; }
   /* Küçük üst başlık (etiket) */
   .ust { @apply font-mono text-[11px] font-medium tracking-[.08em] text-soluk uppercase; }
-  .yazi { @apply mx-auto max-w-2xl px-4 py-8 leading-relaxed; }
+  /* Okuma sütunu ~72 karakter (40rem - iç boşluk) */
+  .yazi { @apply mx-auto max-w-[40rem] px-4 py-8 leading-relaxed; }
   .yazi h1 { @apply mb-4 text-3xl font-extrabold; }
   .yazi h2 { @apply mt-8 mb-2 border-t border-cizgi pt-6 text-xl font-bold; }
   .yazi p, .yazi ul { @apply mb-3; }
   .yazi ul { @apply list-disc pl-5; }
-  .yazi a { @apply font-medium underline decoration-vurgu decoration-2 underline-offset-4; }
+  .yazi h3 { @apply mt-5 mb-1 font-semibold; }
+  /* Kırıntı yolu her sayfada aynı görünür (Kirinti): yazı bağlantısı biçimi ona uygulanmaz */
+  .yazi a:not(nav a) { @apply font-medium underline decoration-vurgu decoration-2 underline-offset-4; }
 }
 dialog { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 88dvh; border-radius: 8px 8px 0 0; background: var(--kart); color: var(--metin); padding: 0; border-top: 1px solid var(--cizgi); }
 dialog::backdrop { background: rgb(18 18 18 / .55); }
@@ -118,7 +123,8 @@ dialog :focus-visible { outline-offset: -3px; }
   /* white-space normal: tarayıcı yazısı büyütülünce sütun etiketi hücreden taşmasın, alt satıra insin */
   .tp tbody td { display: flex; flex-direction: column; justify-content: center; text-align: left; border: 0; padding: .125rem 0; white-space: normal; overflow-wrap: anywhere; }
   .tp td::before { font: 500 .6875rem/1.3 var(--font-archivo), system-ui, sans-serif; color: var(--soluk); }
-  .tp td:nth-child(2) { grid-column: span 2; overflow-wrap: normal; } .tp td:nth-child(2)::before { content: var(--s1); }
+  /* Kod ve "Ayrıntı" bağlantısı tam satır: metin bölünmez; altında altı değer 3×2 düzenli ızgara */
+  .tp td:nth-child(2) { grid-column: 1 / -1; overflow-wrap: normal; } .tp td:nth-child(2)::before { content: var(--s1); }
   .tp td:nth-child(3)::before { content: var(--s2); } .tp td:nth-child(4)::before { content: var(--s3); }
   .tp td:nth-child(5)::before { content: var(--s4); } .tp td:nth-child(6)::before { content: var(--s5); }
   .tp td:nth-child(7)::before { content: var(--s6); } .tp td:nth-child(8)::before { content: var(--s7); }

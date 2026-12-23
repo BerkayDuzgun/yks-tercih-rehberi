@@ -18,7 +18,7 @@ export function Kirinti({ yol }: { yol: [ad: string, adres: string][] }) {
       <JsonLd veri={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: tam.map(([name, a], i) => ({ "@type": "ListItem", position: i + 1, name, item: KOK + a })) }} />
       <nav aria-label="Kırıntı yolu" className="yazdirma text-sm text-soluk"><ol className="flex flex-wrap items-center gap-x-2">
         {tam.map(([ad, a], i) => <li key={a} className="flex items-center gap-2">{i > 0 && <span aria-hidden>/</span>}
-          {i < tam.length - 1 ? <Link href={a} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4">{ad}</Link> : <span aria-current="page">{ad}</span>}</li>)}
+          {i < tam.length - 1 ? <Link href={a} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center underline decoration-cizgi-alan underline-offset-4 hover:decoration-metin">{ad}</Link> : <span aria-current="page">{ad}</span>}</li>)}
       </ol></nav>
     </>
   );

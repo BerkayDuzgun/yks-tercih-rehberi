@@ -330,7 +330,7 @@ export function Hesaplayici() {
           <div className="mb-3 grid grid-cols-3 overflow-hidden rounded-kose border border-cizgi lg:hidden" role="group" aria-label="Oturum">
             {oturumlar.map((o) => (
               <button key={o.id} aria-pressed={oturum === o.id} onClick={() => setOturum(o.id)}
-                className={`min-h-12 px-1 text-sm font-bold ${oturum === o.id ? "bg-metin text-zemin" : "bg-kart"}`}>
+                className={`min-h-12 px-1 text-sm font-bold ${oturum === o.id ? "secim" : "bg-kart"}`}>
                 {o.ad} <span className="block font-mono text-[11px] font-medium opacity-80">{netYaz(toplamNet(o.bolumler))} net</span>
               </button>))}
           </div>

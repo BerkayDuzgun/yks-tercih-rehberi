@@ -414,7 +414,7 @@ export function Kesif() {
               {cipler.map((c) => (
                 <button key={c.etiket} type="button" aria-label={c.etiket} onClick={c.yap}
                   className={`hap border-white/70 text-white hover:bg-white/10 ${GIRIS}`}>{c.ad}<X size={15} aria-hidden /></button>))}
-              <button type="button" className="btn shrink-0 px-2 font-medium text-white underline underline-offset-4" onClick={sifirla} disabled={!temizlenecek}>Arama ve filtreleri sıfırla</button>
+              <button type="button" className="btn shrink-0 px-2 font-medium text-white underline underline-offset-4 disabled:invisible" onClick={sifirla} disabled={!temizlenecek}>Arama ve filtreleri sıfırla</button>
             </div>
           </div>
         </div>
@@ -456,7 +456,7 @@ export function Kesif() {
               <div role="group" aria-labelledby={gorunumId} className="flex overflow-hidden rounded-kose border border-cizgi-alan">
                 {([["kart", "Kart", LayoutList], ["tablo", "Tablo", Table2]] as const).map(([v, ad, Ikon]) => (
                   <button key={v} type="button" aria-pressed={d.gorunum === v} onClick={() => setD((x) => ({ ...x, gorunum: v }))}
-                    className={`flex min-h-11 min-w-11 items-center gap-1.5 px-3 text-sm font-semibold first:border-r first:border-cizgi-alan ${d.gorunum === v ? "bg-metin text-zemin" : "hover:bg-vurgu-zemin"}`}>
+                    className={`flex min-h-11 min-w-11 items-center gap-1.5 px-3 text-sm font-semibold first:border-r first:border-cizgi-alan ${d.gorunum === v ? "secim" : "hover:bg-vurgu-zemin"}`}>
                     <Ikon size={16} aria-hidden /><span className="max-sm:sr-only">{ad}</span></button>))}
               </div>
             </div>

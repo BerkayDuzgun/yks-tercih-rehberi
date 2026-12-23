@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeftRight, Check, Link2, Plus, Share2 } from "lucide-react";
+import { ArrowLeftRight, Check, Plus, Share2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Olasilik, type Program, yeniEtiketi } from "@/lib/data";
 import { ayrintiAdresi } from "@/lib/ayrintiUrl";
@@ -125,9 +125,9 @@ function Eylemler({ p }: { p: Program }) {
           {listede ? <><Check size={18} aria-hidden />Listende</> : <><Plus size={18} aria-hidden />Listeye ekle</>}</button>
         <button className="btn-sade col-span-2 sm:col-span-1" aria-pressed={kiyasta} onClick={kiyas1}>
           <ArrowLeftRight size={18} aria-hidden />{kiyasta ? "Karşılaştırmada" : "Karşılaştırmaya ekle"}</button>
-        <button className="btn-sade" onClick={kopyala}>
-          {kopyalandi ? <><Check size={18} aria-hidden />Kopyalandı</> : <><Link2 size={18} aria-hidden />Bağlantıyı kopyala</>}</button>
-        <button className="btn-sade" onClick={paylas}><Share2 size={18} aria-hidden />Paylaş</button>
+        {/* Paylaş: paylaşım menüsü yoksa bağlantıyı kopyalar (tek düğme, telefonda satır bölünmez) */}
+        <button className="btn-sade col-span-2 sm:col-span-1" onClick={paylas}>
+          {kopyalandi ? <><Check size={18} aria-hidden />Bağlantı kopyalandı</> : <><Share2 size={18} aria-hidden />Paylaş</>}</button>
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm text-soluk">{durum}</p>
     </>
