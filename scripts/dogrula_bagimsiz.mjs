@@ -624,7 +624,7 @@ async function main() {
   const metinsiz = [...kullanilanKosul].filter((k) => !kosullar.has(k)).sort((a, b) => a - b);
   // Koşul metinleri: kosullar.json ile PDF'ten okunan metin, boşluk ve tırnak biçimi dışında birebir
   const KOSUL_JSON = JSON.parse(fs.readFileSync(path.join(PUB, "kosullar.json"), "utf8"));
-  const kz = (x) => String(x).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, "").toLocaleUpperCase("tr");
+  const kz = (x) => String(x).replace(/([uUoO])\u00a8/g, (_, h) => ({ u: "ü", U: "Ü", o: "ö", O: "Ö" })[h]).replace(/([üÜöÖ])\u00a8/g, "$1").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, "").toLocaleUpperCase("tr");
   let kosulMetinEsit = 0;
   for (const [n, metin] of Object.entries(KOSUL_JSON)) {
     const p = kosullar.get(+n);

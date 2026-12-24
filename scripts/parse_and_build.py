@@ -158,7 +158,16 @@ def conditions(year: int) -> dict:
             cur = None
         elif cur is not None:
             out[cur].append(x)
-    return {k: re.sub(r"\s+", " ", " ".join(v)) for k, v in out.items() if v}
+    return {k: noktali(re.sub(r"\s+", " ", " ".join(v))) for k, v in out.items() if v}
+
+
+def noktali(s: str) -> str:
+    """PDF metin katmanında bazı ü/ö harfleri "u" + ayrık "¨" (U+00A8) olarak gelir: "yu¨ru¨tu¨len" → "yürütülen".
+    Anlam değişmez; yalnız harfin kodlaması düzelir. Zaten noktalı harften sonra gelen fazla "¨" atılır."""
+    s = re.sub(r"([uUoO])\u00a8", lambda m: {"u": "ü", "U": "Ü", "o": "ö", "O": "Ö"}[m[1]], s)
+    s = re.sub(r"([üÜöÖ])\u00a8", r"\1", s)
+    assert "\u00a8" not in s, f"çözülmemiş ayrık iki nokta: {s[max(0, s.index(chr(0xa8)) - 20):s.index(chr(0xa8)) + 5]}"
+    return s
 
 
 PROVINCES = set("""Adana Adıyaman Afyonkarahisar Ağrı Aksaray Amasya Ankara Antalya Ardahan Artvin Aydın Balıkesir

@@ -19,3 +19,14 @@ test("Güvenli yoksa eski uyarılar aynen", () => {
   assert.deepEqual(kodlar([g(1, 40000), g(2, 45000)]), ["hepsi-ustte"]);
   assert.deepEqual(kodlar([g(1, 40000), g(2, 52000)]), ["guvenli-yok"]);
 });
+
+test("Güvenli tercihin altında kalan Hedef / İddialı tercih uyarı verir; doğru sırada not yok", () => {
+  // aday 50.000: 60.000 Güvenli, 50.000 Hedef, 40.000 İddialı
+  assert.deepEqual(kodlar([g(1, 40000), g(2, 50000), g(3, 60000)]), []);
+  const n = dengeAnalizi([g(1, 40000), g(2, 60000), g(3, 50000), g(4, 70000)]);
+  assert.deepEqual(n.map((x) => x.kod), ["sira-ters"]);
+  assert.equal(n[0].derece, "uyari");
+  assert.match(n[0].baslik, /^3\. tercihin Güvenli/);
+  assert.match(n[0].metin, /2\. tercihin Güvenli/);
+  assert.match(dengeAnalizi([g(1, 60000), g(2, 50000), g(3, 40000)])[0].baslik, /^2\. ve 3\. tercihlerin/);
+});

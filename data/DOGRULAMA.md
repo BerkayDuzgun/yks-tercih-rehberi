@@ -1,12 +1,12 @@
 # Veri doğrulaması (bağımsız ikinci ayrıştırıcı)
 
 - **Tarih:** 2026-12-21
-- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 10.1 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
-- **Program verisi:** 21493 kayıt, karşılaştırılan sayısal alan **404890**, fark **0**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (42986 metin alanı).
+- **Komut:** `node scripts/dogrula_bagimsiz.mjs` (Node 22.20.0; bu çalıştırma 29.4 sn). Sıra hata payı testi: `node --test tests/sira_hata.test.mjs`.
+- **Program verisi:** 21493 kayıt, karşılaştırılan sayısal alan **404900**, fark **0**. Ayrıca her kaydın puan türü ve program adı ham satırla eşlendi (42986 metin alanı).
 - **Koşul metinleri:** kosullar.json'daki 194 metnin 194'i kılavuz PDF'inden okunan metinle harf harf aynı (yalnızca boşluk, satır sonu ve tırnak biçimi yok sayıldı; sayfa numarası ve tekrarlanan üst başlık ayıklandı).
 - **Kimlik alanları:** üniversite adı 21493, üniversite türü 21493, fakülte/yüksekokul 21493 kayıtta ham sütunla (büyük harf, tr) birebir. Şehir ham dosyada ayrı sütun değildir; üniversite adındaki parantezden ya da adın ilk sözcüğünden okunur. Addan çıkmayan ve elle eşlenen: GEBZE TEKNİK ÜNİVERSİTESİ → Kocaeli; TÜRK-JAPON BİLİM VE TEKNOLOJİ ÜNİVERSİTESİ → İstanbul (scripts/parse_and_build.py CITY_FIX; üniversitelerin merkez illeri).
 - **hesap.json:** karşılaştırılan alan **564**, fark **0**.
-- **Toplam:** 405454 alan, 0 fark.
+- **Toplam:** 405464 alan, 0 fark.
 - Kayıtlarda kullanılan 194 koşul numarasının 194 tanesinin metni kılavuz PDF'inde bağımsız olarak bulundu; 16 koşulda başarı sırası barajı var (Bk. 143: 250 bin, Bk. 144: 300 bin, Bk. 147: 80 bin, Bk. 148: 100 bin, Bk. 150: 300 bin, Bk. 155: 50 bin, Bk. 162: 100 bin, Bk. 191: 100 bin, Bk. 215: 300 bin, Bk. 216: 225 bin, Bk. 217: 150 bin, Bk. 255: 50 bin, Bk. 307: 130 bin, Bk. 309: 50 bin, Bk. 322: 50 bin, Bk. 349: 40 bin).
 
 ## Yöntem
@@ -22,9 +22,9 @@ Yayımlanan dosyalar (`public/data/{tyt,say,ea,soz,dil}.json`, `hesap.json`) ham
 
 Sütunlar sabit indeksle değil başlık metniyle bulundu ("Genel Kontenjan", "En Küçük Puan", "2025-YKS Başarı Sırası" …). Sayı kuralı: hücre sayıysa kendisi; metinse yalnızca `123` / `123,45` biçimi; başka her şey `null`. Karşılaştırma tam eşitliktir (ondalıklı puanlarda tolerans yok).
 
-Alan dağılımı: kont 59485, yer 59485, min 59485, max 59485, sira 21493, sure 21493, baraj 21493, kosul 21493, yeni 21493, yilSirasi 59485.
+Alan dağılımı: kont 59487, yer 59487, min 59487, max 59487, sira 21493, sure 21493, baraj 21493, kosul 21493, yeni 21493, yilSirasi 59487.
 
-Geçmiş yıl bağlanmayan kayıtlar (yayımlanan dosyada o yıl yok ama ham dosyada aynı kod var; `parse_and_build.py` adı/puan türü değiştiği için bilerek bağlamıyor): 2025: 6, 2024: 30. Bunlardan puan türü değişen: 17. Fark sayılmadı.
+Geçmiş yıl bağlanmayan kayıtlar (yayımlanan dosyada o yıl yok ama ham dosyada aynı kod var; `parse_and_build.py` adı/puan türü değiştiği için bilerek bağlamıyor): 2025: 4, 2024: 30. Bunlardan puan türü değişen: 17. Fark sayılmadı.
 
 2026-YKS puan tablolarında olup yayımlanan dosyalarda olmayan kod: 0.
 

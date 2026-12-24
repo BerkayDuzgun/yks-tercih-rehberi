@@ -16,7 +16,7 @@ const DENGE = {
 
 export type DengeNotu = {
   /** Kararlı anahtar: React listesi ve testler için */
-  kod: "baraj" | "hepsi-ustte" | "guvenli-yok" | "hepsi-guvenli" | "hepsi-geride" | "sira-yok";
+  kod: "baraj" | "hepsi-ustte" | "guvenli-yok" | "hepsi-guvenli" | "sira-ters" | "hepsi-geride" | "sira-yok";
   /** "uyari": listeyi gerçekten etkileyen durum; "bilgi": hesaplanamayan ya da dikkat isteyen durum */
   derece: "uyari" | "bilgi";
   baslik: string;
@@ -81,6 +81,19 @@ export function dengeAnalizi(girdi: DengeGirdisi[]): DengeNotu[] {
       kod: "hepsi-guvenli", derece: "bilgi",
       baslik: "Tercihlerinin tamamı Güvenli",
       metin: "Listendeki her programda geçen yıl son yerleşen aday senden belirgin biçimde gerideydi. Yerleşme ihtimalin yüksek; ama sıranın yetebileceği daha üstteki programları hiç denememiş olursun. Gerçekten gitmek istiyorsan listenin başına birkaç Hedef ya da İddialı program eklemeyi düşün.",
+    });
+  }
+
+  // 2c) Sıra: yerleştirme listeyi yukarıdan okur ve yetilen ilk programda durur; Güvenli bir tercihin altındaki
+  // Hedef / İddialı tercihe, o Güvenli'ye yerleşilirse hiç sıra gelmez
+  const ilkGuvenli = degerli.find((g) => g.o === "guvenli");
+  const altta = ilkGuvenli ? degerli.filter((g) => g.no > ilkGuvenli.no && (g.o === "hedef" || g.o === "surpriz")) : [];
+  if (ilkGuvenli && altta.length) {
+    const tek = altta.length === 1;
+    notlar.push({
+      kod: "sira-ters", derece: "uyari",
+      baslik: `${sirala(altta.map((g) => g.no))} ${tek ? "tercihin" : "tercihlerin"} Güvenli bir tercihin altında`,
+      metin: `Yerleştirme listeni yukarıdan aşağı okur ve sıranın yettiği ilk programda durur. ${ilkGuvenli.no}. tercihin Güvenli: oraya yerleşirsen altındaki ${tek ? "Hedef / İddialı programa" : "Hedef / İddialı programlara"} hiç sıra gelmez. ${tek ? "Bu programı" : "Bu programları"} daha çok istiyorsan Güvenli tercihlerinin üstüne taşı.`,
     });
   }
 

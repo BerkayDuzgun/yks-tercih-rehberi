@@ -136,7 +136,7 @@ function Secenekler<T extends string | number>({ baslik, hepsi, secili, sec, yaz
   return (
     <Bolum baslik={baslik}>{hepsi.map(([x, n]) => (
       <button key={x} type="button" className="hap" aria-pressed={secili.includes(x)} onClick={() => sec(x)}>
-        {yazi ? yazi(x) : x}<span className="rakam text-xs font-normal opacity-75">{" "}{sayi(n)}</span></button>))}
+        {yazi ? yazi(x) : x}<span className="rakam text-xs font-normal opacity-75 [[aria-pressed=true]>&]:opacity-100">{" "}{sayi(n)}</span></button>))}
     </Bolum>
   );
 }
@@ -193,7 +193,7 @@ function FiltreFormu({ f, guncelle, veri }: { f: Filtre; guncelle: (d: Partial<F
       <Bolum baslik="Dolmayan / yeni açılan" not="Kontenjanı dolmayan programlarda taban rekabetle oluşmaz; bu programlar her sıralamada sona alınır.">
         {([["goster", "Göster"], ["gizle", "Gizle"], ["yalniz", "Yalnızca bunlar"]] as const).map(([v, ad]) => (
           <button key={v} type="button" className="hap" aria-pressed={f.dol === v} onClick={() => guncelle({ dol: v })}>
-            {ad}<span className="rakam text-xs font-normal opacity-75">{" "}{sayi(dolSay[v])}</span></button>))}
+            {ad}<span className="rakam text-xs font-normal opacity-75 [[aria-pressed=true]>&]:opacity-100">{" "}{sayi(dolSay[v])}</span></button>))}
       </Bolum>
     </div>
   );
@@ -359,7 +359,8 @@ export function Kesif() {
   ];
   const temizlenecek = cipler.length > 0 || !!f.q.trim() || f.aralik === "tumu";
   const yorum = sozcukler(f.q, veri);
-  const acilimlar = yorum.filter((x) => x.k);
+  // Açılım yalnız bir şey anlatıyorsa gösterilir: "tıp" → "Tıp" gibi kendisine eşit açılım ("Tıp = Tıp") gizlenir
+  const acilimlar = yorum.filter((x) => x.k && !(x.k.adlar.length === 1 && sade(x.k.adlar[0]!) === sade(x.k.kisa)));
   const duzeltmeler = yorum.filter((x) => x.duzeltme.length);
   const ac = (p: Program) => ayrintiAc(p.kod);
   const listedekiler = useMemo(() => new Set(listeK.map((x) => x.kod)), [listeK]);
