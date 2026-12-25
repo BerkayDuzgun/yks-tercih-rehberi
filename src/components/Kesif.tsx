@@ -411,7 +411,9 @@ export function Kesif() {
               {[...acilimlar.map((x) => `${x.k!.kisa} = ${x.k!.adlar.join(" veya ")}`),
                 ...duzeltmeler.map((x) => `“${x.w}” için aranan: ${x.duzeltme.slice(0, 3).join(", ")}`)].join(" · ")}</p>}
             <div className="relative -mx-4 mt-2 flex items-center gap-2 overflow-x-auto px-4 md:mx-0 md:mt-3 md:flex-wrap md:overflow-visible md:px-0">
-              <span className="shrink-0 pr-1 text-sm text-bant-soluk"><b className="rakam text-white">{veri ? sayi(sonuc.length) : "…"}</b> sonuç</span>
+              <span className="shrink-0 pr-1 text-sm text-bant-soluk"><b className="rakam text-white">{veri ? sayi(sonuc.length) : "…"}</b> sonuç
+                {/* Telefonda sıra varken özet şeridi gizlenir (globals.css): dağılım burada, aynı satırda */}
+                {veri && sira && <span className="md:hidden" data-dagilim>: <b className="rakam text-white">{sayi(ozet.guvenli)}</b> güvenli, <b className="rakam text-white">{sayi(ozet.hedef)}</b> hedef, <b className="rakam text-white">{sayi(ozet.surpriz)}</b> iddialı</span>}</span>
               {cipler.map((c) => (
                 <button key={c.etiket} type="button" aria-label={c.etiket} onClick={c.yap}
                   className={`hap border-white/70 text-white hover:bg-white/10 ${GIRIS}`}>{c.ad}<X size={15} aria-hidden /></button>))}
@@ -439,7 +441,9 @@ export function Kesif() {
           </div>
           <div id="sonuclar" className="flex scroll-mt-32 flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-metin pb-3 md:scroll-mt-4">
             <div className="min-w-0">
-              <p aria-live="polite" className="text-sm leading-8">{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sinir >= 0 ? ayrim.ad.length : sonuc.length)}</b> program{sinir >= 0 && <span className="text-soluk"> + <span className="rakam">{sayi(ayrim.fakulte.length)}</span> benzer</span>}</> : hata ? "" : "Yükleniyor…"}</p>
+              {/* Sonuç sayısı arama satırında zaten görünür: burada yalnız benzer sonuç varken görünür, yoksa ekran okuyucu için */}
+              <p aria-live="polite" className={`text-sm leading-8 ${sinir >= 0 ? "" : "sr-only"}`}>{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sinir >= 0 ? ayrim.ad.length : sonuc.length)}</b> program{sinir >= 0 && <span className="text-soluk"> + <span className="rakam">{sayi(ayrim.fakulte.length)}</span> benzer</span>}</> : hata ? "" : "Yükleniyor…"}</p>
+              <p className="max-w-md text-xs text-soluk" data-yil-notu>Taban puanları {PUAN_YILI}, başarı sıraları {SIRA_YILI} yılına ait; {PUAN_YILI} sıraları bir sonraki tercih kılavuzunda yayımlanır.</p>
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>
             </div>
             <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
@@ -465,11 +469,11 @@ export function Kesif() {
           {/* Sıra satırı için yer: sırası kayıtlı kullanıcıda boyamadan önce ayrılır (globals.css, html[data-sira]); hidrasyonda kayma olmaz */}
           <div data-aralik className="pt-3 empty:pt-0">
           {sira && f.aralik === "akilli" && <p className="border-l-2 border-vurgu pl-3 text-sm">
-            {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar.{" "}
-            {gizli && <>Baraj dışı <b className="rakam">{sayi(gizli.n)}</b> program ({gizli.barajlar.length > 2 ? `ilk ${sayi(gizli.barajlar[0])} – ${sayi(gizli.barajlar.at(-1))}` : `ilk ${gizli.barajlar.map(sayi).join(", ")}`}) gizli. </>}
+            {SIRA_YILI} son sırası <b className="rakam">{sayi(araligi(sira)[0])} – {sayi(araligi(sira)[1])}</b> olan ve barajını geçtiğin programlar<span className="md:hidden">; taban puanları {PUAN_YILI} yılına ait</span>.{" "}
+            {gizli && <>Baraj dışı <b className="rakam">{sayi(gizli.n)}</b> program<span className="max-md:hidden"> ({gizli.barajlar.length > 2 ? `ilk ${sayi(gizli.barajlar[0])} – ${sayi(gizli.barajlar.at(-1))}` : `ilk ${gizli.barajlar.map(sayi).join(", ")}`})</span> gizli. </>}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "tumu" })}>Tümünü göster</button></p>}
           {sira && f.aralik === "tumu" && <p className="border-l-2 border-cizgi-alan pl-3 text-sm" data-tumu>
-            Sıran ne olursa olsun bütün {pt} programları gösteriliyor.{" "}
+            Sıran ne olursa olsun bütün {pt} programları gösteriliyor<span className="md:hidden">; sıralar {SIRA_YILI}, taban puanları {PUAN_YILI} yılına ait</span>.{" "}
             <button className="-my-3 min-h-11 font-semibold text-vurgu-metin underline underline-offset-4" onClick={() => guncelle({ aralik: "akilli" })}>Yalnızca sana uygun olanlara dön</button></p>}
           </div>
           {/* "Tam burslu" = ÖSYM "Burslu" etiketi; ücretsiz devlet programları ayrı (kaynak denetimi: 2026 tercih kılavuzu s.564) */}

@@ -160,7 +160,7 @@ a:active, button:active { opacity: .75; }
 html[data-onay] [data-cerez-bandi] { display: none; }
 
 /* Ana sayfa ipucu: telefonda sıra girilmişse ilk ekran sonuçlara kalır (html[data-sira] layout betiğinde boyamadan önce kurulur) */
-@media (max-width: 767px) { html[data-sira] [data-ipucu] { display: none; } }
+@media (max-width: 767px) { html[data-sira] [data-ipucu], html[data-sira] [data-ozet-seridi], html[data-sira] [data-yil-notu] { display: none; } }
 
 /* Özet şeridinin yüksekliği dar ekranda baştan ayrılır (iki-üç satıra sarar; yüklenince ya da sayılar değişince kayma olmasın).
    Ölçülen dolu yükseklikler: sıralı <490px 61px; sırasız <430px 81px, 430–519px 61px; daha genişte tek satır (44px). */

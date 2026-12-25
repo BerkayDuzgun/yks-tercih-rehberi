@@ -17,7 +17,7 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
       <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
         {yukleniyor ? <span>Programlar yükleniyor…</span>
           : sira ? <>
-            <span className="whitespace-nowrap">Sıralamanla <Sayac n={ozet.toplam} className="text-white" /> program</span>
+            {/* Toplam arama satırında yazıyor; burada yalnız dağılım (toplamı tutar) */}
             {parca(ozet.guvenli, "güvenli", "bg-[#7cc191]")}
             {parca(ozet.hedef, "hedef", "bg-[#c9d3f5]")}
             {parca(ozet.surpriz, OLASILIK.surpriz.ad.toLocaleLowerCase("tr"), "bg-[#f58a5c]")}
@@ -26,7 +26,7 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
             {ozet.sirasiz > 0 && parca(ozet.sirasiz, `${SIRA_YILI} sırası yok`, "bg-transparent border border-bant-soluk")}
           </>
           : <>
-            <span className="whitespace-nowrap"><Sayac n={ozet.toplam} className="text-white" /> {pt} programı</span>
+            {/* Program sayısı arama satırında yazıyor; burada yalnız yönlendirme */}
             <span>Sıralamanı yaz; güvenli, hedef ve iddialı olanları sayalım.</span>
           </>}
       </div>

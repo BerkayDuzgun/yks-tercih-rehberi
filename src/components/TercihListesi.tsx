@@ -43,7 +43,9 @@ export function TercihListesi() {
   const dagilim: Record<Olasilik, number> = { surpriz: 0, hedef: 0, guvenli: 0, baraj: 0 };
   for (const k of liste) { const p = harita?.get(k.kod), o = p && olasilik(p, sira(k)); if (o) dagilim[o]++; }
   const bilinen = dagilim.surpriz + dagilim.hedef + dagilim.guvenli + dagilim.baraj;
-  const notlar = harita ? dengeAnalizi(liste.map((k, i) => ({ no: i + 1, pt: k.pt, p: harita.get(k.kod), aday: sira(k) }))) : [];
+  // 1-2 tercihte denge yorumu anlamsız: yalnız kesin baraj notu kalır
+  const azListe = liste.length < 3;
+  const notlar = (harita ? dengeAnalizi(liste.map((k, i) => ({ no: i + 1, pt: k.pt, p: harita.get(k.kod), aday: sira(k) }))) : []).filter((n) => !azListe || n.kod === "baraj");
 
   // Bağlantı yalnızca program kodlarını ve sırasını taşır (lib/paylasim.ts); başarı sırası ya da puan eklenmez
   const baglanti = `${KOK}/tercihlerim/?${PAYLASIM_PARAMETRESI}=${listeKodla(liste)}`;
@@ -170,7 +172,8 @@ export function TercihListesi() {
                 <p className="leading-snug font-semibold">{n.baslik}</p>
                 <p className="mt-1 max-w-prose text-sm text-soluk">{n.metin}{n.puanTuru && <> <Link className="inline-flex min-h-11 items-center font-medium text-metin underline decoration-vurgu decoration-2 underline-offset-4" href={`/?pt=${encodeURIComponent(n.puanTuru)}`}>{n.puanTuru} sıranı gir</Link></>}</p>
               </li>))}
-          </ul> : <p className="mt-2 max-w-prose text-sm">Belirgin bir denge sorunu görünmüyor. Yine de her satıra gerçekten gitmek isteyeceğin bir program yaz.</p>}
+          </ul> : !azListe && <p className="mt-2 max-w-prose text-sm">Belirgin bir denge sorunu görünmüyor. Yine de her satıra gerçekten gitmek isteyeceğin bir program yaz.</p>}
+          {azListe && <p className="mt-2 max-w-prose text-sm" data-az-liste>Denge yorumu için en az 3 tercih ekle.</p>}
         </section>}
         {/* Geri dönüşü olmayan eylem listenin altında, eylem düğmelerinden ayrı */}
         <button className="btn mt-4 px-0 font-medium text-vurgu-metin underline-offset-4 hover:underline" onClick={() => window.confirm("Listedeki tüm tercihler silinsin mi?") && yaz("liste", [])}><Trash2 size={18} aria-hidden />Listeyi sil</button>

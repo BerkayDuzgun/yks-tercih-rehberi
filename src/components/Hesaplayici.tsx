@@ -40,6 +40,10 @@ type PuanCinsi = "yer" | "ham";
 type Oturum = "tyt" | "ayt" | "ydt";
 type AytAlan = "hepsi" | "SAY" | "EA" | "SÖZ";
 const AYT_ALANLARI: [AytAlan, string][] = [["hepsi", "Tüm testler"], ["SAY", "Sayısal"], ["EA", "Eşit ağırlık"], ["SÖZ", "Sözel"]];
+/** Seçili alanın (ya da puan türünün) kitapçıkları önce: SAY'da Matematik ve Fen; sıra kılavuz sırasıyla korunur */
+const aytSirala = (b: Bolum[], alan: Exclude<AytAlan, "hepsi"> | null) => (alan ? [...b].sort((x, y) => Number(!x.testler.some((k) => TESTLER[alan].includes(k))) - Number(!y.testler.some((k) => TESTLER[alan].includes(k)))) : b);
+/** Bu teste doğru ya da yanlış girildi mi */
+const girildi = (dy: Durum["dy"], k: string) => { const x = dy[k]; return !!x && (x[0] > 0 || x[1] > 0); };
 interface Durum {
   mod: Mod; pt: PuanTuru; puanlar: Partial<Record<PuanTuru, string>>; cins: PuanCinsi; dip: string; once: boolean;
   dy: Record<string, [number, number]>; dil: string; hedef: string;
@@ -132,11 +136,22 @@ function PuanYazisi({ p, aralik, veri }: { p: number | null; aralik?: [number, n
 export function Hesaplayici() {
   const { v, hata } = useHesapVerisi();
   const [d, setD] = useUrlDurum<Durum>(VARSAYILAN, KODLAYICI);
-  const g = (x: Partial<Durum>) => setD((o) => ({ ...o, ...x }));
+  // İşlev verilirse güncel durumdan hesaplanır: hızlı art arda girişte eski durumun üstüne yazılmaz
+  type Yama = Partial<Durum> | ((o: Durum) => Partial<Durum>);
+  const g = (x: Yama) => setD((o) => ({ ...o, ...(typeof x === "function" ? x(o) : x) }));
   const [kopya, setKopya] = useState(false);
   const [oturum, setOturum] = useState<Oturum>("tyt");
   // AYT kitapçığında yalnızca seçilen alanın testleri (girilmiş değer varsa test gizlenmez)
   const [alan, setAlan] = useState<AytAlan>("hepsi");
+  // Sonuç alanı ekranda değilken (netleri girerken) altta yapışkan kısa özet
+  const [sonucGorunur, setSonucGorunur] = useState(true);
+  useEffect(() => {
+    const el = document.getElementById("sonuc-alani");
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setSonucGorunur(!!e && (e.isIntersecting || e.boundingClientRect.top < 0)));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const denemeler = useDenemeler();
   const liste = useListe();
   const { harita } = useKayitlar(liste);
@@ -246,7 +261,7 @@ export function Hesaplayici() {
   // Oturum bölümleri: TYT, AYT (kitapçıklar), YDT (seçilen dil)
   const oturumlar: { id: Oturum; ad: string; bolumler: Bolum[] }[] = [
     { id: "tyt", ad: "TYT", bolumler: bolumler.filter((b) => b.testler.every((k) => k.startsWith("tyt_"))) },
-    { id: "ayt", ad: "AYT", bolumler: bolumler.filter((b) => b.testler.every((k) => k.startsWith("ayt_"))) },
+    { id: "ayt", ad: "AYT", bolumler: aytSirala(bolumler.filter((b) => b.testler.every((k) => k.startsWith("ayt_"))), alan !== "hepsi" ? alan : (["SAY", "EA", "SÖZ"] as const).find((x) => x === d.pt) ?? null) },
     { id: "ydt", ad: "YDT", bolumler: bolumler.filter((b) => b.testler.includes(d.dil)) },
   ];
   const toplamNet = (bs: Bolum[]) => bs.flatMap((b) => b.testler).reduce((s, k) => s + (netler[k]?.net ?? 0), 0);
@@ -256,11 +271,11 @@ export function Hesaplayici() {
   const diplomaAlani = (bant: boolean) => (
     <div className={`mt-3 flex max-w-3xl flex-wrap items-end gap-x-6 gap-y-2 ${bant ? "" : "border-t border-cizgi pt-4"}`}>
       <label className="block text-sm font-semibold">Diploma notu (50–100)
-        <input className={`mt-1 block min-h-12 w-32 rounded-kose px-3 font-mono text-xl ${bant ? "bg-white text-[#121212]" : "alan"}`} inputMode="decimal" enterKeyHint="done" placeholder="85,40"
+        <input className={`mt-1 block min-h-12 w-32 rounded-kose px-3 font-mono text-xl placeholder:font-sans placeholder:text-base ${bant ? "bg-white text-[#121212] placeholder:text-[#5f6368]" : "alan placeholder:text-soluk"}`} inputMode="decimal" enterKeyHint="done" placeholder="örn. 85,40"
           value={d.dip} onChange={(e) => g({ dip: e.target.value.replace(/[^\d.,]/g, "").slice(0, 6) })} aria-invalid={diplomaHatali} />
       </label>
       <label className="flex min-h-12 items-center gap-2 text-sm"><input type="checkbox" className={`size-5 ${bant ? "accent-white" : "accent-metin"}`} checked={d.once} onChange={(e) => g({ once: e.target.checked })} />Geçen yıl bir programa yerleştim</label>
-      {!bant && <p className="w-full text-xs text-soluk">Diploma notu yerleştirme puanına OBP olarak eklenir. Boş bırakırsan sıra, OBP eklenmemiş sınav puanı dağılımından hesaplanır; ÖSYM ise diploma notu bildirilmeyen adayın notunu 50 sayar (OBP 250, +30 puan).</p>}
+      {!bant && <p className="w-full text-xs text-soluk">Diploma notu yerleştirme puanına OBP olarak eklenir. Boş bırakırsan sıra, OBP eklenmemiş sınav puanı dağılımından hesaplanır; ÖSYM ise diploma notu bildirilmeyen adayın notunu 50 sayar (OBP 250, +30 puan). Notu girince sıra, herkesin OBP&apos;sinin eklendiği yerleştirme puanı dağılımından hesaplanır; bu yüzden sıran biraz değişebilir.</p>}
       {diplomaHatali && <p className="w-full text-sm font-semibold" role="alert">Diploma notu 50 ile 100 arasında olmalı.</p>}
     </div>);
 
@@ -296,7 +311,7 @@ export function Hesaplayici() {
                     <label key={x} className="block text-sm font-semibold">{x} puanın
                       <input className="mt-1 min-h-12 w-full rounded-kose bg-white px-3 font-mono text-2xl font-bold text-[#121212]" inputMode="decimal" enterKeyHint="done" autoComplete="off"
                         placeholder="—" value={s ?? ""} aria-invalid={hatali} aria-describedby={hatali ? `ph-${PT_ANAHTAR[x]}` : undefined}
-                        onChange={(e) => { const y = e.target.value.replace(/[^\d.,]/g, "").slice(0, 7); g({ puanlar: { ...d.puanlar, [x]: y }, ...(puanGecerli(y) ? { pt: x } : {}) }); }} />
+                        onChange={(e) => { const y = e.target.value.replace(/[^\d.,]/g, "").slice(0, 7); g((o) => ({ puanlar: { ...o.puanlar, [x]: y }, ...(puanGecerli(y) ? { pt: x } : {}) })); }} />
                       {hatali && <span id={`ph-${PT_ANAHTAR[x]}`} className="mt-1 block text-xs font-semibold" role="alert">100 ile 600 arasında olmalı</span>}
                     </label>);
                 })}
@@ -360,9 +375,16 @@ export function Hesaplayici() {
         </section>
       )}
 
+      {/* Netleri girerken sonuç aşağıda kalır: alt menünün üstünde kısa özet (yalnız sonuç varken ve sonuç alanı ekranda değilken) */}
+      {d.mod === "net" && sira && !sonucGorunur && (
+        <div className="yazdirma fixed inset-x-2 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-kose border border-metin bg-kart px-3 py-1.5 shadow-lg md:bottom-3" data-yapiskan-sonuc>
+          <p className="text-sm">{pt} sıran <b className="rakam text-lg">{sira.disarida === "ustte" ? `ilk ${sayi(sira.ust)} içinde` : sira.disarida === "altta" ? `${sayi(sira.alt)} ve sonrası` : `≈ ${sayi(sira.tahmin)}`}</b></p>
+          <a href="#sonuc-baslik" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Sonucu gör ↓</a>
+        </div>)}
+
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0">
-          <section aria-labelledby="sonuc-baslik" className="scroll-mt-20">
+          <section id="sonuc-alani" aria-labelledby="sonuc-baslik" className="scroll-mt-20">
             <h2 id="sonuc-baslik" className="ust mb-2">Sonuç · tüm puan türleri</h2>
             {/* Mobilde sütun başlıkları yok: büyük sayının ne olduğu bir kez yazılır */}
             <p className="mb-2 text-xs text-soluk sm:hidden">Büyük sayı yaklaşık <b className="text-metin">başarı sıran</b>; altında sınav puanı ve yerleştirme puanı (sınav puanı + diploma notu katkısı).</p>
@@ -392,7 +414,7 @@ export function Hesaplayici() {
               </ul></div>
             </div>
             <p className="mt-2 text-xs text-soluk">
-              Sınav puanı: {d.mod === "puan" ? (d.cins === "ham" ? "senin girdiğin" : "yerleştirme puanı girdiğin için ayrıca gösterilmez") : olcekTahmini ? "netlerinden; kılavuz ağırlıkları ve resmî sayılardan tahmin edilen 100–500 ölçeğiyle (≈ orta değer, parantezde aralık)" : "netlerinden, ÖSYM ağırlıklarıyla"} ·
+              Sınav puanı: {d.mod === "puan" ? (d.cins === "ham" ? "senin girdiğin" : "yerleştirme puanı seçiliyken ayrıca gösterilmez") : olcekTahmini ? "netlerinden; kılavuz ağırlıkları ve resmî sayılardan tahmin edilen 100–500 ölçeğiyle (≈ orta değer, parantezde aralık)" : "netlerinden, ÖSYM ağırlıklarıyla"} ·
               Yerleştirme: {d.mod === "puan" && d.cins === "yer" ? "senin girdiğin" : `sınav puanı + OBP × 0,12 (ÖSYM ${PUAN_YILI}-YKS Kılavuzu)`} ·
               Sıra: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler, {sonuc?.dagilim ?? "yerleştirme"} puanı dağılımı.
               {sonucSayisi > 1 && <> Bir satıra basınca aşağıdaki programlar, hedef ve deneme o puan türüne geçer.</>}
@@ -410,7 +432,7 @@ export function Hesaplayici() {
             </div>
           </section>
 
-          {d.mod === "net" && v?.agirlikYuzde && <AraDeger v={v} netler={netler} grup={grup} dil={d.dil} pt={d.pt} />}
+          {d.mod === "net" && v?.agirlikYuzde && <AraDeger v={v} netler={netler} grup={grup} dil={d.dil} pt={d.pt} dy={d.dy} />}
 
           {sira && <UygunOnizleme pt={pt} sira={sira.tahmin} u={uygun} adres={programAdresi} git={programlaraGit} />}
           {/* Hesap sonucunun ve uygun programların altında; giriş alanlarından ve düğmelerden uzak */}
@@ -541,10 +563,11 @@ function AgirlikTablosu({ v, dil }: { v: HesapVerisi; dil: string }) {
  * Ağırlık ölçeği yokken de kılavuzun ara değeri: puan türü başına ağırlıklı standart puan ve
  * "hangi testin 1 neti daha değerli" (ağırlık × 10 ÷ standart sapma; 100–500 dönüşümü doğrusal olduğu için oran doğru).
  */
-function AraDeger({ v, netler, grup, dil, pt }: { v: HesapVerisi; netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; dil: string; pt: PuanTuru }) {
+function AraDeger({ v, netler, grup, dil, pt, dy }: { v: HesapVerisi; netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; dil: string; pt: PuanTuru; dy: Durum["dy"] }) {
   const [tur, setTur] = useState<PuanTuru>(pt);
   const n = Object.fromEntries(Object.entries(netler).map(([k, x]) => [k, x?.net ?? 0]));
-  const eksik = (w: Record<string, number>) => Object.keys(w).some((k) => netler[k] === null);
+  // Hiç doğru/yanlış girilmemiş türde ara değer gösterilmez ("—")
+  const eksik = (w: Record<string, number>) => Object.keys(w).some((k) => netler[k] === null) || !Object.keys(w).some((k) => girildi(dy, k));
   const deger = netDegerleri(v.testler, ptAgirliklari(v, tur, dil), grup), enCok = deger[0]?.etki ?? 1;
   return (
     <section aria-labelledby="ara-baslik" className="mt-10">
@@ -553,7 +576,7 @@ function AraDeger({ v, netler, grup, dil, pt }: { v: HesapVerisi; netler: Record
         {SONUC_SIRASI.map((x) => { const w = ptAgirliklari(v, x, dil); const a = w && !eksik(w) ? agirlikliStandart(n, v.testler, w, grup) : null;
           return <li key={x} className="bg-kart p-3"><span className="block text-xs font-bold">A-{x}</span><span className="rakam text-lg font-bold" data-apt={a ?? ""}>{a == null ? "—" : netYaz(Math.round(a * 100) / 100)}</span></li>; })}
       </ul>
-      <p className="mt-2 text-xs text-soluk">Ortalama aday her puan türünde 50 alır. Bu sayı YKS puanı değildir: ÖSYM onu 100–500 aralığına doğrusal dönüştürür, dönüşüm sabitlerini yayımlamaz. Sıra ve puan için “Puanımı biliyorum”u kullan.</p>
+      <p className="mt-2 text-xs text-soluk">Ortalama aday her puan türünde 50 alır. Bu sayı YKS puanı değildir: ÖSYM onu 100–500 aralığına doğrusal dönüştürür, dönüşüm sabitlerini yayımlamaz. Yaklaşık puanın ve sıran yukarıdaki sonuç tablosunda.</p>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
         <h3 className="text-sm font-bold">Hangi testin 1 neti daha değerli?</h3>
         <label className="text-sm"><span className="sr-only">Puan türü</span>
@@ -587,7 +610,7 @@ function sonrakiAlan(e: TusOlayi) {
 
 /** Bir oturumun net girişi: kitapçık başlığı, testler, ara toplam. Mobilde yalnızca seçili oturum görünür, masaüstünde hepsi. */
 function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri, goster = () => true }: {
-  o: { id: Oturum; ad: string; bolumler: Bolum[] }; acik: boolean; v: HesapVerisi; d: Durum; g: (x: Partial<Durum>) => void;
+  o: { id: Oturum; ad: string; bolumler: Bolum[] }; acik: boolean; v: HesapVerisi; d: Durum; g: (x: Partial<Durum> | ((o: Durum) => Partial<Durum>)) => void;
   netler: Record<string, { net: number; sinirli: boolean } | null>; grup: StandartGrup; toplam: number; ek?: ReactNode; ileri?: ReactNode; goster?: (k: string) => boolean;
 }) {
   const baslik = `net-${o.id}`;
@@ -613,7 +636,7 @@ function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri, goster =
                   const sinir = t.soru + b.iptal, [a, y] = d.dy[k] ?? [0, 0], n = netler[k];
                   const deg = (i: 0 | 1, s: string) => {
                     const x = Math.max(0, Math.min(sinir, Number(s.replace(/\D/g, "")) || 0));
-                    g({ dy: { ...d.dy, [k]: i === 0 ? [x, y] : [a, x] } });
+                    g((o) => { const [a0, y0] = o.dy[k] ?? [0, 0]; return { dy: { ...o.dy, [k]: i === 0 ? [x, y0] : [a0, x] } }; });
                   };
                   const testHatali = a + y > sinir;
                   return (
@@ -621,11 +644,11 @@ function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri, goster =
                       <th scope="row" className={`py-1.5 pr-2 font-medium ${cok ? "pl-3" : ""}`}>{t.ad}
                         {!cok && <span className="block text-xs font-normal text-soluk" data-kitapcik>{kitapcikEtiketi(b, v.yil)}</span>}
                         {cok && !b.iptal && <span className="ml-1 text-xs font-normal text-soluk">{t.soru} soru</span>}</th>
-                      <td className="text-right"><input aria-label={`${t.ad} doğru`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 text-right" value={a || ""} placeholder="0" onChange={(e) => deg(0, e.target.value)} /></td>
-                      <td className="text-right"><input aria-label={`${t.ad} yanlış`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 text-right" value={y || ""} placeholder="0" onChange={(e) => deg(1, e.target.value)} aria-invalid={testHatali} /></td>
+                      <td className="text-right"><input aria-label={`${t.ad} doğru`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 scroll-mb-32 text-right" value={a || ""} placeholder="0" onChange={(e) => deg(0, e.target.value)} /></td>
+                      <td className="text-right"><input aria-label={`${t.ad} yanlış`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 scroll-mb-32 text-right" value={y || ""} placeholder="0" onChange={(e) => deg(1, e.target.value)} aria-invalid={testHatali} /></td>
                       <td className={`rakam pr-1 text-right font-semibold ${n == null ? "text-surpriz" : ""}`} data-net={n?.net ?? ""}>
                         {n == null ? "fazla" : netYaz(n.net)}{n?.sinirli && <span className="block text-[10px] font-normal text-soluk">en çok</span>}
-                        {n != null && <span className="block text-[10px] font-normal whitespace-nowrap text-soluk" data-sp={standartPuan(n.net, t, grup)} title="Standart puan: 50 + 10 × (net − ortalama) ÷ standart sapma">SP {netYaz(Math.round(standartPuan(n.net, t, grup) * 100) / 100)}</span>}</td>
+                        {n != null && <span className="block text-[10px] font-normal whitespace-nowrap text-soluk" data-sp={girildi(d.dy, k) ? standartPuan(n.net, t, grup) : ""} title="Standart puan: 50 + 10 × (net − ortalama) ÷ standart sapma">SP {girildi(d.dy, k) ? netYaz(Math.round(standartPuan(n.net, t, grup) * 100) / 100) : "—"}</span>}</td>
                     </tr>);
                 })}
               </tbody>);
