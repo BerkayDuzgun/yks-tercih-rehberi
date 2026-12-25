@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/Acilis";
 import Link from "next/link";
 import { VERI_TARIHI } from "@/components/VeriDamgasi";
 import { KOK, SITE, VERI_GUNCELLEME, pageMeta } from "@/lib/site";
+import { DisBaglanti } from "@/components/DisBaglanti";
 export const metadata = pageMeta("Hakkında ve veri kaynakları – Üniversite Yolu", "Üniversite Yolu'nun amacı, kullandığı ÖSYM verileri ve güncelleme yöntemi.", "/hakkinda/");
 export default function Sayfa() {
   const ld = { "@context": "https://schema.org", "@type": "Dataset", name: `YKS ${PUAN_YILLARI[0]}–${PUAN_YILI} taban puanları, kontenjanları ve başarı sıraları`,
@@ -20,7 +21,7 @@ export default function Sayfa() {
       <li>{SIRA_YILI - 1} başarı sıraları: ÖSYM {SIRA_YILI} tercih kılavuzu, Tablo 3 ve Tablo 4.</li>
       <li>{SIRA_YILI} başarı sıraları, öğretim süresi, özel koşullar ve başarı sırası barajları: ÖSYM {PUAN_YILI} Yükseköğretim Programları ve Kontenjanları Kılavuzu.</li>
       <li>Puan hesaplama (test ortalamaları, standart sapmalar, iptal edilen sorular, puandan sıraya dağılım tabloları): ÖSYM {PUAN_YILI}-YKS Sayısal Bilgiler (21.07.2026).</li></ul>
-    <p>Dosyaların asıllarına <a href="https://www.osym.gov.tr">osym.gov.tr</a> üzerinden ulaşabilirsin. Veriler yalnızca genel kontenjana aittir (okul birincisi, 34 yaş üstü kadın, şehit yakını ve gazi gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.</p>
+    <p>Dosyaların asıllarına <DisBaglanti href="https://www.osym.gov.tr">osym.gov.tr</DisBaglanti> üzerinden ulaşabilirsin. Veriler yalnızca genel kontenjana aittir (okul birincisi, 34 yaş üstü kadın, şehit yakını ve gazi gibi özel kontenjanlar dahil değil). Ek yerleştirme sonuçları da dâhil değildir.</p>
     <h2>Nasıl kontrol ediliyor?</h2>
     <p>Her güncellemede kayıt sayısı, tekrarlanan kodlar, puan aralıkları ve Türkçe karakterler otomatik denetlenir. {SIRA_YILI} taban puanları iki ayrı ÖSYM dosyasından karşılaştırılır. Ayrıca yayımlanan her sayı, ham dosyaları farklı bir yöntemle okuyan ikinci bir program tarafından yeniden okunur; son denetimde 405 bin alanda fark çıkmadı. Bulunmayan bilgi tahmin edilmez, çizgiyle gösterilir.</p>
     <h2>Ne sıklıkla güncelleniyor?</h2>

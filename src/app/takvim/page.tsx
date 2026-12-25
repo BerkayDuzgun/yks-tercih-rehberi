@@ -3,6 +3,7 @@ import { JsonLd, Kirinti } from "@/components/Acilis";
 import { TakvimSiradaki } from "@/components/TakvimSiradaki";
 import { ACIKLAMA, ADIMLAR, TAKVIM, adimTarihi, gunAy, haftaGunu } from "@/lib/takvim";
 import { pageMeta } from "@/lib/site";
+import { DisBaglanti } from "@/components/DisBaglanti";
 
 export const metadata = pageMeta("2027 YKS takvimi: başvuru, sınav, sonuç – Üniversite Yolu", ACIKLAMA, "/takvim/");
 
@@ -14,7 +15,7 @@ export default function Sayfa() {
       <JsonLd veri={ld} />
       <Kirinti yol={[["Rehber", "/rehber/"], ["2027 YKS takvimi", "/takvim/"]]} />
       <h1>2027 YKS takvimi</h1>
-      <p className="text-xs text-soluk">Kaynak: <a href={TAKVIM.kaynak} rel="noopener">ÖSYM sınav takvimi</a> · okunduğu gün <time dateTime={TAKVIM.okundu}>{gunAy(TAKVIM.okundu)}</time></p>
+      <p className="text-xs text-soluk">Kaynak: <DisBaglanti href={TAKVIM.kaynak}>ÖSYM sınav takvimi</DisBaglanti> · okunduğu gün <time dateTime={TAKVIM.okundu}>{gunAy(TAKVIM.okundu)}</time></p>
       <TakvimSiradaki />
       <table className="mt-2 w-full border-collapse text-left">
         <caption className="sr-only">2027-YKS başvuru, sınav ve sonuç tarihleri</caption>
@@ -29,7 +30,7 @@ export default function Sayfa() {
       </table>
       <h2>Bilmen gerekenler</h2>
       <p>TYT, AYT ve YDT için başvuru tektir; başvuru ve geç başvuru tarihleri üç oturumda aynı. Oturum saatleri, ücretler ve başvuru koşulları ÖSYM&apos;nin 2027-YKS başvuru kılavuzunda yer alır; kılavuz yayımlanınca onu esas al.</p>
-      <p>Tarihler ÖSYM&apos;nin sınav takvimi sayfasından {gunAy(TAKVIM.okundu)} günü okundu. ÖSYM takvimde değişiklik yapabilir; başvurudan önce <a href={TAKVIM.kaynak} rel="noopener">resmî takvimi</a> kontrol et.</p>
+      <p>Tarihler ÖSYM&apos;nin sınav takvimi sayfasından {gunAy(TAKVIM.okundu)} günü okundu. ÖSYM takvimde değişiklik yapabilir; başvurudan önce <DisBaglanti href={TAKVIM.kaynak}>resmî takvimi</DisBaglanti> kontrol et.</p>
       <p>Sınava hazırlanırken netlerinden yaklaşık sıranı <Link prefetch={false} href="/hesapla/">puan hesaplama</Link> sayfasında görebilir, tercih kurallarını <Link prefetch={false} href="/rehber/">rehber yazılarında</Link> okuyabilirsin.</p>
     </article>
   );

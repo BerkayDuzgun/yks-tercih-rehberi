@@ -34,8 +34,8 @@ export function UstCubuk() {
     <header className="bant yazdirma bg-bant text-bant-metin">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 px-4 md:flex-nowrap">
         <Link href="/" className="mr-auto flex min-h-14 shrink-0 items-center" aria-label="Üniversite Yolu YKS ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
-        <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a]:text-bant-soluk [&_a:hover]:text-white [&_a[aria-current=page]]:text-white [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-white [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
-          <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/hesapla/")}>Puan hesapla</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim<span className="rakam rounded-sm bg-white/15 px-1.5 py-0.5 text-xs text-white">{n}/{TERCIH_SINIRI}</span></Link>
+        <nav aria-label="Ana menü" className="hidden gap-1 md:flex md:max-lg:gap-0 [&_a]:font-medium [&_a]:whitespace-nowrap md:max-lg:[&_a]:px-2 [&_a]:text-bant-soluk [&_a:hover]:text-white [&_a[aria-current=page]]:text-white [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-white [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
+          <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/hesapla/")}>Puan hesapla</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim<span className="rakam rounded-sm bg-white/15 px-1.5 py-0.5 text-xs text-white">{n}<span className="md:max-lg:sr-only">/{TERCIH_SINIRI}</span></span></Link>
           <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" href="/rehber/" aria-current={/^\/(rehber|sss|takvim)\//.test(yol) ? "page" : undefined}>Rehber</Link>
         </nav>
         <button className="btn px-0" onClick={temaDegistir} aria-label="Açık veya koyu görünüme geç" aria-pressed={koyu ?? undefined}><Moon size={20} className="ikon-acik" /><Sun size={20} className="ikon-koyu" /></button>

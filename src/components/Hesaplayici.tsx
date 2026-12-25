@@ -428,7 +428,7 @@ export function Hesaplayici() {
               const eksik = d.mod === "net" && v && sonucSayisi > 0 ? SONUC_SIRASI.filter((x) => x !== "TYT" && !sonuclar[x] && !olcekYokHepsi.includes(x)) : [];
               if (!eksik.length) return null;
               const ayt = eksik.filter((x) => x !== "DİL");
-              return <p className="mt-2 text-sm" data-ayt-gir>{[ayt.length ? `${ayt.join(", ")} sırası için AYT netlerini gir` : "", eksik.includes("DİL") ? "DİL sırası için YDT netini gir" : ""].filter(Boolean).join("; ")}.</p>;
+              return <p className="mt-2 text-sm" data-ayt-gir>{[ayt.length ? `${ayt.length > 1 ? `${ayt.slice(0, -1).join(", ")} ve ${ayt.at(-1)} sıraları` : `${ayt[0]} sırası`} için AYT netlerini gir` : "", eksik.includes("DİL") ? "DİL sırası için YDT netini gir" : ""].filter(Boolean).join("; ")}.</p>;
             })()}
             {sonucSayisi === 0 && v && <p className="mt-2 text-sm">{d.mod === "puan" ? "Sonucu görmek için yukarıya en az bir puan gir." : v.agirlik ? "Netlerini girince sonuç burada görünür." : "Netten puana hesap resmî ağırlıklar gelince açılacak."}</p>}
             {d.mod === "net" && v && olcekYok.length > 0 && <p className="mt-2 text-sm" data-olcek-yok>{olcekYok.join(" ve ")} için resmî verilerden güvenilir ölçek kurulamadı; bu {olcekYok.length > 1 ? "türlerde" : "türde"} netten puan gösterilmiyor. Puanını biliyorsan <button className="-my-3 min-h-11 font-semibold underline underline-offset-4" onClick={() => g({ mod: "puan" })}>Puanımı biliyorum</button> ile sıranı görebilirsin.</p>}

@@ -2,6 +2,8 @@ import { OLASILIK, PUAN_YILI, SIRA_YILI, dolmadi, olasilik, puan, sayi, type Pro
 import type { Kayit } from "@/lib/store";
 import { useBugun } from "@/lib/useBugun";
 import { BrandLogo } from "./BrandLogo";
+import { SITE } from "@/lib/site";
+import { VERI_TARIHI } from "./VeriDamgasi";
 
 /**
  * Yalnızca yazdırmada görünen tercih taslağı: logo, tarih, adayın sırası ve
@@ -13,9 +15,10 @@ export function TercihYazdirma({ liste, harita, siralar }: {
 }) {
   const bugun = useBugun();
   const turler = [...new Set(liste.map((k) => k.pt))];
-  const hucre = "border border-[#999] px-1.5 py-1 align-top";
+  const hucre = "border border-[#999] px-1 py-0.5 align-top";
+  const kucuk = "block text-[7.5pt] leading-tight";
   return (
-    <div className="yalniz-yazdir text-[9.5pt] text-black">
+    <div className="yalniz-yazdir text-[8.5pt] leading-snug text-black">
       <div className="flex items-end justify-between border-b-2 border-black pb-2">
         <BrandLogo zemin="acik" />
         <p className="font-mono text-[9pt]">{bugun}</p>
@@ -25,17 +28,16 @@ export function TercihYazdirma({ liste, harita, siralar }: {
         {turler.map((pt, i) => (
           <span key={pt}>{i > 0 && " · "}{pt} başarı sırası: <b className="rakam">{siralar[pt] ? sayi(siralar[pt]) : "girilmedi"}</b></span>
         ))}
-        <span> · {liste.length} tercih</span>
+        <span> · {liste.length} tercih · olasılık etiketleri {SIRA_YILI} başarı sıralarına göre</span>
       </p>
       <table className="mt-3 w-full border-collapse text-left">
         <thead>
           <tr className="bg-[#eee]">
             <th scope="col" className={`${hucre} w-[3.2em] text-right whitespace-nowrap`}>Sıra</th>
-            <th scope="col" className={hucre}>Program kodu</th>
-            <th scope="col" className={hucre}>Üniversite</th>
-            <th scope="col" className={hucre}>Fakülte / Yüksekokul</th>
+            <th scope="col" className={hucre}>Kod</th>
             <th scope="col" className={hucre}>Program adı</th>
-            <th scope="col" className={hucre}>Puan türü</th>
+            <th scope="col" className={hucre}>Üniversite, fakülte</th>
+            <th scope="col" className={hucre}>Tür</th>
             <th scope="col" className={`${hucre} text-right`}>{SIRA_YILI} sırası</th>
             <th scope="col" className={`${hucre} text-right`}>{PUAN_YILI} taban</th>
           </tr>
@@ -49,13 +51,11 @@ export function TercihYazdirma({ liste, harita, siralar }: {
               <tr key={k.kod}>
                 <td className={`${hucre} rakam text-right font-bold`}>{i + 1}</td>
                 <td className={`${hucre} rakam`}>{k.kod}</td>
-                <td className={hucre}>{p ? `${p.uni} (${p.sehir}, ${p.tur})` : "—"}</td>
-                <td className={hucre}>{p?.fak ?? "—"}</td>
                 <td className={hucre}>{p?.ad ?? "Güncel veride bulunamadı"}
-                  {p?.baraj ? <span className="block text-[8pt]">Baraj: ilk {sayi(p.baraj)}</span> : null}
-                  {not && <span className="block text-[8pt]">{not}</span>}
-                  {o && <span className="block text-[8pt] font-bold">{OLASILIK[o].ad} ({SIRA_YILI} sırasına göre)</span>}</td>
-                <td className={hucre}>{k.pt}</td>
+                  {(p?.baraj || not || o) && <span className={kucuk}>{[p?.baraj ? `Baraj: ilk ${sayi(p.baraj)}` : "", not ?? ""].filter(Boolean).join(" · ")}
+                    {o && <b>{p?.baraj || not ? " · " : ""}{OLASILIK[o].ad}</b>}</span>}</td>
+                <td className={hucre}>{p ? <>{p.uni}<span className={kucuk}>{p.sehir}, {p.tur} · {p.fak}</span></> : "—"}</td>
+                <td className={`${hucre} whitespace-nowrap`}>{k.pt}</td>
                 <td className={`${hucre} rakam text-right`}>{sayi(p?.sira)}</td>
                 <td className={`${hucre} rakam text-right`}>{puan(p?.son.min)}</td>
               </tr>
@@ -64,8 +64,9 @@ export function TercihYazdirma({ liste, harita, siralar }: {
         </tbody>
       </table>
       <p className="mt-3 border-t border-black pt-2 text-[8.5pt]">
-        Taslaktır; resmî tercih ÖSYM AİS&apos;te yapılır. Program kodunu ve koşulları güncel ÖSYM kılavuzundan kontrol et. Sıra ve taban yalnızca genel kontenjana aittir.
+        Taslaktır, kesin değildir; resmî tercih ÖSYM AİS&apos;te yapılır. Program kodunu ve koşulları güncel ÖSYM kılavuzundan kontrol et. Sıra ve taban yalnızca genel kontenjana aittir; olasılık etiketleri geçmiş yılın sırasına dayanır, yerleşmeyi garanti etmez.
       </p>
+      <p className="mt-1 text-[8.5pt]" data-yazdirma-kaynak>Kaynak: ÖSYM {PUAN_YILI}-YKS yerleştirme tabloları ({SIRA_YILI} başarı sıraları) ve tercih kılavuzu · veri güncellemesi {VERI_TARIHI} · {SITE.url.replace(/^https?:\/\//, "")}</p>
     </div>
   );
 }

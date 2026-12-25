@@ -46,7 +46,7 @@ export default async function Sayfa({ params }: P) {
           {i === 0 && <AdSlot yer="icerik" />}
         </section>))}
       <TabloNotu />
-      <BaglantiListesi baslik={`${k.sehir}: diğer üniversiteler`} ogeler={[...ayniSehir(g).map((x): [string, string] => [x.ad, `/universite/${x.slug}/`]), [`${sehirAdi(k.sehir)}: tüm programlar`, `/il/${slugSehir(k.sehir)}/`], ...turSayfalari().filter((x) => UNI_TURLERI.includes(x.kapsam) && x.kapsam.uygun(k)).map((x): [string, string] => [x.kapsam.ad, x.adres])]} />
+      <BaglantiListesi baslik={`${k.sehir}: diğer üniversiteler`} ogeler={[...ayniSehir(g).map((x): [string, string] => [`${x.ad} (${sayi(x.kayitlar.length)} program)`, `/universite/${x.slug}/`]), [`${sehirAdi(k.sehir)}: tüm programlar`, `/il/${slugSehir(k.sehir)}/`], ...turSayfalari().filter((x) => UNI_TURLERI.includes(x.kapsam) && x.kapsam.uygun(k)).map((x): [string, string] => [x.kapsam.ad, x.adres])]} />
     </div>
   );
 }

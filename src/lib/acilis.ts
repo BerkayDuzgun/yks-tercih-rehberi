@@ -136,15 +136,17 @@ export { baglantilar } from "./baglanti";
 
 /** Bir bölümün 2025 sıralarının ortancası: "yakın sıradaki bölümler" bağlantıları için */
 function ortanca(k: Kayit[]) { const s = k.map((x) => x.sira).filter((x): x is number => x != null); return s.length ? s[Math.floor(s.length / 2)]! : null; }
-export function yakinBolumler(g: Grup, n = 8): Grup[] {
+/** En çok programı olan puan türünde ortancası en yakın n bölüm; ortanca ile birlikte (bağlantıda veri olarak gösterilir) */
+export function yakinBolumler(g: Grup, n = 8): { pt: PuanTuru; m: number | null; ogeler: (readonly [Grup, number])[] } {
   const pt = turler(g.kayitlar).sort((a, b) => b[1].length - a[1].length)[0]![0], m = ortanca(g.kayitlar.filter((x) => x.pt === pt));
-  if (m == null) return [];
-  return gruplar().bolumler.filter((x) => x !== g && dizine(x)).map((x) => [x, ortanca(x.kayitlar.filter((v) => v.pt === pt))] as const)
-    .filter((x): x is readonly [Grup, number] => x[1] != null).sort((a, b) => Math.abs(Math.log(a[1] / m)) - Math.abs(Math.log(b[1] / m))).slice(0, n).map(([x]) => x);
+  if (m == null) return { pt, m, ogeler: [] };
+  const y = gruplar().bolumler.filter((x) => x !== g && dizine(x)).map((x) => [x, ortanca(x.kayitlar.filter((v) => v.pt === pt))] as const)
+    .filter((x): x is readonly [Grup, number] => x[1] != null).sort((a, b) => Math.abs(Math.log(a[1] / m)) - Math.abs(Math.log(b[1] / m)) || a[0].ad.localeCompare(b[0].ad, "tr")).slice(0, n);
+  return { pt, m, ogeler: y };
 }
-export function ayniSehir(g: Grup, n = 12): Grup[] {
+export function ayniSehir(g: Grup, n = 8): Grup[] {
   const s = g.kayitlar[0]!.sehir;
-  return gruplar().uniler.filter((x) => x !== g && x.kayitlar[0]!.sehir === s).sort((a, b) => b.kayitlar.length - a.kayitlar.length).slice(0, n);
+  return gruplar().uniler.filter((x) => x !== g && x.kayitlar[0]!.sehir === s).sort((a, b) => b.kayitlar.length - a.kayitlar.length || a.ad.localeCompare(b.ad, "tr")).slice(0, n);
 }
 /** Şehir sayfasındaki üniversite tablosunun gövdesi: ad, tür, program sayısı, son yıl kontenjanı (program sayısına göre) */
 export function uniSatirlari(k: Kayit[]): string {

@@ -10,7 +10,8 @@
     "start": "npx --yes serve@14 out",
     "update-data": "node scripts/update-data.mjs",
     "validate-data": "node scripts/update-data.mjs --validate-only",
-    "test": "node --import ./tests/ts-yukle.mjs --test \"tests/*.test.mjs\""
+    "test": "node --import ./tests/ts-yukle.mjs --test \"tests/*.test.mjs\"",
+    "test:baslik": "node --test tests/e2e/baslik.e2e.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

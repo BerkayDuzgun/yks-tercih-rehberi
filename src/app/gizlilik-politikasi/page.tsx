@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GIZLILIK_GUNCELLEME, REKLAM, SITE, pageMeta } from "@/lib/site";
+import { DisBaglanti } from "@/components/DisBaglanti";
 export const metadata = pageMeta("Gizlilik politikası – Üniversite Yolu", "Üniversite Yolu'nda hangi bilgiler cihazında kalır, Google reklam çerezleri ne zaman çalışır ve onayını nasıl geri alırsın.", "/gizlilik-politikasi/");
 export default function Sayfa() {
   return <article className="yazi"><p className="ust">Yasal</p><h1>Gizlilik politikası</h1>
@@ -12,7 +13,7 @@ export default function Sayfa() {
     <h2>Barındırma kayıtları</h2>
     <p>Siteyi barındıran hizmet, güvenlik ve hata takibi için IP adresi ve tarayıcı türü gibi standart erişim kayıtları tutabilir. Bu kayıtlar sitenin güvenliğini sağlamak amacıyla, meşru menfaate dayanarak işlenir.</p>
     <h2>Ziyaret istatistiği</h2>
-    <p>Kaç kişinin hangi sayfaları açtığını toplu olarak görmek için Cloudflare Web Analytics kullanıyoruz. Bu araç çerez veya yerel depolama kullanmaz, seni tanıyan bir kimlik oluşturmaz ve ziyaretlerini birbirine bağlamaz. Yalnızca açılan sayfa, gelinen site, tarayıcı ve cihaz türü, ülke ve sayfanın açılma süresi gibi bilgiler toplu sayılara dönüştürülür; kişisel profil çıkarılmaz ve reklam için kullanılmaz. Ayrıntılar için <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare gizlilik politikasına</a> bakabilirsin.</p>
+    <p>Kaç kişinin hangi sayfaları açtığını toplu olarak görmek için Cloudflare Web Analytics kullanıyoruz. Bu araç çerez veya yerel depolama kullanmaz, seni tanıyan bir kimlik oluşturmaz ve ziyaretlerini birbirine bağlamaz. Yalnızca açılan sayfa, gelinen site, tarayıcı ve cihaz türü, ülke ve sayfanın açılma süresi gibi bilgiler toplu sayılara dönüştürülür; kişisel profil çıkarılmaz ve reklam için kullanılmaz. Ayrıntılar için <DisBaglanti href="https://www.cloudflare.com/privacypolicy/">Cloudflare gizlilik politikasına</DisBaglanti> bakabilirsin.</p>
     <h2>Bize yazdığında</h2>
     {SITE.email
       ? <p>E-postayla yazarsan adresin ve mesajın yalnızca sana yanıt vermek ve bildirdiğin hatayı düzeltmek için kullanılır, üçüncü kişilerle paylaşılmaz.</p>
@@ -20,9 +21,9 @@ export default function Sayfa() {
     <h2>Reklamlar</h2>
     <p>Sitenin ücretsiz kalabilmesi için sayfalarda Google AdSense reklamları gösterilebilir. Reklam betiği ancak çerez bildiriminde “Kabul et”i seçersen yüklenir; “Reddet” dersen ya da hiç yanıt vermezsen yüklenmez ve reklam alanı çizilmez.{REKLAM ? "" : " Reklam alanları henüz açılmadı; açıldığında çerez bildirimi sana bu seçimi ayrıca soracak."}</p>
     <p>Onay verdiğinde Google dahil üçüncü taraf satıcılar, bu siteye ve başka sitelere yaptığın önceki ziyaretlere göre reklam sunmak için çerez kullanır. Google&apos;ın reklam çerezleri, Google&apos;ın ve iş ortaklarının sana bu siteye ve internetteki diğer sitelere yaptığın ziyaretlere göre reklam göstermesini sağlar. Bu sırada tarayıcın Google&apos;a IP adresi gibi teknik bilgiler gönderir ve bu veriler yurt dışındaki sunuculara aktarılabilir.</p>
-    <ul><li>Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com">Google Reklam Ayarları</a> sayfasından kapatabilirsin.</li>
-      <li>Diğer üçüncü taraf satıcıların kişiselleştirilmiş reklam çerezlerini <a href="https://www.aboutads.info/choices">aboutads.info/choices</a> adresinden kapatabilirsin.</li>
-      <li>Google&apos;ın, hizmetlerini kullanan sitelerdeki verileri nasıl kullandığı: <a href="https://policies.google.com/technologies/partner-sites">Google iş ortağı siteleri açıklaması</a>.</li></ul>
+    <ul><li>Kişiselleştirilmiş reklamları <DisBaglanti href="https://adssettings.google.com">Google Reklam Ayarları</DisBaglanti> sayfasından kapatabilirsin.</li>
+      <li>Diğer üçüncü taraf satıcıların kişiselleştirilmiş reklam çerezlerini <DisBaglanti href="https://www.aboutads.info/choices">aboutads.info/choices</DisBaglanti> adresinden kapatabilirsin.</li>
+      <li>Google&apos;ın, hizmetlerini kullanan sitelerdeki verileri nasıl kullandığı: <DisBaglanti href="https://policies.google.com/technologies/partner-sites">Google iş ortağı siteleri açıklaması</DisBaglanti>.</li></ul>
     <p>Verdiğin onayı istediğin zaman <Link href="/cerez-politikasi/#tercih">çerez tercihleri</Link> bölümünden geri alabilirsin; bu bağlantı her sayfanın altında da var.</p>
     <h2>Paylaşma düğmeleri</h2>
     <p>WhatsApp düğmesine bastığında listenin metni WhatsApp&apos;a aktarılır. Sen basmadıkça hiçbir bilgi gönderilmez.</p>

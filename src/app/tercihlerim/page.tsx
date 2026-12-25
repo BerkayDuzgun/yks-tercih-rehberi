@@ -8,7 +8,7 @@ export default function Sayfa() {
     <div className="mx-auto max-w-4xl px-4 py-8 md:py-10">
       <p className="ust yazdirma">Taslak · <span className="rakam">24</span> sıra</p>
       <h1 tabIndex={-1} className="yazdirma mt-2 text-3xl font-extrabold md:text-4xl">Tercih listem</h1>
-      <VeriDamgasi />
+      <VeriDamgasi className="yazdirma mt-2" />
       <TercihListesi />
       <AyrintiKatmani />
     </div>
