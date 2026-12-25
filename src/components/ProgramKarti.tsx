@@ -115,8 +115,8 @@ export function ProgramKarti({ p, sira, aday = null, listede, kiyasta, listeDolu
         </span>
         <span className="grid content-start gap-3 md:w-[19rem]">
           <span className="grid grid-cols-3 gap-4">
-            <Deger d={sayi(p.sira)} ad={`${SIRA_YILI} sırası`} />
-            <Deger d={puan(p.son.min)} ad={`${PUAN_YILI} taban`} />
+            <Deger d={sayi(p.sira)} ad={`başarı sırası ${SIRA_YILI}`} />
+            <Deger d={puan(p.son.min)} ad={`taban puanı ${PUAN_YILI}`} />
             <Deger d={sayi(p.son.kont)} ad="kontenjan" />
           </span>
           <Sparkline p={p} className="md:justify-self-end" />

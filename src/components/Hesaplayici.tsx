@@ -194,7 +194,10 @@ export function Hesaplayici() {
         const anahtar = Object.keys(a.katsayi);
         if (anahtar.some((k) => netler[k] === null)) continue;
         // Hiç doğru/yanlış girilmeden 0 netin puanını sonuç diye gösterme
-        if (!anahtar.some((k) => { const x = d.dy[k]; return !!x && (x[0] > 0 || x[1] > 0); })) continue;
+        if (!anahtar.some((k) => girildi(d.dy, k))) continue;
+        // SAY/EA/SÖZ/DİL: yalnız TYT netiyle sıra gösterilmez; türün AYT/YDT testlerinden en az birine net girilmiş olmalı
+        const tytDisi = anahtar.filter((k) => !k.startsWith("tyt_"));
+        if (tytDisi.length && !tytDisi.some((k) => girildi(d.dy, k))) continue;
         const n = Object.fromEntries(anahtar.map((k) => [k, netler[k]?.net ?? 0]));
         ham = hamPuan(n, v.testler, a, grup);
         if (ham == null) continue;
@@ -419,6 +422,14 @@ export function Hesaplayici() {
               Sıra: ÖSYM {v?.yil ?? PUAN_YILI}-YKS Sayısal Bilgiler, {sonuc?.dagilim ?? "yerleştirme"} puanı dağılımı.
               {sonucSayisi > 1 && <> Bir satıra basınca aşağıdaki programlar, hedef ve deneme o puan türüne geçer.</>}
             </p>
+            {/* Yalnız TYT neti varken: diğer türlerin neden boş olduğu */}
+            {(() => {
+              // Netleri girilmediği için boş kalan türler (ölçeği kurulamayanların kendi notu var)
+              const eksik = d.mod === "net" && v && sonucSayisi > 0 ? SONUC_SIRASI.filter((x) => x !== "TYT" && !sonuclar[x] && !olcekYokHepsi.includes(x)) : [];
+              if (!eksik.length) return null;
+              const ayt = eksik.filter((x) => x !== "DİL");
+              return <p className="mt-2 text-sm" data-ayt-gir>{[ayt.length ? `${ayt.join(", ")} sırası için AYT netlerini gir` : "", eksik.includes("DİL") ? "DİL sırası için YDT netini gir" : ""].filter(Boolean).join("; ")}.</p>;
+            })()}
             {sonucSayisi === 0 && v && <p className="mt-2 text-sm">{d.mod === "puan" ? "Sonucu görmek için yukarıya en az bir puan gir." : v.agirlik ? "Netlerini girince sonuç burada görünür." : "Netten puana hesap resmî ağırlıklar gelince açılacak."}</p>}
             {d.mod === "net" && v && olcekYok.length > 0 && <p className="mt-2 text-sm" data-olcek-yok>{olcekYok.join(" ve ")} için resmî verilerden güvenilir ölçek kurulamadı; bu {olcekYok.length > 1 ? "türlerde" : "türde"} netten puan gösterilmiyor. Puanını biliyorsan <button className="-my-3 min-h-11 font-semibold underline underline-offset-4" onClick={() => g({ mod: "puan" })}>Puanımı biliyorum</button> ile sıranı görebilirsin.</p>}
             {sonuc?.dagilim === "sınav" && sira && <p className="mt-2 text-sm text-soluk">Diploma notu girmediğin için sıra OBP katılmamış sınav puanı dağılımından hesaplandı; diploma notunu eklersen yerleştirme sırasına geçer.</p>}
@@ -644,8 +655,8 @@ function NetPaneli({ o, acik, v, d, g, netler, grup, toplam, ek, ileri, goster =
                       <th scope="row" className={`py-1.5 pr-2 font-medium ${cok ? "pl-3" : ""}`}>{t.ad}
                         {!cok && <span className="block text-xs font-normal text-soluk" data-kitapcik>{kitapcikEtiketi(b, v.yil)}</span>}
                         {cok && !b.iptal && <span className="ml-1 text-xs font-normal text-soluk">{t.soru} soru</span>}</th>
-                      <td className="text-right"><input aria-label={`${t.ad} doğru`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 scroll-mb-32 text-right" value={a || ""} placeholder="0" onChange={(e) => deg(0, e.target.value)} /></td>
-                      <td className="text-right"><input aria-label={`${t.ad} yanlış`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 scroll-mb-32 text-right" value={y || ""} placeholder="0" onChange={(e) => deg(1, e.target.value)} aria-invalid={testHatali} /></td>
+                      <td className="text-right"><input aria-label={`${t.ad} doğru`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 scroll-mb-32 text-right placeholder:text-soluk" value={a || ""} placeholder="—" onChange={(e) => deg(0, e.target.value)} /></td>
+                      <td className="text-right"><input aria-label={`${t.ad} yanlış`} inputMode="numeric" enterKeyHint="next" className="alan rakam w-16 scroll-mb-32 text-right placeholder:text-soluk" value={y || ""} placeholder="—" onChange={(e) => deg(1, e.target.value)} aria-invalid={testHatali} /></td>
                       <td className={`rakam pr-1 text-right font-semibold ${n == null ? "text-surpriz" : ""}`} data-net={n?.net ?? ""}>
                         {n == null ? "fazla" : netYaz(n.net)}{n?.sinirli && <span className="block text-[10px] font-normal text-soluk">en çok</span>}
                         {n != null && <span className="block text-[10px] font-normal whitespace-nowrap text-soluk" data-sp={girildi(d.dy, k) ? standartPuan(n.net, t, grup) : ""} title="Standart puan: 50 + 10 × (net − ortalama) ÷ standart sapma">SP {girildi(d.dy, k) ? netYaz(Math.round(standartPuan(n.net, t, grup) * 100) / 100) : "—"}</span>}</td>

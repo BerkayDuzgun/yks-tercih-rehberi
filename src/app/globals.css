@@ -158,6 +158,9 @@ nav[aria-label="Alt menü"] { padding-left: env(safe-area-inset-left); padding-r
 @media (orientation: landscape) { .bant { box-shadow: 0 0 0 100vmax var(--bant-yan, var(--bant)); clip-path: inset(0 -100vmax); } }
 a:active, button:active { opacity: .75; }
 html[data-onay] [data-cerez-bandi] { display: none; }
+/* Bant görünürken sayfanın sonu bandın altında kalmasın: alt boşluk büyür (yalnız sonda; üstteki içerik kaymaz) */
+html:not([data-onay]) body:has([data-cerez-bandi]) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { html:not([data-onay]) body:has([data-cerez-bandi]) { padding-bottom: 5rem; } }
 
 /* Ana sayfa ipucu: telefonda sıra girilmişse ilk ekran sonuçlara kalır (html[data-sira] layout betiğinde boyamadan önce kurulur) */
 @media (max-width: 767px) { html[data-sira] [data-ipucu], html[data-sira] [data-ozet-seridi], html[data-sira] [data-yil-notu] { display: none; } }

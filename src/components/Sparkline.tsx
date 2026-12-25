@@ -26,7 +26,9 @@ export function Sparkline({ p, className }: { p: Program; className?: string }) 
     + d.map((z) => `${z.yil} ${z.v === null ? "veri yok" : puan(z.v)}`).join(", ") + ". " + PUAN_OLCEK_NOTU
     + (onceki != null ? ` ${SIRA_YILI - 1} başarı sırası ${sayi(onceki)}.` : "");
   return (
-    <span className={`inline-flex items-center gap-2 ${className ?? ""}`} title={PUAN_OLCEK_NOTU}>
+    // Önceki yılın başarı sırası taban puanı çizgisinden ayrı satırda: yıllar karışmasın
+    <span className={`grid gap-1 ${className ?? ""}`}>
+    <span className="inline-flex items-center gap-2" title={PUAN_OLCEK_NOTU}>
       <svg role="img" aria-label={etiket} viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="shrink-0 overflow-visible text-marka"
         data-degerler={d.map((z) => `${z.yil}:${z.v ?? ""}`).join(",")}>
         <line x1={PX} x2={W - PX} y1={H - 0.5} y2={H - 0.5} className="stroke-cizgi" strokeWidth="1" />
@@ -35,8 +37,9 @@ export function Sparkline({ p, className }: { p: Program; className?: string }) 
           ? <line key={z.yil} x1={x(i) - 2} x2={x(i) + 2} y1={H - 3} y2={H - 3} className="stroke-soluk" strokeWidth="1" />
           : <circle key={z.yil} cx={x(i)} cy={y(z.v)} r={i === d.length - 1 ? 2.75 : 2} className={i === d.length - 1 ? "fill-vurgu" : "fill-current"} />)}
       </svg>
-      <span aria-hidden className="text-[11px] leading-tight text-soluk">Taban puanı<br /><span className="rakam">{SPARK_YILLAR[0]}–{SPARK_YILLAR[SPARK_YILLAR.length - 1]}</span>
-        {onceki != null && <><br /><span data-onceki-sira={onceki}>{SIRA_YILI - 1} sırası <span className="rakam text-metin">{sayi(onceki)}</span></span></>}</span>
+      <span aria-hidden className="text-[11px] leading-tight text-soluk">Taban puanı<br /><span className="rakam">{SPARK_YILLAR[0]}–{SPARK_YILLAR[SPARK_YILLAR.length - 1]}</span></span>
+    </span>
+    {onceki != null && <span aria-hidden className="text-[11px] leading-tight text-soluk" data-onceki-sira={onceki}>Bir önceki yıl başarı sırası ({SIRA_YILI - 1}): <span className="rakam text-metin">{sayi(onceki)}</span></span>}
     </span>
   );
 }
