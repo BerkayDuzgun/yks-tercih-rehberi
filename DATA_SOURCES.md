@@ -40,6 +40,10 @@
 
 `npm run validate-data`: kayıt eşiği, tekil kod, UTF-8, puan/sıra/kontenjan aralıkları, il adları, koşul metinleri, dosya boyutları. Ayrıca 17.011 programın 2025 taban puanı iki bağımsız ÖSYM dosyasında karşılaştırılır (son sonuç: 0 fark).
 
+## 2027 sınav takvimi
+
+`data/raw/osym_sinav_takvimi_20261224.htm`: ÖSYM sınav takvimi sayfası (https://www.osym.gov.tr/TR,8797/takvim.html), koordinatör 24.12.2026'da kaydetti (`data/raw/KAYNAKLAR.txt`). `py -3 -I scripts/takvim_build.py` 2027-YKS'nin üç oturumunu sayfadaki üç ayrı gösterimden (olay listesi ve iki tablo) okur; üçü aynı değilse durur. Çıktı `src/lib/takvim2027.json`; `tests/takvim.test.mjs` tarihleri ham HTML'den bağımsız olarak yeniden okuyup karşılaştırır. Tercih tarihleri takvimde yok, sayfada "—".
+
 ## Boyut
 
 Ham dosyaların hiçbiri 50 MB'ı aşmadığı için depoya dâhildir. `public/data/` toplamı yaklaşık 4,4 MB, en büyük dosya `tyt.json` 1,7 MB'tır.

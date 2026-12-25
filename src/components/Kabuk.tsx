@@ -36,7 +36,7 @@ export function UstCubuk() {
         <Link href="/" className="mr-auto flex min-h-14 shrink-0 items-center" aria-label="Üniversite Yolu YKS ana sayfa"><BrandLogo zemin="koyu" dekoratif /></Link>
         <nav aria-label="Ana menü" className="hidden gap-1 md:flex [&_a]:font-medium [&_a]:text-bant-soluk [&_a:hover]:text-white [&_a[aria-current=page]]:text-white [&_a[aria-current=page]]:underline [&_a[aria-current=page]]:decoration-white [&_a[aria-current=page]]:decoration-2 [&_a[aria-current=page]]:underline-offset-8">
           <Link className="btn" {...git("/")}>Program ara</Link><Link className="btn" {...git("/hesapla/")}>Puan hesapla</Link><Link className="btn" {...git("/tercihlerim/")}>Tercihlerim<span className="rakam rounded-sm bg-white/15 px-1.5 py-0.5 text-xs text-white">{n}/{TERCIH_SINIRI}</span></Link>
-          <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" href="/rehber/" aria-current={/^\/(rehber|sss)\//.test(yol) ? "page" : undefined}>Rehber</Link>
+          <Link className="btn" {...git("/karsilastir/")}>Karşılaştır</Link><Link className="btn" href="/rehber/" aria-current={/^\/(rehber|sss|takvim)\//.test(yol) ? "page" : undefined}>Rehber</Link>
         </nav>
         <button className="btn px-0" onClick={temaDegistir} aria-label="Açık veya koyu görünüme geç" aria-pressed={koyu ?? undefined}><Moon size={20} className="ikon-acik" /><Sun size={20} className="ikon-koyu" /></button>
       </div>
@@ -61,7 +61,7 @@ export function AltCubuk() {
         : <Link href="/?filtre=1" className={sinif(false)}><SlidersHorizontal size={21} />Filtrele</Link>}
       <Link href="/hesapla/" className={sinif(yol.startsWith("/hesapla"))} aria-current={yol.startsWith("/hesapla") ? "page" : undefined}><Calculator size={21} />Hesapla</Link>
       <Link href="/tercihlerim/" className={sinif(yol.startsWith("/tercihlerim"))} aria-current={yol.startsWith("/tercihlerim") ? "page" : undefined}><span className="relative"><ListChecks size={21} /><Rozet n={liste} ne="tercih" /></span>Tercihlerim</Link>
-      <Link href="/rehber/" className={sinif(/^\/(rehber|sss)\//.test(yol))} aria-current={/^\/(rehber|sss)\//.test(yol) ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
+      <Link href="/rehber/" className={sinif(/^\/(rehber|sss|takvim)\//.test(yol))} aria-current={/^\/(rehber|sss|takvim)\//.test(yol) ? "page" : undefined}><BookOpen size={21} />Rehber</Link>
     </nav>
   );
 }

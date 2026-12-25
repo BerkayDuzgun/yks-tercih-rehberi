@@ -1,0 +1,32 @@
+{
+ "kaynak": "https://www.osym.gov.tr/TR,8797/takvim.html",
+ "dosya": "osym_sinav_takvimi_20261224.htm",
+ "sha256": "451323b7817a376acd8478464bca4a927543cce9ab1db1a188d937282e8e78db",
+ "okundu": "2026-12-24",
+ "basvuru": [
+  "2027-02-04",
+  "2027-03-02"
+ ],
+ "gecBasvuru": [
+  "2027-03-16T10:00",
+  "2027-03-18T23:59"
+ ],
+ "sonuc": "2027-07-21",
+ "oturumlar": [
+  {
+   "ad": "TYT",
+   "etiket": "2027-YKS 1. Oturum (TYT)",
+   "sinav": "2027-06-19"
+  },
+  {
+   "ad": "AYT",
+   "etiket": "2027-YKS 2. Oturum (AYT)",
+   "sinav": "2027-06-20"
+  },
+  {
+   "ad": "YDT",
+   "etiket": "2027-YKS 3. Oturum (YDT)",
+   "sinav": "2027-06-20"
+  }
+ ]
+}

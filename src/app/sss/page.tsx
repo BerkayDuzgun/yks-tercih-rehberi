@@ -4,9 +4,10 @@ import Link from "next/link";
 import { JsonLd } from "@/components/Acilis";
 import { AdSlot } from "@/components/AdSlot";
 import { pageMeta } from "@/lib/site";
+import { SSS_BAGLANTI, SSS_CEVAP } from "@/lib/takvim";
 export const metadata = pageMeta("YKS tercih rehberi ve sık sorulan sorular – Üniversite Yolu", "Kaç tercih yapılır, sıralama mı puan mı önemli, başarı sırası barajları ve ek yerleştirme: YKS tercih döneminin temel soruları.", "/sss/");
 
-const SORULAR: [string, string][] = yillariCoz<[string, string][]>([
+const SORULAR: [string, string][] = [["2027 YKS ne zaman, başvurular hangi tarihte?", SSS_CEVAP], ...yillariCoz<[string, string][]>([
   ["Puanıma mı, başarı sıralamama mı bakmalıyım?", "Önce başarı sıralamana bak. Sınavın zorluğu her yıl değiştiği için örneğin aynı puan bir yıl 60 bininci, ertesi yıl 90 bininci sıraya denk gelebilir. Sıralama ise seni aynı yıl yarışan adaylara göre konumlandırır ve yıllar arasında daha tutarlı bir ölçü verir."],
   ["YKS'de kaç tercih yapabilirim?", "Merkezî yerleştirmede en fazla 24 tercih yapabilirsin. 24 satırın tamamını doldurmak zorunda değilsin. Kazansan bile kaydolmayacağın bir programı listene yazmamalısın."],
   ["Tercihlerimi hangi sırayla yazmalıyım?", "En çok istediğin programdan başlayarak istek sırana göre yaz. ÖSYM kılavuzu da bunu önerir. Yerleştirme listenin başından başlar ve puanının yettiği ilk programa yerleşirsin; bu yüzden daha çok istediğin bir programı alta yazmak sana avantaj sağlamaz."],
@@ -23,7 +24,9 @@ const SORULAR: [string, string][] = yillariCoz<[string, string][]>([
   ["Tercih listesindeki denge notları ne anlatıyor?", "Listende hiç Güvenli tercih yoksa, tercihlerinin tamamında geçen yıl son yerleşen senden daha iyi sıradaysa ya da sıran bir programın başarı sırası barajını aşıyorsa listenin üstünde kısa bir not görürsün. Baraj notu kesindir: o programa bu sırayla yerleşemezsin. Diğerleri geçmiş veriye dayalı uyarılardır ve açıkta kalma ihtimaline dikkat çeker. Sıranı girmediğin puan türlerinde denge hesaplanamaz; not bunu da söyler."],
   ["Siteyi telefonuma uygulama gibi ekleyebilir miyim?", "Evet. iPhone'da siteyi Safari'de aç, Paylaş düğmesine dokun ve “Ana Ekrana Ekle”yi seç. Android'de Chrome menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”ye dokun. Tercih listen, deneme kayıtların ve daha önce açtığın puan türlerinin verisi bağlantı yokken de açılır. Liste cihazda ve tarayıcıda saklandığı için iPhone'da ana ekrandan açılan sürümün listesi Safari'dekinden ayrı olabilir."],
   ["Bir programda neden sıra veya puan yerine çizgi görüyorum?", "Çizgi, resmî tabloda o bilginin bulunmadığını gösterir. Program {Y:da} yeni açılmış olabilir ya da {Y-1:da} kontenjanı dolmadığı için ÖSYM bir başarı sırası yayımlamamış olabilir. Geçen yılki kod başka bir programa ait olduğunda da geçmiş bilgiyi göstermiyoruz. Eksik bilgiyi tahminle doldurmuyoruz."],
-]);
+])];
+/** Cevaptaki bu ifade takvim sayfasına bağlanır; görünen metin FAQPage cevabıyla birebir aynı kalır */
+const bagla = (a: string) => { const i = a.indexOf(SSS_BAGLANTI); return i < 0 ? a : <>{a.slice(0, i)}<Link prefetch={false} href="/takvim/">{SSS_BAGLANTI}</Link>{a.slice(i + SSS_BAGLANTI.length)}</>; };
 
 export default function Sayfa() {
   const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: SORULAR.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
@@ -34,7 +37,7 @@ export default function Sayfa() {
       <h1>YKS tercih rehberi</h1>
       <p>Tercih döneminde en çok karıştırılan konular. Kurallar ÖSYM&apos;nin {KAYNAK_YILI} tercih kılavuzuna göre yazıldı; yeni yılın kılavuzu yayımlanınca onu esas al. Konu konu, kaynak sayfalarıyla anlatım için <Link prefetch={false} href="/rehber/">rehber yazılarına</Link> bak.</p>
       {SORULAR.map(([q, a], i) => <Fragment key={q}>
-        <section><h2>{q}</h2><p>{a}</p></section>
+        <section><h2>{q}</h2><p>{bagla(a)}</p></section>
         {(i === 4 || i === 9) && <AdSlot yer="icerik" />}
       </Fragment>)}
     </article>

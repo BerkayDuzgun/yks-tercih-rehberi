@@ -33,7 +33,7 @@ if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_SITE_URL &
 /** public/data'nın son yenilendiği gün (sitemap lastmod): veri güncellenince elle değiştirilir */
 export const VERI_GUNCELLEME = "2026-12-21";
 
-export const PAGES = ["/", "/universite/", "/bolum/", "/hesapla/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
+export const PAGES = ["/", "/universite/", "/bolum/", "/hesapla/", "/takvim/", "/tercihlerim/", "/karsilastir/", "/sss/", "/hakkinda/", "/iletisim/",
   "/gizlilik-politikasi/", "/cerez-politikasi/", "/kullanim-kosullari/"];
 
 /** Paylaşım görseli: kimlik ortadaki 630×630 karede (WhatsApp kare kırpar). Değişince dosya adındaki sürümü artır. */

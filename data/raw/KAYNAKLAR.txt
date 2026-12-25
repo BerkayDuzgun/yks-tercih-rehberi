@@ -1,0 +1,2 @@
+Elle kaydedilen resmî belgeler (indirilen puan tabloları ve kılavuzlar manifest.json'da):
+osym_sinav_takvimi_20261224.htm <- https://www.osym.gov.tr/TR,8797/takvim.html (ÖSYM sınav takvimi; koordinatör 24.12.2026'da kaydetti)
