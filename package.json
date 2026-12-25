@@ -11,7 +11,10 @@
     "update-data": "node scripts/update-data.mjs",
     "validate-data": "node scripts/update-data.mjs --validate-only",
     "test": "node --import ./tests/ts-yukle.mjs --test \"tests/*.test.mjs\"",
-    "test:baslik": "node --test tests/e2e/baslik.e2e.mjs"
+    "test:baslik": "node --test tests/e2e/baslik.e2e.mjs",
+    "test:klavye": "node --test tests/e2e/klavye.e2e.mjs",
+    "test:jssiz": "node --test tests/e2e/jssiz.e2e.mjs",
+    "test:tarayici": "node --test --test-concurrency=1 \"tests/e2e/*.e2e.mjs\""
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

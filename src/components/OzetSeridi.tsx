@@ -15,7 +15,7 @@ export function OzetSeridi({ ozet, sira, pt, yukleniyor }: { ozet: Ozet; sira: n
   return (
     <div style={{ "--bant-yan": "var(--bant-derin)" } as CSSProperties} className="bant yazdirma bg-bant-derin text-bant-soluk" data-ozet-seridi>
       <div className="mx-auto flex min-h-11 max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
-        {yukleniyor ? <span>Programlar yükleniyor…</span>
+        {yukleniyor ? <span data-js-yukleniyor>Programlar yükleniyor…</span>
           : sira ? <>
             {/* Toplam arama satırında yazıyor; burada yalnız dağılım (toplamı tutar) */}
             {parca(ozet.guvenli, "güvenli", "bg-[#7cc191]")}

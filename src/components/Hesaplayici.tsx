@@ -19,7 +19,7 @@ import { useUrlDurum, type UrlKodlayici } from "@/lib/urlDurum";
 
 /** Veri yüklenmeden önceki (sunucuda üretilen) kaynak satırı: public/data/hesap.json "kaynak" alanıyla aynı olmalı (validate_data.py denetler) */
 // hesap.json "kaynak" ile birebir aynı olmalı (validate_data.py denetler; yıl scripts/hesap_build.py HESAP_YILI)
-const HESAP_KAYNAGI = "ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)";
+export const HESAP_KAYNAGI = "ÖSYM, 2026-YKS Sayısal Bilgiler (21.07.2026)";
 
 /** Puan türüne giren testler (sınav yapısı; katsayı değil). Ağırlıklar gelince katsayı anahtarları esas alınır. */
 const TYT = ["tyt_tr", "tyt_sos", "tyt_mat", "tyt_fen"];
@@ -340,7 +340,7 @@ export function Hesaplayici() {
       </section>
 
       {hata && <p role="alert" className="mx-auto max-w-6xl px-4 pt-6">Hesap verisi yüklenemedi; sayfayı yenile.</p>}
-      {!v && !hata && <p role="status" className="mx-auto max-w-6xl px-4 pt-6 text-sm text-soluk motion-safe:animate-pulse">ÖSYM dağılım tabloları yükleniyor…</p>}
+      {!v && !hata && <p role="status" data-js-yukleniyor className="mx-auto max-w-6xl px-4 pt-6 text-sm text-soluk motion-safe:animate-pulse">ÖSYM dağılım tabloları yükleniyor…</p>}
 
       {d.mod === "net" && v && (
         <section aria-labelledby="netler-baslik" className="yazdirma mx-auto max-w-6xl scroll-mt-20 px-4 pt-6">

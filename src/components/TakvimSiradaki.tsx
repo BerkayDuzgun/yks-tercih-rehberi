@@ -19,7 +19,7 @@ export function TakvimSiradaki() {
       : `${s.adim.ad}: ${adimTarihi(s.adim)}${s.gun === 0 ? ", bugün başlıyor." : `, ${kalan} kaldı.`}`;
   }
   return (
-    <div className="my-4 min-h-[7.25rem] sm:min-h-[5.5rem] rounded-2xl border-2 border-vurgu p-4" data-siradaki>
+    <div className="my-4 min-h-[7.25rem] sm:min-h-[5.5rem] rounded-2xl border-2 border-vurgu p-4" data-siradaki data-js-yukleniyor>
       <p className="mb-1 text-sm font-semibold text-soluk">Sıradaki adım</p>
       <p className="mb-0 font-semibold" aria-live="polite">{metin || " "}</p>
     </div>

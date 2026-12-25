@@ -87,7 +87,8 @@ export function TercihListesi() {
   };
 
   const baglantiPaylas = async () => {
-    if (navigator.share) {
+    // Paylaşım menüsü yalnız dokunmatik cihazda: masaüstünde sistem penceresi geri bildirimsiz kalıyordu, orada bağlantı kopyalanır
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try { await navigator.share({ title: "YKS tercih taslağım", url: baglanti }); setDurum("Liste bağlantısı paylaşıldı."); return; }
       catch (e) { if ((e as Error).name === "AbortError") return; }
     }
@@ -157,9 +158,9 @@ export function TercihListesi() {
                   <Etiketler p={p} sira={sira(k)} /></>
                   : harita ? <p data-eksik><span className="rakam">{k.kod}</span> kodlu program güncel {PUAN_YILI} verisinde yok: kapanmış ya da kodu değişmiş olabilir. Satırı silip programı aramadan yeniden ekleyebilirsin.</p> : hata ? <p><span className="rakam">{k.kod}</span> kodlu programın bilgisi yüklenemedi.</p> : <div className="h-14 animate-pulse rounded-kose bg-cizgi" />}</div>
                 <div className="col-start-2 mt-3 flex justify-end gap-1 sm:col-start-3 sm:mt-0">
-                  <button className="btn-sade border-cizgi px-0" disabled={i === 0} onClick={() => tasiDuyur(k, i, -1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} aria-hidden /></button>
-                  <button className="btn-sade border-cizgi px-0" disabled={i === liste.length - 1} onClick={() => tasiDuyur(k, i, 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} aria-hidden /></button>
-                  <button className="btn-sade border-cizgi px-0" onClick={() => sil(k, i)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={18} aria-hidden /></button>
+                  <button className="btn-sade border-cizgi px-0 enabled:hover:border-metin" disabled={i === 0} onClick={() => tasiDuyur(k, i, -1)} aria-label={`${i + 1}. tercihi yukarı taşı`}><ArrowUp size={18} aria-hidden /></button>
+                  <button className="btn-sade border-cizgi px-0 enabled:hover:border-metin" disabled={i === liste.length - 1} onClick={() => tasiDuyur(k, i, 1)} aria-label={`${i + 1}. tercihi aşağı taşı`}><ArrowDown size={18} aria-hidden /></button>
+                  <button className="btn-sade border-cizgi px-0 hover:border-metin" onClick={() => sil(k, i)} aria-label={`${i + 1}. tercihi sil`}><Trash2 size={18} aria-hidden /></button>
                 </div>
               </li>);
           })}

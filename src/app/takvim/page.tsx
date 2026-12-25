@@ -15,7 +15,7 @@ export default function Sayfa() {
       <JsonLd veri={ld} />
       <Kirinti yol={[["Rehber", "/rehber/"], ["2027 YKS takvimi", "/takvim/"]]} />
       <h1>2027 YKS takvimi</h1>
-      <p className="text-xs text-soluk">Kaynak: <DisBaglanti href={TAKVIM.kaynak}>ÖSYM sınav takvimi</DisBaglanti> · okunduğu gün <time dateTime={TAKVIM.okundu}>{gunAy(TAKVIM.okundu)}</time></p>
+      <p className="text-xs text-soluk">Kaynak belge: <DisBaglanti href={TAKVIM.kaynak}>ÖSYM sınav takvimi</DisBaglanti>, yayım tarihi: — · okunduğu gün <time dateTime={TAKVIM.okundu}>{gunAy(TAKVIM.okundu)}</time></p>
       <TakvimSiradaki />
       <table className="mt-2 w-full border-collapse text-left">
         <caption className="sr-only">2027-YKS başvuru, sınav ve sonuç tarihleri</caption>

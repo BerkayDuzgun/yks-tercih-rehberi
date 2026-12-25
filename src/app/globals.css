@@ -101,6 +101,10 @@ dialog::backdrop { background: rgb(18 18 18 / .55); }
 :root[data-tema="koyu"] .ikon-koyu { display: block; }
 /* Marka bandında vermilyon odak halkası yetersiz kontrastlı: beyaz halka */
 .bant :focus-visible { outline-color: #fff; }
+/* JavaScript kapalıyken (yerleşim betiği html[data-js] yazmaz) sonsuz "yükleniyor" yazıları gizlenir; yerine <noscript> notu görünür */
+html:not([data-js]) [data-js-yukleniyor] { display: none !important; }
+/* Hesaplayıcının yapışkan sonuç çubuğu masaüstünde de altta: klavyeyle odaklanan alan çubuğun altında kalmasın */
+html:has([data-yapiskan-sonuc]) { scroll-padding-bottom: 5.5rem; }
 /* Katman dışında: Tailwind yardımcı sınıflarını da geçersiz kılar */
 dialog :focus-visible { outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .animate-pulse { animation: none; } }

@@ -19,6 +19,7 @@ import { Pencere } from "./Pencere";
 import { ProgramKarti } from "./ProgramKarti";
 import { ProgramTablosu } from "./ProgramTablosu";
 import { PUAN_OLCEK_NOTU } from "./Sparkline";
+import { JsGerekli } from "./JsGerekli";
 
 
 /** Adresle eşitlenen tüm ekran durumu; pt ve sira store'un aynasıdır */
@@ -370,6 +371,7 @@ export function Kesif() {
 
   return (
     <>
+      <JsGerekli arac="Program arama" />
       {/* Araç paneli: başlıktaki kobalt bandın devamı. Mobilde dış kaplar "contents" olur ki arama satırı
           sayfa boyunca yapışkan kalabilsin; masaüstünde tek satırlık ızgara. */}
       <div className="bant bg-bant text-bant-metin max-md:contents">
@@ -431,7 +433,7 @@ export function Kesif() {
           <div className="mb-1 flex items-center justify-between"><h2 className="text-base font-bold">Filtreler</h2>
             <button className="btn px-2 font-medium underline underline-offset-4" onClick={sifirla}>Sıfırla</button></div>
           {/* Veri gelmeden boş sayılarla çizilip sonra uzayan form altındakileri kaydırıyordu (masaüstü CLS): veriyle birlikte çizilir */}
-          {veri ? <FiltreFormu f={f} guncelle={guncelle} veri={veri} /> : !hata && <p className="text-sm text-soluk">Filtreler yükleniyor…</p>}
+          {veri ? <FiltreFormu f={f} guncelle={guncelle} veri={veri} /> : !hata && <p className="text-sm text-soluk" data-js-yukleniyor>Filtreler yükleniyor…</p>}
         </aside>
         <AdSlot yer="yan" className="sticky top-4 mt-8" />
         </div>
@@ -442,7 +444,7 @@ export function Kesif() {
           <div id="sonuclar" className="flex scroll-mt-32 flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-metin pb-3 md:scroll-mt-4">
             <div className="min-w-0">
               {/* Sonuç sayısı arama satırında zaten görünür: burada yalnız benzer sonuç varken görünür, yoksa ekran okuyucu için */}
-              <p aria-live="polite" className={`text-sm leading-8 ${sinir >= 0 ? "" : "sr-only"}`}>{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sinir >= 0 ? ayrim.ad.length : sonuc.length)}</b> program{sinir >= 0 && <span className="text-soluk"> + <span className="rakam">{sayi(ayrim.fakulte.length)}</span> benzer</span>}</> : hata ? "" : "Yükleniyor…"}</p>
+              <p aria-live="polite" className={`text-sm leading-8 ${sinir >= 0 ? "" : "sr-only"}`}>{veri ? <><b className="rakam text-2xl leading-none font-semibold">{sayi(sinir >= 0 ? ayrim.ad.length : sonuc.length)}</b> program{sinir >= 0 && <span className="text-soluk"> + <span className="rakam">{sayi(ayrim.fakulte.length)}</span> benzer</span>}</> : hata ? "" : <span data-js-yukleniyor>Yükleniyor…</span>}</p>
               <p className="max-w-md text-xs text-soluk" data-yil-notu>Taban puanları {PUAN_YILI}, başarı sıraları {SIRA_YILI} yılına ait; {PUAN_YILI} sıraları bir sonraki tercih kılavuzunda yayımlanır.</p>
               <p className="mt-0.5 hidden max-w-md text-xs text-soluk md:block">{GENEL_KONTENJAN_NOTU}</p>
             </div>
@@ -464,6 +466,8 @@ export function Kesif() {
                     className={`flex min-h-11 min-w-11 items-center gap-1.5 px-3 text-sm font-semibold first:border-r first:border-cizgi-alan ${d.gorunum === v ? "secim" : "hover:bg-vurgu-zemin"}`}>
                     <Ikon size={16} aria-hidden /><span className="max-sm:sr-only">{ad}</span></button>))}
               </div>
+              {/* Masaüstünde sabit düğme içeriği örtüyordu: araç satırında durur (telefonda sağ altta sabit) */}
+              {kiyas.length > 0 && <Link href="/karsilastir/" className="btn-ana hidden shrink-0 md:inline-flex"><span>Karşılaştır (<span className="rakam">{kiyas.length}</span>)</span></Link>}
             </div>
           </div>
           {/* Sıra satırı için yer: sırası kayıtlı kullanıcıda boyamadan önce ayrılır (globals.css, html[data-sira]); hidrasyonda kayma olmaz */}
@@ -513,7 +517,7 @@ export function Kesif() {
         </section>
       </div>
 
-      {kiyas.length > 0 && <Link href="/karsilastir/" className="btn-ana fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border border-zemin md:bottom-6"><span>Karşılaştır (<span className="rakam">{kiyas.length}</span>)</span></Link>}
+      {kiyas.length > 0 && <Link href="/karsilastir/" className="btn-ana fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 border border-zemin md:hidden"><span>Karşılaştır (<span className="rakam">{kiyas.length}</span>)</span></Link>}
       {cekmece && <Pencere baslik="Filtreler" kapat={() => setCekmece(false)} alt={<>
         <button className="btn-sade" onClick={sifirla}>Sıfırla</button>
         <button className="btn-ana flex-1" onClick={() => setCekmece(false)}><span className="rakam">{sayi(sonuc.length)}</span> sonucu göster</button></>}>

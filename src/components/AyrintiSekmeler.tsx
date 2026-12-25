@@ -79,7 +79,7 @@ function SiraOlcegi({ p }: { p: Program }) {
   return (
     <section aria-label="Sıra ölçeği">
       <h3 className="ust">Sıra ölçeği</h3>
-      <div role="img" className="relative mt-8 mb-8 h-1 bg-cizgi"
+      <div role="img" className="relative mt-12 mb-12 h-1 bg-cizgi"
         aria-label={`Senin sıran ${sayi(aday)}, ${SIRA_YILI}'te son yerleşenin sırası ${sayi(p.sira)}. Solda daha iyi sıra.`}>
         <span className="absolute bottom-2 -translate-x-1/2 text-center text-xs whitespace-nowrap" style={{ left: yer(aday, 14) }}>
           <span className="block text-soluk">Sen</span><b className="rakam">{sayi(aday)}</b></span>
